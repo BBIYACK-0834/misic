@@ -10,3 +10,4 @@
 | FB-003 | OPEN | Content | PC 석회 염전 배경과 바르도·전갈·모래장어의 실제 전투 아트 | `dot/fb-003-saltflats-art` | [FB-003.md](FB-003.md) |
 | FB-004 | OPEN | Build/Synergy | 발동하지 않던 브람 계승 여진 40% 복구 | `dot/fb-004-inherited-aftershock` | [FB-004.md](FB-004.md) |
 | FB-005 | OPEN | UX | 보스·지역 이동·이벤트·가방 만석에서 자동 출격 대기 및 이유 표시 | `dot/fb-005-auto-camp-checkpoints` | [FB-005.md](FB-005.md) |
+| FB-006 | OPEN | Architecture | 요리 전 가방 칸 검증으로 9번째 슬롯 생성 방지 | `dot/fb-006-cooking-bag-cap` | [FB-006.md](FB-006.md) |
