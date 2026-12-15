@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>구르메 파티 로그 — 전략 세팅 에디션</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Top Slim HUD -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <span class="game-logo">🍖 구르메 파티 로그</span>
+        <button id="btn-mode" class="hud-chip mode-btn" title="클릭해 클래식(200F) / 무한 모드 전환">🏆 클래식 200F</button>
+        <span id="hud-biome" class="hud-chip biome">🌿 바론 제도</span>
+        <span id="hud-wave" class="hud-chip wave">1F / 200F</span>
+        <span id="hud-gold" class="hud-chip gold">💰 15G</span>
+      </div>
+      <div class="hud-center">
+        <div class="wave-progress-wrap">
+          <div id="wave-progress-fill" class="wave-progress-fill" style="width: 1%"></div>
+        </div>
+        <span id="hud-status" class="hud-status">🛠️ 전투 전 세팅 중...</span>
+      </div>
+      <div class="hud-right">
+        <button id="btn-auto" class="hud-btn" title="켜면 일반 층을 연속 자동 진행 (보스·이벤트 시 정지)">🔁 자동: OFF</button>
+        <button id="btn-speed" class="hud-btn">⏩ 1x</button>
+        <button id="btn-sound" class="hud-btn">🔊</button>
+        <button id="btn-reset" class="hud-btn">↻ 리셋</button>
+      </div>
+    </header>
+
+    <!-- Main 2D Canvas Battlefield (3x3 Placement Grid + Next Enemy Preview + Live Auto-Battle) -->
+    <section class="viewport-wrap" id="viewport-wrap">
+      <canvas id="battle-canvas" width="1060" height="340"></canvas>
+
+      <!-- Live DPS / Heal Meter Overlay -->
+      <div id="dps-meter" class="dps-meter">
+        <div class="dps-title">📊 전투 통계 (딜 / 힐)</div>
+        <div id="dps-rows" class="dps-rows"></div>
+      </div>
+
+      <!-- Prep / Battle Start Action Bar -->
+      <div id="prep-bar" class="wave-clear-bar">
+        <span id="prep-msg">🛠️ 왼쪽 6칸(전열·후열)에 최대 5명을 배치하고 전투를 시작하세요!</span>
+        <button id="btn-start-battle" class="gold-btn">⚔️ 전투 시작!</button>
+      </div>
+
+      <div class="canvas-tip" id="canvas-tip">
+        💡 <strong>전투 전:</strong> 헌터 클릭 → 칸 클릭으로 진형 배치 · <strong>전투 중:</strong> 여러 웨이브 증원 & 확률 식재료 드랍!
+      </div>
+    </section>
+
+    <!-- Bottom Slotbound-Style Tabbed Command Deck -->
+    <section class="deck-wrap" id="deck-wrap">
+      <nav class="tab-bar">
+        <button class="tab-btn active" data-tab="party">
+          ⚔️ 파티 <span id="party-count-badge" class="count-badge">1/5</span>
+        </button>
+        <button class="tab-btn" data-tab="bag" id="tab-btn-bag">
+          🎒 가방 <span id="bag-count-badge" class="count-badge">0/8</span>
+        </button>
+        <button class="tab-btn" data-tab="cook">
+          🍳 요리 <span id="cook-left-badge" class="count-badge cook-badge">1회</span>
+        </button>
+        <button class="tab-btn" data-tab="shop">
+          🏪 영입 <span id="shop-cost-badge" class="count-badge gold-badge">30G</span>
+        </button>
+        <button class="tab-btn" data-tab="codex">
+          📖 도감 <span id="codex-count-badge" class="count-badge">0/6</span>
+        </button>
+        <button class="tab-btn" data-tab="course">
+          🍽️ 풀코스 <span id="course-count-badge" class="count-badge">0/8</span>
+        </button>
+        <div class="tab-spacer"></div>
+        <div class="log-ticker" id="log-ticker">진형을 세팅하고 전투를 시작하세요!</div>
+      </nav>
+
+      <div class="tab-body">
+        <!-- TAB 1: PARTY & FULLNESS -->
+        <div id="tab-party" class="tab-pane active">
+          <div class="party-grid" id="party-grid"></div>
+          <div class="quick-feed-bar">
+            <span class="qf-label">🍽️ 빠른 먹이기 (위장 한계 2/스테이지 · 생식 1 / 요리 2):</span>
+            <div class="qf-list" id="quick-feed-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: BAG (8-slot limit, Eat / Sell, Spoiled = Unsellable Curse!) -->
+        <div id="tab-bag" class="tab-pane">
+          <div class="bag-layout">
+            <div class="bag-grid-panel">
+              <div class="panel-head">
+                <strong>🎒 가방 (최대 8슬롯 · 신선할수록 판매가 높음!)</strong>
+                <span class="muted">⚠️ 상한 음식은 판매·폐기 불가! 먹어서 도박하거나 약탈단에 떠넘겨야 치워집니다.</span>
+              </div>
+              <div class="inv-grid" id="inv-grid"></div>
+            </div>
+            <div class="bag-detail-panel" id="bag-detail-panel">
+              <div class="detail-empty">가방에서 식재료나 요리를 클릭하세요.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: ALWAYS-ON COOKING (1/stage limit + freshness quality!) -->
+        <div id="tab-cook" class="tab-pane">
+          <div class="cook-layout">
+            <div class="cook-ing-col">
+              <div class="panel-head">
+                <strong>🥬 보유 생재료 (신선할수록 요리 품질 ↑)</strong>
+              </div>
+              <div class="cook-ing-grid" id="cook-ing-grid"></div>
+            </div>
+            <div class="cook-pot-col">
+              <div class="pot-title" id="pot-title">🔥 구르메 냄비 (이번 스테이지 남은 요리: 1회)</div>
+              <div class="pot-slots">
+                <div class="pot-slot" id="pot-slot-0">재료 1</div>
+                <span class="pot-op">+</span>
+                <div class="pot-slot" id="pot-slot-1">재료 2</div>
+              </div>
+              <div class="pot-result-box" id="pot-result-box">생재료 2개를 넣으세요 (미발견 조합은 ??? 표시)</div>
+              <button id="btn-cook-now" class="gold-btn full-w" disabled>🔥 요리 만들기!</button>
+            </div>
+            <div class="cook-recipe-col">
+              <div class="panel-head"><strong>📖 발견한 특급 레시피</strong></div>
+              <div class="recipe-list" id="recipe-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: MERCENARY SHOP (Gold-based Recruit + 10G Reroll) -->
+        <div id="tab-shop" class="tab-pane">
+          <div class="shop-top-row">
+            <div>
+              <strong>🏪 미식 헌터 영입 & 계승 상점</strong>
+              <span class="muted" id="shop-cost-hint"> · 빈 슬롯에 영입하거나, 음식 2회+ 먹인 동료와 🧬 계승 교체(먹방 스탯 50% + 계승 각성 능력!)</span>
+            </div>
+            <button id="btn-shop-reroll" class="reroll-btn-sm">🎲 리롤 (10G)</button>
+          </div>
+          <div class="shop-cards" id="shop-cards"></div>
+        </div>
+
+        <!-- TAB 5: FOOD CODEX -->
+        <div id="tab-codex" class="tab-pane">
+          <div class="panel-head" style="margin-bottom:10px;">
+            <strong>📖 구르메 음식 도감 (한 번 만든 요리만 레시피 공개 · 영구 저장)</strong>
+            <span class="muted" id="biome-next-hint">🗺️ 5스테이지마다 다음 사냥터로 이동합니다.</span>
+          </div>
+          <div class="codex-grid" id="codex-grid"></div>
+        </div>
+
+        <!-- TAB 6: FULL COURSE -->
+        <div id="tab-course" class="tab-pane">
+          <div class="course-top-row">
+            <strong>🍽️ 인생의 풀코스 (영구 세트 효과)</strong>
+            <div class="set-bonuses" id="set-bonuses"></div>
+          </div>
+          <div class="course-grid" id="course-grid"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 60 Seconds! Survival Event Modal -->
+  <div id="event-modal" class="modal hidden">
+    <div class="modal-card event-modal-card">
+      <div class="event-tag" id="event-tag">⚠️ 돌발 서바이벌 이벤트</div>
+      <div class="event-icon" id="event-icon">🏴‍☠️</div>
+      <h2 id="event-title">미식회 약탈단 습격!</h2>
+      <p id="event-desc" class="event-desc"></p>
+      <div id="event-bag-preview" class="event-bag-preview"></div>
+      <div id="event-choices" class="event-choices"></div>
+      <div id="event-outcome" class="event-outcome hidden">
+        <p id="event-outcome-text"></p>
+        <button id="btn-event-continue" class="gold-btn">계속 진행 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigator Biome Choice Modal -->
+  <div id="biome-modal" class="modal hidden">
+    <div class="modal-card recruit-modal-card">
+      <div class="recruit-badge">🧭 지도사 [마르코] 특성 발동!</div>
+      <h2>다음 사냥터(5스테이지 구역)를 선택하세요!</h2>
+      <p class="recruit-sub">원하는 식재료가 나오는 사냥터를 골라 이동할 수 있습니다.</p>
+      <div class="biome-choice-cards" id="biome-choice-cards"></div>
+    </div>
+  </div>
+
+  <!-- Inheritance Target Selection Modal -->
+  <div id="inherit-modal" class="modal hidden">
+    <div class="modal-card recruit-modal-card">
+      <div class="recruit-badge">🧬 미식 계승 교체</div>
+      <h2 id="inherit-title">누구의 미식을 계승할까요?</h2>
+      <p class="recruit-sub" id="inherit-sub">먹방 스탯 50%를 잃는 대신 기존 계승 능력을 연쇄 승계! 특정 계승 2개가 만나면 🌟 [계승 공명]이 폭발합니다! (먹방 3회+ 필요)</p>
+      <div class="inherit-list" id="inherit-list"></div>
+      <div style="margin-top:14px;">
+        <button id="btn-cancel-inherit" class="reroll-btn-sm">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- End Modal -->
+  <div id="end-modal" class="modal hidden">
+    <div class="modal-card">
+      <div id="end-icon" class="end-icon">💎</div>
+      <h2 id="end-title">보석 고기 사냥 완료!</h2>
+      <p id="end-desc" class="end-desc"></p>
+      <div id="end-stats" class="end-stats"></div>
+      <button id="btn-modal-reset" class="gold-btn">새 사냥 시작 ↻</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
