@@ -864,6 +864,24 @@ function getSubWaveCount(stageNum) {
   return stageNum % 10 === 0 ? 2 : 1;
 }
 
+// Keep the boss tougher than any one guard without increasing total wave HP.
+function rebalanceBossWaveHp([boss, ...guards]) {
+  const strongest = Math.max(...guards.map((guard) => guard.hp));
+  const bossTarget = Math.ceil(strongest * 1.5);
+  if (boss.hp >= bossTarget) return;
+
+  const guardTotal = guards.reduce((sum, guard) => sum + guard.hp, 0);
+  const ratio = (boss.hp + guardTotal) / (bossTarget + guardTotal);
+  let transferred = 0;
+  for (const guard of guards) {
+    const hp = Math.max(1, Math.floor(guard.hp * ratio));
+    transferred += guard.hp - hp;
+    guard.hp = guard.maxHp = hp;
+  }
+  boss.hp += transferred;
+  boss.maxHp = boss.hp;
+}
+
 function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
   const biome = BIOMES[state.biomeId];
   // Smooth 1F ~ 200F+ exponential-gentle curve so 1-hero early & 5-hero resonance late both feel great!
@@ -911,6 +929,7 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
         dropped: false,
       });
     }
+    rebalanceBossWaveHp(list);
     return list;
   }
 
