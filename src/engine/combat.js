@@ -189,6 +189,8 @@ function startNewRun() {
   state.stage = 1;
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
+  state.fallenCount = 0;
+  state.biomeTickClock = 0;
   state.cooksLeftThisStage = 1;
   state.freeRerollAvailable = getCourseFilledCount() >= 4;
 
@@ -285,13 +287,24 @@ function beginBattle() {
 
   snapPartyToGrid();
   state.battleStats = {};
+  state.biomeTickClock = 0;
+  const trait = getBiomeTrait();
+  if (trait.battleStartGold) {
+    state.gold += trait.battleStartGold;
+    state.floatTexts.push({ x: 530, y: 120, text: `🌀 +${trait.battleStartGold}G`, color: "#ffe066", life: 1.1 });
+  }
+  const healMult = trait.healMult || 1;
   const hasAura = state.party.some((p) => hasPassive(p, "leg_aura") || hasPassive(p, "res_tycoon"));
   state.party.forEach((p) => {
     state.battleStats[p.id] = { dmg: 0, heal: 0 };
-    if (hasAura && p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 35);
+    if (hasAura && p.hp > 0) {
+      const aHeal = Math.round(35 * healMult);
+      p.hp = Math.min(p.maxHp, p.hp + aHeal);
+      state.battleStats[p.id].heal += aHeal;
+    }
     const feastStacks = getPassiveStacks(p, "aug_feast");
     if (feastStacks > 0 && p.hp > 0) {
-      const fHeal = Math.max(8, Math.round(p.maxHp * 0.06 * feastStacks));
+      const fHeal = Math.max(8, Math.round(p.maxHp * 0.06 * feastStacks * healMult));
       p.hp = Math.min(p.maxHp, p.hp + fHeal);
       state.battleStats[p.id].heal += fHeal;
       state.floatTexts.push({ x: p.x, y: p.y - 52, text: `🍲+${fHeal}`, color: "#69db7c", life: 1.0 });
@@ -315,6 +328,7 @@ function openBiomeChoiceModal(options) {
     card.className = "biome-choice-card";
     card.innerHTML = `
       <div class="bc-name">${b.name}</div>
+      ${b.trait ? `<div class="bc-trait">${b.trait.label}: ${b.trait.desc}</div>` : ""}
       <div class="bc-desc">${b.desc}</div>
       <div class="bc-drops">${b.dropsText}</div>
       <div class="bc-btn">이 사냥터로 출발 ▶</div>
@@ -372,10 +386,12 @@ function findClosestTarget(attacker, targets) {
 }
 
 function moveUnitToward(unit, target, dt, allies) {
+  const trait = getBiomeTrait();
+  const moveMult = (trait.allMoveMult || 1) * (unit.rangeType === "melee" ? (trait.meleeMoveMult || 1) : 1);
   const dx = target.x - unit.x;
   const dy = target.y - unit.y;
   const dist = Math.hypot(dx, dy) || 1;
-  const step = unit.moveSpeed * state.speed * dt;
+  const step = unit.moveSpeed * moveMult * state.speed * dt;
   unit.x += (dx / dist) * step;
   unit.y += (dy / dist) * step;
 
@@ -392,9 +408,15 @@ function moveUnitToward(unit, target, dt, allies) {
 }
 
 function stepCombat(dt) {
-  const aliveParty = state.party.filter((p) => p.hp > 0);
-  const aliveEnemies = state.enemies.filter((e) => e.hp > 0);
+  const trait = getBiomeTrait();
+  let aliveParty = state.party.filter((p) => p.hp > 0);
+  let aliveEnemies = state.enemies.filter((e) => e.hp > 0);
 
+  if (aliveParty.length === 0) {
+    state.phase = "ended";
+    showEndModal(false);
+    return;
+  }
   if (aliveEnemies.length === 0) {
     if (state.subWave < state.maxSubWaves) {
       state.subWave += 1;
@@ -409,13 +431,46 @@ function stepCombat(dt) {
     onBattleVictory();
     return;
   }
-  if (aliveParty.length === 0) {
-    state.phase = "ended";
-    showEndModal(false);
-    return;
+
+  // Regional environmental hazards (Magma heat / Sulfur poison)
+  if (trait.hazardInterval) {
+    state.biomeTickClock += dt * state.speed;
+    if (state.biomeTickClock >= trait.hazardInterval) {
+      state.biomeTickClock = 0;
+      const isPoison = trait.hazardKind === "poison";
+      const hIcon = isPoison ? "☣️" : "🔥";
+      const hCol = isPoison ? "#94d82d" : "#ff6b6b";
+      aliveParty.forEach((p) => {
+        if (isPoison && hasPassive(p, "antibody")) {
+          state.floatTexts.push({ x: p.x, y: p.y - 46, text: "🧬독면역", color: "#69db7c", life: 0.8 });
+          return;
+        }
+        const hd = Math.max(2, Math.round(p.maxHp * trait.hazardPct));
+        p.hp = Math.max(0, p.hp - hd);
+        p.hitFlash = 0.7;
+        state.floatTexts.push({ x: p.x, y: p.y - 46, text: `${hIcon}-${hd}`, color: hCol, life: 0.85 });
+      });
+      aliveEnemies.forEach((e) => {
+        const hd = Math.max(2, Math.round(e.maxHp * trait.hazardPct));
+        e.hp = Math.max(0, e.hp - hd);
+        e.hitFlash = 0.7;
+        state.floatTexts.push({ x: e.x, y: e.y - 46, text: `${hIcon}-${hd}`, color: hCol, life: 0.85 });
+        checkMonsterDeath(e);
+      });
+      aliveParty = state.party.filter((p) => p.hp > 0);
+      aliveEnemies = state.enemies.filter((e) => e.hp > 0);
+      renderPartyTab();
+      if (aliveParty.length === 0) {
+        state.phase = "ended";
+        showEndModal(false);
+        return;
+      }
+      if (aliveEnemies.length === 0) return;
+    }
   }
 
   const rate = 56 * state.speed * dt;
+  const globalSpdMult = trait.allSpdMult || 1;
 
   for (const p of aliveParty) {
     const target = findClosestTarget(p, aliveEnemies);
@@ -427,8 +482,9 @@ function stepCombat(dt) {
       if (hurt && hurt.hp / hurt.maxHp < 0.72) healingAlly = true;
     }
 
+    const effRange = p.attackRange + (p.rangeType === "ranged" ? (trait.rangedRangeBonus || 0) : 0);
     const dist = Math.hypot(target.x - p.x, target.y - p.y);
-    if (!healingAlly && dist > p.attackRange) {
+    if (!healingAlly && dist > effRange) {
       moveUnitToward(p, target, dt, aliveParty);
       p.atb = Math.min(92, p.atb + rate * 0.5);
     } else {
@@ -437,8 +493,9 @@ function stepCombat(dt) {
       const stormSpd = hasPassive(p, "res_storm") ? 1.35 : 1;
       const hasteStacks = getPassiveStacks(p, "aug_haste");
       const hasteMult = hasteStacks > 0 ? 1 + Math.min(5, p.hitCount || 0) * 0.03 * hasteStacks : 1;
+      const rangedSpd = p.rangeType === "ranged" ? (trait.rangedSpdMult || 1) : 1;
       const slow = p.upsetStomach ? 0.72 : 1;
-      p.atb += rate * p.spd * swift * stormSpd * hasteMult * slow;
+      p.atb += rate * p.spd * swift * stormSpd * hasteMult * globalSpdMult * rangedSpd * slow;
       if (p.atb >= 100) {
         p.atb = 0;
         partyAct(p);
@@ -459,7 +516,7 @@ function stepCombat(dt) {
       e.atb = Math.min(92, e.atb + rate * 0.5);
     } else {
       e.isWalking = false;
-      e.atb += rate * e.spd;
+      e.atb += rate * e.spd * globalSpdMult;
       if (e.atb >= 100) {
         e.atb = 0;
         enemyAct(e);
@@ -475,8 +532,10 @@ function checkMonsterDeath(monster) {
     const aliveLeft = state.enemies.filter((e) => e.hp > 0).length;
     const isLastOfStage = state.subWave >= state.maxSubWaves && aliveLeft === 0;
 
+    const primeBonus = dt.rarePrime ? (getBiomeTrait().primeBonus || 0) : 0;
+    const effRareP = Math.min(0.45, dt.rareP + primeBonus);
     const r = Math.random();
-    if (r < dt.rareP) {
+    if (r < effRareP) {
       state.dropsThisStage += 1;
       spawnGroundDrop(dt.rare, monster.x, monster.y, !!dt.rarePrime);
       state.floatTexts.push({
@@ -486,7 +545,7 @@ function checkMonsterDeath(monster) {
         color: "#da77f2",
         life: 1.1,
       });
-    } else if (r < dt.rareP + dt.commonP) {
+    } else if (r < effRareP + dt.commonP) {
       state.dropsThisStage += 1;
       spawnGroundDrop(dt.common, monster.x, monster.y, false);
     } else if (isLastOfStage && state.dropsThisStage === 0) {
@@ -514,6 +573,7 @@ function triggerAttackVisual(attacker, target, isParty, color, projColor, isHeav
 }
 
 function partyAct(unit) {
+  const trait = getBiomeTrait();
   const aliveEnemies = state.enemies.filter((e) => e.hp > 0);
   const aliveParty = state.party.filter((p) => p.hp > 0);
   if (aliveEnemies.length === 0) return;
@@ -521,7 +581,7 @@ function partyAct(unit) {
   if (unit.humanType === "serin") {
     const hurt = [...aliveParty].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
     if (hurt && hurt.hp / hurt.maxHp < 0.72) {
-      const heal = Math.round(unit.atk * 1.7);
+      const heal = Math.round(unit.atk * 1.7 * (trait.healMult || 1));
       hurt.hp = Math.min(hurt.maxHp, hurt.hp + heal);
       if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += heal;
       sfx.play("pickup");
@@ -546,22 +606,33 @@ function partyAct(unit) {
   if (fermentStacks > 0 && hasPassive(unit, "antibody")) {
     effAtk = Math.round(effAtk * (1 + 0.1 * fermentStacks));
   }
+  effAtk = Math.round(
+    effAtk *
+      (trait.allAtkMult || 1) *
+      (trait.partyAtkMult || 1) *
+      (unit.passives && unit.passives.length > 0 ? (trait.passiveAtkMult || 1) : 1) *
+      (hasPassive(unit, "antibody") ? (trait.antibodyAtkMult || 1) : 1)
+  );
 
-  let dmg = Math.max(4, effAtk - target.def + Math.floor(Math.random() * 5 - 2));
+  const effEnemyDef = Math.max(
+    0,
+    target.def + (trait.allDefDelta || 0) + (trait.enemyDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0)
+  );
+  let dmg = Math.max(4, effAtk - effEnemyDef + Math.floor(Math.random() * 5 - 2));
   const execStacks = getPassiveStacks(unit, "aug_execute");
   if (execStacks > 0 && target.hp / target.maxHp <= 0.4) {
     dmg = Math.round(dmg * (1 + 0.18 * execStacks));
   }
   let prefix = "";
 
-  let critChance = unit.crit || 0.05;
+  let critChance = (unit.crit || 0.05) + (trait.partyCrit || 0) + (unit.rangeType === "ranged" ? (trait.rangedCrit || 0) : 0);
   if (hasPassive(unit, "leg_crit")) critChance += 0.18;
   if (hasPassive(unit, "res_storm")) critChance += 0.25;
 
   let isCrit = false;
   if (Math.random() < Math.min(0.9, critChance)) {
     isCrit = true;
-    const critMult = hasPassive(unit, "res_storm") ? 2.4 : 1.8;
+    const critMult = (hasPassive(unit, "res_storm") ? 2.4 : 1.8) + (trait.critMultBonus || 0);
     dmg = Math.round(dmg * critMult);
     const pierceStacks = getPassiveStacks(unit, "aug_pierce");
     if (pierceStacks > 0) dmg += 6 * pierceStacks;
@@ -574,6 +645,7 @@ function partyAct(unit) {
   } else if (hasPassive(unit, "leg_burn")) {
     dmg += 12;
   }
+  dmg = Math.max(2, Math.round(dmg * (unit.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) * (trait.allDmgTakenMult || 1)));
 
   target.hp = Math.max(0, target.hp - dmg);
   target.hitFlash = 1;
@@ -652,15 +724,27 @@ function partyAct(unit) {
 }
 
 function enemyAct(enemy) {
+  const trait = getBiomeTrait();
   const aliveParty = state.party.filter((p) => p.hp > 0);
   if (aliveParty.length === 0) return;
 
   const target = findClosestTarget(enemy, aliveParty);
-  let dmg = Math.max(3, enemy.atk - target.def + Math.floor(Math.random() * 4 - 2));
+  const effEnemyAtk = Math.round(enemy.atk * (trait.allAtkMult || 1));
+  const effDef = Math.max(0, target.def + (trait.allDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0));
+  let dmg = Math.max(3, effEnemyAtk - effDef + Math.floor(Math.random() * 4 - 2));
   const fortifyStacks = getPassiveStacks(target, "aug_fortify");
   if (fortifyStacks > 0) dmg = Math.max(2, dmg - 2 * fortifyStacks);
   if (hasPassive(target, "res_fortress")) dmg = Math.max(2, Math.round(dmg * 0.65));
   else if (hasPassive(target, "leg_armor")) dmg = Math.max(2, Math.round(dmg * 0.75));
+  dmg = Math.max(
+    2,
+    Math.round(
+      dmg *
+        (enemy.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) *
+        (trait.allDmgTakenMult || 1) *
+        (target.gridCol === 1 ? (trait.frontDmgMult || 1) : 1)
+    )
+  );
 
   target.hp = Math.max(0, target.hp - dmg);
   target.hitFlash = 1;
@@ -702,10 +786,11 @@ function onBattleVictory() {
     return;
   }
 
-  const clearGold = Math.round((6 + Math.floor(state.stage / 4)) * getFloorTierMult());
+  const trait = getBiomeTrait();
+  const clearGold = Math.round((6 + Math.floor(state.stage / 4)) * getFloorTierMult() * (trait.goldMult || 1));
   state.gold += clearGold;
 
-  if (state.party.some((p) => p.humanType === "luna")) {
+  if (state.party.some((p) => p.humanType === "luna" && p.hp > 0)) {
     const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
     const m = biome.monsters[Math.floor(Math.random() * biome.monsters.length)];
     spawnGroundDrop(m.dropTable.common, 620, 235);
@@ -717,16 +802,31 @@ function onBattleVictory() {
     state.groundDrops.forEach((d) => {
       if (!d.collected) collectDrop(d);
     });
+    const fallen = state.party.filter((p) => p.hp <= 0);
+    if (fallen.length > 0) {
+      state.fallenCount += fallen.length;
+      state.party = state.party.filter((p) => p.hp > 0);
+      if (state.selectedHunterId && !state.party.some((p) => p.id === state.selectedHunterId)) {
+        state.selectedHunterId = state.party[0]?.id || null;
+      }
+    }
+    if (state.party.length === 0) {
+      state.phase = "ended";
+      showEndModal(false);
+      return;
+    }
+
     decayIngredientFreshness();
     state.party.forEach((p) => {
       p.upsetStomach = false;
       if (isBossClear) p.hp = p.maxHp;
     });
+    const fallenNote = fallen.length > 0 ? ` · 💀 영구 이탈: [${fallen.map((f) => f.name.split(" ").pop()).join(", ")}]` : "";
     if (isBossClear) {
       sfx.play("cook");
-      setLog(`🏆 ${state.stage}F 보스 격파! (+${clearGold}G) 파티 전원 체력 100% 완전 회복 & 기절 복귀!`);
+      setLog(`🏆 ${state.stage}F 보스 격파! (+${clearGold}G) 생존자 HP 100% 완치!${fallenNote}`);
     } else {
-      setLog(`🎉 ${state.stage}F 승리! (+${clearGold}G) 체력이 유지됩니다 — 회복 요리나 힐러로 정비하세요.`);
+      setLog(`🎉 ${state.stage}F 승리! (+${clearGold}G)${fallenNote}`);
     }
     enterPrepStage(state.stage + 1);
   }, 750);

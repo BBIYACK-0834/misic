@@ -62,6 +62,8 @@ const state = {
   fullCourse: loadJSON(STORAGE_COURSE_KEY, {}),
   battleStats: {},
   uidCounter: 1,
+  fallenCount: 0,
+  biomeTickClock: 0,
   shake: 0,
   lastTime: 0,
   animClock: 0,
@@ -146,18 +148,32 @@ function getNextRecruitCost() {
   return RECRUIT_COSTS[state.party.length] || 100;
 }
 
+function getBiomeTrait() {
+  return (BIOMES[state.biomeId] && BIOMES[state.biomeId].trait) || {};
+}
+
 function isFermentPeak(item) {
-  return !item.isDish && !item.isSpoiled && item.cat === "ferment" && item.freshness === 1;
+  if (!item || item.isSpoiled || item.freshness !== 1) return false;
+  if (item.isDish) return !!item.isAgingDish;
+  return item.cat === "ferment";
 }
 
 function getSellPrice(item) {
   if (item.isSpoiled) return 0;
-  if (item.isDish) return item.sellPrice || 32;
+  const sellMult = getBiomeTrait().sellMult || 1;
+  if (item.isDish) {
+    const baseDishPrice = item.sellPrice || 32;
+    if (item.isPermanent) return Math.round(baseDishPrice * sellMult);
+    if (isFermentPeak(item)) return Math.round(baseDishPrice * 1.6 * sellMult);
+    if (item.freshness <= 1) return Math.max(8, Math.round(baseDishPrice * 0.55 * sellMult));
+    if (item.freshness === 2) return Math.round(baseDishPrice * 0.85 * sellMult);
+    return Math.round(baseDishPrice * sellMult);
+  }
   const base = item.sellPriceBase || INGREDIENTS[item.baseId]?.basePrice || 16;
-  if (isFermentPeak(item)) return Math.round(base * 1.8);
-  if (item.freshness <= 1) return Math.max(4, Math.round(base * 0.5));
-  if (item.freshness === 2) return Math.round(base * 0.8);
-  return base;
+  if (isFermentPeak(item)) return Math.round(base * 1.8 * sellMult);
+  if (item.freshness <= 1) return Math.max(4, Math.round(base * 0.5 * sellMult));
+  if (item.freshness === 2) return Math.round(base * 0.8 * sellMult);
+  return Math.round(base * sellMult);
 }
 
 function saveRunState() {
@@ -183,6 +199,7 @@ function saveRunState() {
         party: state.party,
         bag: state.bag,
         uidCounter: state.uidCounter,
+        fallenCount: state.fallenCount,
       })
     );
   } catch (_) {}
@@ -205,8 +222,14 @@ function loadRunState() {
   state.shopCandidates = s.shopCandidates || [];
   state.biomeId = s.biomeId;
   state.party = s.party;
-  state.bag = s.bag || [];
+  state.bag = (s.bag || []).map((item) => {
+    if (item.isDish && item.isPermanent === undefined) {
+      return { ...item, isPermanent: item.freshness === 99 };
+    }
+    return item;
+  });
   state.uidCounter = s.uidCounter || 100;
+  state.fallenCount = s.fallenCount || 0;
   return true;
 }
 
@@ -311,9 +334,9 @@ function pulseBagTab() {
 }
 
 function getStackKey(item) {
-  if (item.isSpoiled) return `spoiled|${item.baseId}`;
+  if (item.isSpoiled) return `spoiled|${item.baseId || item.baseDishName || item.name}`;
   return item.isDish
-    ? `dish|${item.name}|${item.qualityLabel || ""}|${item.tierLv || 1}`
+    ? `dish|${item.name}|${item.qualityLabel || ""}|${item.isPermanent ? "INF" : item.freshness}|${item.tierLv || 1}`
     : `raw|${item.baseId}|${item.freshness}|${item.tierLv || 1}|${item.isPrime ? "P" : "N"}`;
 }
 
@@ -352,7 +375,7 @@ function addIngredientToBag(ingId, isPrime = false) {
   if (!base) return;
   const hasNav = state.party.some((p) => p.humanType === "marco");
   const courseBonus = getCourseFilledCount() >= 6 ? 1 : 0;
-  const fresh = base.shelfLife + (hasNav ? 1 : 0) + courseBonus + (isPrime ? 1 : 0);
+  const fresh = base.shelfLife + (hasNav ? 1 : 0) + courseBonus + (isPrime ? 1 : 0) + (getBiomeTrait().bonusFresh || 0);
   const tierMult = getFloorTierMult();
   const tierLv = 1 + Math.floor((state.stage - 1) / 10);
   const primeMult = isPrime ? 1.35 : 1;
@@ -411,7 +434,20 @@ function addIngredientToBag(ingId, isPrime = false) {
 function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
   const sellPrice = Math.round((recipe.basePrice || 34) * qualityMult * tierMult);
   const fullName = `${qualityLabel} ${recipe.name}`.trim();
-  const existing = state.bag.find((x) => x.isDish && x.name === fullName);
+  const isPermanent = recipe.shelfLife == null;
+  const hasNav = state.party.some((p) => p.humanType === "marco");
+  const freshness = isPermanent ? 99 : recipe.shelfLife + (hasNav ? 1 : 0);
+  const isAgingDish = recipe.preserveType === "aging";
+  const preserveType = recipe.preserveType || (isPermanent ? "permanent" : "warm");
+
+  const existing = state.bag.find(
+    (x) =>
+      x.isDish &&
+      !x.isSpoiled &&
+      x.name === fullName &&
+      !!x.isPermanent === isPermanent &&
+      x.freshness === freshness
+  );
   if (existing) {
     existing.qty += 1;
     return existing.uid;
@@ -423,12 +459,16 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
     : healPct > 0
     ? ` · 💚즉시 회복 ${Math.round(healPct * 100)}%`
     : "";
+  const preserveTag = isPermanent ? "♾️영구 보존" : isAgingDish ? `✨숙성 ⏳${freshness}` : `⏳${freshness}턴`;
   const newUid = state.uidCounter++;
   state.bag.push({
     uid: newUid,
     qty: 1,
     isDish: true,
     isSpoiled: false,
+    isPermanent,
+    isAgingDish,
+    preserveType,
     cat: "dish",
     name: fullName,
     baseDishName: recipe.name,
@@ -442,9 +482,9 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
     healPct,
     partyHealPct,
     sellPrice,
-    freshness: 99,
+    freshness,
     augment: recipe.augment ? { ...recipe.augment, stacks: 1 } : null,
-    desc: `${recipe.desc}${healTag} (품질 ${qualityLabel}, 판매가 ${sellPrice}G)`,
+    desc: `${recipe.desc}${healTag} (${preserveTag} · 품질 ${qualityLabel}, 기본가 ${sellPrice}G)`,
   });
   return newUid;
 }
@@ -467,9 +507,14 @@ function removeRandomOneFromBag(rawOnly = false) {
 }
 
 function decayIngredientFreshness() {
+  const trait = getBiomeTrait();
+  if ((trait.freezeChance || 0) > 0 && Math.random() < trait.freezeChance) {
+    setLog(`❄️ [${trait.label}] 냉기 덕분에 가방 음식의 유통기한이 유지되었습니다!`);
+    return;
+  }
   const spoiled = [];
   state.bag.forEach((item) => {
-    if (item.isDish || item.isSpoiled) return;
+    if (item.isPermanent || item.isSpoiled) return;
     item.freshness -= 1;
     if (item.freshness <= 0) {
       convertToSpoiled(item);

@@ -102,16 +102,18 @@ function getRecipeResult(a, b) {
     spdDelta: 0,
     critDelta: 0,
     healPct: 0.25,
+    shelfLife: 3,
+    preserveType: "warm",
     basePrice: 34,
     augment: null,
-    desc: `💚 응급 회복 요리(포만2): 먹은 헌터 HP 25% 회복(기절 부활) · 최대HP +${hp}, 공격 +${atk}, 방어 +${def}`,
+    desc: `🍲 중기 응급 회복(⏳3 · 포만2): 먹은 헌터 HP 25% 회복 · 최대HP +${hp}, 공격 +${atk}, 방어 +${def}`,
   };
 }
 
 function getFreshnessQuality(a, b) {
   const scoreA = isFermentPeak(a) ? 4 : a.freshness;
   const scoreB = isFermentPeak(b) ? 4 : b.freshness;
-  const avg = (scoreA + scoreB) / 2;
+  const avg = (scoreA + scoreB) / 2 + (getBiomeTrait().cookQualityBonus || 0);
   if (avg >= 3) return { mult: 1.25, label: "★★★" };
   if (avg >= 2) return { mult: 1.0, label: "★★" };
   return { mult: 0.8, label: "★" };
@@ -183,10 +185,9 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   const member = state.party.find((p) => p.id === memberId);
   if (!member) return;
 
-  const isHealingFood = (food.healPct || 0) > 0 || (food.partyHealPct || 0) > 0;
-  if (member.hp <= 0 && !isHealingFood) {
+  if (member.hp <= 0) {
     sfx.play("rot");
-    setLog(`💀 기절한 ${member.name}은(는) 회복 요리로만 부활·회복시킬 수 있습니다!`);
+    setLog(`💀 쓰러진 ${member.name}에게는 음식을 먹일 수 없습니다! (전투 종료 시 영구 이탈)`);
     return;
   }
 
@@ -223,13 +224,20 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     return;
   }
 
-  const fermentMult = isFermentPeak(food) ? 1.8 : 1;
-  let hpGain = Math.round((food.hp || 0) * fermentMult);
-  let atkGain = Math.round((food.atk || 0) * fermentMult);
-  let defGain = Math.round((food.def || 0) * fermentMult);
-  let spdGain = +((food.spdDelta || 0) * fermentMult).toFixed(2);
-  let critGain = +((food.critDelta || 0) * fermentMult).toFixed(3);
-  let syn = isFermentPeak(food) ? " [✨숙성완성 ×1.8!]" : "";
+  const trait = getBiomeTrait();
+  const isPeak = isFermentPeak(food);
+  const peakMult = isPeak ? (food.isDish ? 1.6 : 1.8) : 1;
+  const fermentEnvMult = food.cat === "ferment" || food.isAgingDish ? 1 + (trait.fermentBonus || 0) : 1;
+  const foodMult = peakMult * fermentEnvMult;
+  const healMult = trait.healMult || 1;
+
+  let hpGain = Math.round((food.hp || 0) * foodMult);
+  let atkGain = Math.round((food.atk || 0) * foodMult);
+  let defGain = Math.round((food.def || 0) * foodMult);
+  let spdGain = +((food.spdDelta || 0) * foodMult).toFixed(2);
+  let critGain = +((food.critDelta || 0) * foodMult).toFixed(3);
+  let syn = isPeak ? ` [✨숙성완성 ×${peakMult}!]` : "";
+  if (fermentEnvMult > 1) syn += ` [🍄포자발효+${Math.round((fermentEnvMult - 1) * 100)}%]`;
 
   if (member.humanType === "bardo" && food.cat === "umami") {
     hpGain = Math.round(hpGain * 1.35);
@@ -238,8 +246,9 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   } else if (member.humanType === "mina" && food.isDish) {
     hpGain = Math.round(hpGain * 1.35);
     atkGain = Math.round(atkGain * 1.35);
-    state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 25); });
-    syn += " [🍳셰프×1.35+파티힐]";
+    const minaHeal = Math.round(25 * healMult);
+    state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + minaHeal); });
+    syn += ` [🍳셰프×1.35+파티힐+${minaHeal}]`;
   } else if (member.humanType === "serin" && food.cat === "ferment") {
     hpGain = Math.round(hpGain * 1.4);
     atkGain = Math.round(atkGain * 1.4);
@@ -257,24 +266,24 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   }
 
   member.maxHp = Math.max(40, member.maxHp + hpGain);
-  if (member.hp > 0) member.hp = Math.max(1, Math.min(member.maxHp, member.hp));
+  member.hp = Math.max(1, Math.min(member.maxHp, member.hp));
 
   let healLog = "";
   if (food.partyHealPct > 0) {
-    let anyRevived = false;
+    const effPct = food.partyHealPct * healMult * (food.isAgingDish && isPeak ? 1.6 : 1);
     state.party.forEach((p) => {
-      if (p.hp <= 0) anyRevived = true;
-      const healAmt = Math.max(10, Math.round(p.maxHp * food.partyHealPct));
-      p.hp = Math.min(p.maxHp, Math.max(0, p.hp) + healAmt);
+      if (p.hp <= 0) return;
+      const healAmt = Math.max(10, Math.round(p.maxHp * effPct));
+      p.hp = Math.min(p.maxHp, p.hp + healAmt);
       state.floatTexts.push({ x: p.x, y: p.y - 54, text: `💚+${healAmt}`, color: "#69db7c", life: 1.0 });
     });
-    healLog = ` [💚파티 전원 +${Math.round(food.partyHealPct * 100)}%${anyRevived ? "·기절 부활!" : ""}]`;
+    healLog = ` [💚파티 회복 +${Math.round(effPct * 100)}%]`;
   } else if (food.healPct > 0) {
-    const wasDead = member.hp <= 0;
-    const healAmt = Math.max(12, Math.round(member.maxHp * food.healPct));
-    member.hp = Math.min(member.maxHp, Math.max(0, member.hp) + healAmt);
+    const effPct = food.healPct * healMult * (food.isAgingDish && isPeak ? 1.6 : 1);
+    const healAmt = Math.max(12, Math.round(member.maxHp * effPct));
+    member.hp = Math.min(member.maxHp, member.hp + healAmt);
     state.floatTexts.push({ x: member.x, y: member.y - 68, text: `💚+${healAmt}`, color: "#69db7c", life: 1.0 });
-    healLog = ` [💚+${healAmt} 회복${wasDead ? "·기절 부활!" : ""}]`;
+    healLog = ` [💚+${healAmt} 회복]`;
   }
 
   member.atk = Math.max(6, member.atk + atkGain);
@@ -447,7 +456,8 @@ function updateHud() {
       : state.phase === "biomeChoice"
       ? "🧭 사냥터 선택!"
       : "🏁 종료";
-  el.biomeNextHint.textContent = `🗺️ 현재: ${biome.name} (총 ${Object.keys(BIOMES).length}종 생태계 · 다음 이동: ${nextShift}F)`;
+  const traitText = biome.trait ? ` · ${biome.trait.label}(${biome.trait.desc})` : "";
+  el.biomeNextHint.textContent = `🗺️ 현재: ${biome.name}${traitText} · 다음 이동: ${nextShift}F`;
 }
 
 function renderDeck() {
@@ -538,7 +548,7 @@ function renderPartyTab() {
       </div>
       <div class="fullness-row"><span>위장</span><span>${"🍗".repeat(p.fullness)}${"▫️".repeat(MAX_FULLNESS - p.fullness)}</span></div>
       <div class="p-hp-bar"><div class="p-hp-fill" style="width:${hpPct}%"></div></div>
-      <div class="p-stats"><span>${p.hp <= 0 ? `<strong style="color:#ff8787;">💀 기절 (회복요리·보스 복귀)</strong>` : `HP ${p.hp}/${p.maxHp}`}</span><span>ATK ${p.atk} · DEF ${p.def}</span></div>
+      <div class="p-stats"><span>${p.hp <= 0 ? `<strong style="color:#ff8787;">💀 전투 불능 (종료 시 영구 이탈)</strong>` : `HP ${p.hp}/${p.maxHp}`}</span><span>ATK ${p.atk} · DEF ${p.def}</span></div>
       <div class="p-stats"><span>SPD ${p.spd}</span><span>CRIT ${Math.round((p.crit || 0.05) * 100)}%</span></div>
       <div class="p-passives">${
         p.passives.length
@@ -565,9 +575,16 @@ function renderPartyTab() {
     state.bag.forEach((item) => {
       const btn = document.createElement("button");
       const isHealItem = (item.healPct || 0) > 0 || (item.partyHealPct || 0) > 0;
-      const expTag = item.isDish ? (isHealItem ? "💚회복" : "★요리") : item.isSpoiled ? "🤢도박" : isFermentPeak(item) ? "✨숙성!" : `⏳${item.freshness}`;
+      const peak = isFermentPeak(item);
+      const expTag = item.isSpoiled
+        ? "🤢도박"
+        : item.isDish
+        ? item.isPermanent
+          ? isHealItem ? "💚영구" : "♾️영구"
+          : peak ? "✨숙성!" : `${isHealItem ? "💚" : ""}⏳${item.freshness}`
+        : peak ? "✨숙성!" : `⏳${item.freshness}`;
       const qtyTag = item.qty > 1 ? ` ×${item.qty}` : "";
-      const expiring = !item.isDish && !item.isSpoiled && !isFermentPeak(item) && item.freshness <= 1;
+      const expiring = !item.isPermanent && !item.isSpoiled && !peak && item.freshness <= 1;
       btn.className = `qf-pill${item.isDish ? " dish" : ""}${item.isSpoiled ? " spoiled" : ""}${expiring ? " expiring" : ""}${state.selectedBagUid === item.uid ? " selected" : ""}`;
       btn.textContent = `${item.icon} ${item.name}${qtyTag} (${expTag})`;
       btn.addEventListener("click", () => {
@@ -593,11 +610,18 @@ function renderBagTab() {
       continue;
     }
     const peak = isFermentPeak(item);
-    const expiring = !item.isDish && !item.isSpoiled && !peak && item.freshness <= 1;
+    const expiring = !item.isPermanent && !item.isSpoiled && !peak && item.freshness <= 1;
     const isHealItem = (item.healPct || 0) > 0 || (item.partyHealPct || 0) > 0;
+    const slotTag = item.isSpoiled
+      ? "저주"
+      : item.isDish
+      ? item.isPermanent
+        ? isHealItem ? "💚영구" : "♾️영구"
+        : peak ? "✨숙성" : `${isHealItem ? "💚" : ""}⏳${item.freshness}`
+      : peak ? "✨숙성" : `⏳${item.freshness}`;
     slot.className = `inv-slot${item.isDish ? " dish" : ""}${item.isSpoiled ? " spoiled" : ""}${expiring ? " expiring" : ""}${state.selectedBagUid === item.uid ? " selected" : ""}`;
     slot.innerHTML = `
-      <span class="s-exp">${item.isDish ? (isHealItem ? "💚회복" : "영구") : item.isSpoiled ? "저주" : peak ? "✨숙성" : `⏳${item.freshness}`}</span>
+      <span class="s-exp">${slotTag}</span>
       <span class="s-ico">${item.icon}</span>
       <span class="s-name">${item.name}</span>
       ${item.qty > 1 ? `<span class="s-qty-badge">×${item.qty}</span>` : ""}
@@ -615,10 +639,14 @@ function renderBagTab() {
   } else {
     const price = getSellPrice(sel);
     const peak = isFermentPeak(sel);
-    const expInfo = sel.isDish
-      ? `<div class="detail-exp" style="color:#69db7c">✨ 완성 요리 (영구 보관 · 보유 ${sel.qty}개)</div>`
-      : sel.isSpoiled
+    const expInfo = sel.isSpoiled
       ? `<div class="detail-exp" style="color:#b2f2bb">🤢 상한 음식 (판매·폐기 불가! 먹어서 치워야 함)</div>`
+      : sel.isDish && sel.isPermanent
+      ? `<div class="detail-exp" style="color:#69db7c">♾️ 영구 보존 요리 (유통기한 없음 · 보유 ${sel.qty}개)</div>`
+      : sel.isDish && peak
+      ? `<div class="detail-exp" style="color:#ffd43b">✨ 발효 숙성 요리 절정! (효과·회복·판매가 ×1.6 · ⏳${sel.freshness} · 보유 ${sel.qty}개)</div>`
+      : sel.isDish
+      ? `<div class="detail-exp" style="color:${sel.freshness <= 1 ? "#ff6b6b" : "#a5d8ff"}">🍲 유한 보존 요리 (⏳${sel.freshness} 스테이지 남음 · 보유 ${sel.qty}개)</div>`
       : peak
       ? `<div class="detail-exp" style="color:#ffd43b">✨ 발효 숙성 절정! (효과·판매가 ×1.8 · ⏳${sel.freshness})</div>`
       : `<div class="detail-exp" style="color:${sel.freshness <= 1 ? "#ff6b6b" : "#ffd8a8"}">⏳ 유통기한: ${sel.freshness} 스테이지 · 보유 ${sel.qty}개</div>`;
@@ -758,13 +786,16 @@ function renderShopTab() {
 function renderCodexTab() {
   el.codexGrid.innerHTML = "";
   const dishEntries = [
-    ...TAG_RECIPES.map((r) => ({
-      name: r.name,
-      icon: r.icon,
-      pairText: `[${TASTE_LABELS[r.pair[0]]}] + [${TASTE_LABELS[r.pair[1]]}]`,
-      desc: r.desc,
-    })),
-    { name: GENERIC_STEW_NAME, icon: "🍲", pairText: "동일 태그 생재료 2개 조합", desc: "💚 응급 회복 요리(포만2): 먹은 헌터 HP 25% 즉시 회복(기절 부활) & 기본 체급 보충" },
+    ...TAG_RECIPES.map((r) => {
+      const pTag = r.shelfLife == null ? "♾️영구" : r.preserveType === "aging" ? `✨숙성 ⏳${r.shelfLife}` : `⏳${r.shelfLife}`;
+      return {
+        name: r.name,
+        icon: r.icon,
+        pairText: `[${TASTE_LABELS[r.pair[0]]}] + [${TASTE_LABELS[r.pair[1]]}] · ${pTag}`,
+        desc: r.desc,
+      };
+    }),
+    { name: GENERIC_STEW_NAME, icon: "🍲", pairText: "동일 태그 생재료 2개 조합 · ⏳3", desc: "🍲 중기 응급 회복(⏳3 · 포만2): 먹은 헌터 HP 25% 즉시 회복 & 기본 체급 보충" },
   ];
 
   dishEntries.forEach((entry) => {
@@ -835,7 +866,7 @@ function showEndModal(isWin) {
     ? "진형 배치, 식재료 경제, 중첩 요리 증강, 연쇄 계승까지 완벽하게 해내며 200층을 정복했습니다!"
     : "생재료로 체급을 올리고, 맛 태그 요리를 중첩시켜 시너지 빌드를 완성해 보세요!";
   el.endStats.innerHTML =
-    `<div style="color:#ffd43b;font-weight:800;margin-bottom:6px;">💰 최종 골드: ${state.gold}G · 📖 도감: ${state.discoveredDishes.size + state.discoveredResonances.size}/${TAG_RECIPES.length + 1 + LEGACY_RESONANCES.length} · 🍽️ 풀코스: ${getCourseFilledCount()}/8</div>` +
+    `<div style="color:#ffd43b;font-weight:800;margin-bottom:6px;">💰 최종 골드: ${state.gold}G · 💀 전사 이탈: ${state.fallenCount}명 · 📖 도감: ${state.discoveredDishes.size + state.discoveredResonances.size}/${TAG_RECIPES.length + 1 + LEGACY_RESONANCES.length} · 🍽️ 풀코스: ${getCourseFilledCount()}/8</div>` +
     state.party.map((p) => `<strong>${p.name}</strong> — HP ${p.maxHp} / ATK ${p.atk} / DEF ${p.def}`).join("<br>");
   el.endModal.classList.remove("hidden");
 }

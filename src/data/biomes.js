@@ -12,6 +12,7 @@ const BIOMES = {
     floor: "#243b4a",
     floorLine: "#ffd166",
     accent: "#ffe8a3",
+    trait: { label: "🧂 염전 반사광", desc: "원거리 치명타 +10% · 클리어 골드 +15%", rangedCrit: 0.10, goldMult: 1.15 },
     desc: "거대한 결정 소금탑과 노을이 비치는 해안 염전. 전갈과 모래장어가 각자의 전용 해산물 부위를 드랍합니다.",
     dropsText: "드랍: [근] 소금갑각 전갈→🐚 결정화된 꼬리 관자(농후) · [원] 잿빛 모래장어→🍢 기름진 훈제 등살(청량)",
     monsters: [
@@ -46,6 +47,7 @@ const BIOMES = {
     floor: "#361417",
     floorLine: "#ffba08",
     accent: "#ffd166",
+    trait: { label: "♨️ 지열 증기", desc: "전장 열기로 양측 공격력 +10%", allAtkMult: 1.10 },
     desc: "지열 수증기가 치솟는 붉은 협곡. 근접 용암거북과 원거리 불똥 딱정벌레가 서식합니다.",
     dropsText: "드랍: [근] 현무암 용암거북→🥚 반숙 온천 진액(감칠맛) · [원] 불똥 딱정벌레→🌶️ 탄화 향신 껍질(신랄)",
     monsters: [
@@ -80,6 +82,7 @@ const BIOMES = {
     floor: "#12324d",
     floorLine: "#90e0ef",
     accent: "#caf0f8",
+    trait: { label: "❄️ 영구 동토 냉장", desc: "층 종료 시 50% 확률로 유통기한 감소 면제", freezeChance: 0.50 },
     desc: "거대한 얼음 절벽 사이로 냉기가 흐르는 비경. 저온 숙성 안심과 극한 공속의 신경줄이 각각 나옵니다.",
     dropsText: "드랍: [근] 서리갈기 멧돼지→🥩 저온숙성 적신 안심(감칠맛) · [원] 투명 빙어뱀→❄️ 빙결 신경줄(청량)",
     monsters: [
@@ -114,6 +117,7 @@ const BIOMES = {
     floor: "#122e22",
     floorLine: "#80ed99",
     accent: "#b7efc5",
+    trait: { label: "🍄 천연 발효 포자", desc: "발효·숙성 음식 효과 +25% · 적 방어력 -1", fermentBonus: 0.25, enemyDefDelta: -1 },
     desc: "거대한 발광 버섯 숲이 뿜어내는 포자 습지. 유통기한 1일 남은 발효 재료가 1.8배로 숙성됩니다!",
     dropsText: "드랍: [근] 갑옷 지네→🦴 키틴질 골수(농후) · [원] 늪지 거대두꺼비→🍄 발효 혀살(발효)",
     monsters: [
@@ -148,6 +152,7 @@ const BIOMES = {
     floor: "#0d2247",
     floorLine: "#f765a3",
     accent: "#72efdd",
+    trait: { label: "🪸 심해 보물 해류", desc: "판매가 +20% · ✨특상 드랍 확률 +10%", sellMult: 1.20, primeBonus: 0.10 },
     desc: "형광 산호 아치 사이로 빛줄기가 꽂히는 해저 협곡. 고가 판매 재료와 최상급 해산물 부위가 출몰합니다.",
     dropsText: "드랍: [근] 산호 집게괴수→🦀 진주 집게살(감칠맛) · [원] 등불 아귀→🦪 심해 발광 간(발효)",
     monsters: [
@@ -182,6 +187,7 @@ const BIOMES = {
     floor: "#362b16",
     floorLine: "#ffd60a",
     accent: "#ffee32",
+    trait: { label: "⚡ 정전기 과충전", desc: "양측 모든 유닛 공격 속도 +18%", allSpdMult: 1.18 },
     desc: "거대한 황금 벼락이 끊임없이 내리꽂히는 대초원. 전기가 스며든 극단적 공속·치명 부위를 얻습니다.",
     dropsText: "드랍: [근] 구리뿔 들소→⚡ 정전기 아킬레스건(청량) · [원] 천둥깃 콘도르→🔋 충전 모래주머니(신랄)",
     monsters: [
@@ -216,6 +222,7 @@ const BIOMES = {
     floor: "#1d1438",
     floorLine: "#72efdd",
     accent: "#e0aaff",
+    trait: { label: "💎 프리즘 굴절장", desc: "양측 방어력 +2 · 아군 치명 배율 +0.3배", allDefDelta: 2, critMultBonus: 0.3 },
     desc: "천연 수정 기둥이 칠색 빛을 반사하는 거대 지하 동굴. 단단한 방어 연골과 광채 알이 나옵니다.",
     dropsText: "드랍: [근] 석영등 천산갑→💠 결정화 등딱지 연골(농후) · [원] 프리즘 도롱뇽→🔮 광채 알주머니(감칠맛)",
     monsters: [
@@ -250,6 +257,7 @@ const BIOMES = {
     floor: "#24436b",
     floorLine: "#e0fbfc",
     accent: "#fff3b0",
+    trait: { label: "☁️ 고공 순풍", desc: "아군 원거리 공속 +15% · 사거리 +50", rangedSpdMult: 1.15, rangedRangeBonus: 50 },
     desc: "구름 산맥이 바다처럼 펼쳐진 고공 생태계. 공속 중심 지느러미와 두툼한 고고도 육류가 나옵니다.",
     dropsText: "드랍: [근] 천공 알바트로스→🍗 고고도 흉근육(감칠맛) · [원] 백운 가오리→🪽 기류 지느러미살(청량)",
     monsters: [
@@ -284,6 +292,7 @@ const BIOMES = {
     floor: "#261111",
     floorLine: "#ff6d00",
     accent: "#ffbe0b",
+    trait: { label: "🌋 용암 복사열", desc: "전투 중 4초마다 양측 최대HP 3% 화상 피해", hazardInterval: 4, hazardPct: 0.03, hazardKind: "burn" },
     desc: "시뻘건 용암 폭포가 절벽을 타고 쏟아지는 지옥 계곡. 방어를 깎는 대신 화력이 폭발하는 부위가 나옵니다.",
     dropsText: "드랍: [근] 흑요석 도마뱀수→🍖 훈연 갈빗살(신랄) · [원] 재구름 뿔매미→🍯 화산재 밀랍즙(발효)",
     monsters: [
@@ -318,6 +327,7 @@ const BIOMES = {
     floor: "#1b3325",
     floorLine: "#ffb5a7",
     accent: "#ffd6e0",
+    trait: { label: "🌸 수액의 은총", desc: "회복 요리 및 캐릭터 힐 회복량 +25%", healMult: 1.25 },
     desc: "거대한 은빛 폭포와 수액 거목이 우거진 봄빛 원시림. 고체력 수액 결정과 숙성 열매살을 수집합니다.",
     dropsText: "드랍: [근] 거목 사슴벌레→🍁 농축 수액 결정(농후) · [원] 꽃비 비단원숭이→🍑 향밀 나무열매살(발효)",
     monsters: [
@@ -352,6 +362,7 @@ const BIOMES = {
     floor: "#452210",
     floorLine: "#f4d35e",
     accent: "#fff3b0",
+    trait: { label: "🏜️ 천일 건조풍", desc: "새로 얻는 생재료 유통기한 +1 · 판매가 +10%", bonusFresh: 1, sellMult: 1.10 },
     desc: "붉은 사암 아치가 솟은 건조 협곡. 유통기한이 매우 긴 건조 육류와 강렬한 독샘 부위가 나옵니다.",
     dropsText: "드랍: [근] 적사 바위사자→🥓 천일 건조 뒷다리살(감칠맛) · [원] 사금 뿔독사→🫑 얼얼한 독샘 주머니(신랄)",
     monsters: [
@@ -386,6 +397,7 @@ const BIOMES = {
     floor: "#0b2545",
     floorLine: "#72efdd",
     accent: "#80ffdb",
+    trait: { label: "🌌 극광의 가호", desc: "아군 치명타 +12% · 50% 확률로 유통기한 감소 면제", partyCrit: 0.12, freezeChance: 0.50 },
     desc: "밤하늘의 오로라가 얼음 바다에 비치는 극지의 비경. 압도적인 HP 지방층과 고가 발효 젤리가 나옵니다.",
     dropsText: "드랍: [근] 유빙 범고래수→🧊 극광 농후 지방층(농후) · [원] 북극광 해파리→🫧 극광 투명 젤리(발효)",
     monsters: [
@@ -420,6 +432,7 @@ const BIOMES = {
     floor: "#132a1f",
     floorLine: "#b7e4c7",
     accent: "#d8f3dc",
+    trait: { label: "🎋 협곡 돌풍", desc: "근접 이동속도 +30% · 아군 공격력 +10%", meleeMoveMult: 1.30, partyAtkMult: 1.10 },
     desc: "거대한 비취 대나무가 거센 골바람에 흔들리는 협곡. 극한의 민첩 힘줄과 검기형 사마귀의 대나무 골수즙이 나옵니다.",
     dropsText: "드랍: [근] 질풍 산고양이→🎋 질풍 장딴지 힘줄(청량) · [원] 죽림 사마귀수→🎍 대나무절 골수즙(감칠맛)",
     monsters: [
@@ -454,6 +467,7 @@ const BIOMES = {
     floor: "#1f1233",
     floorLine: "#ff5d8f",
     accent: "#ffccd5",
+    trait: { label: "☄️ 저중력 파동", desc: "양측 받는 피해 +15% · 클리어 골드 +30%", allDmgTakenMult: 1.15, goldMult: 1.30 },
     desc: "우주 운석이 꽂혀 자수정 빛을 내뿜는 초대형 분화구. 초고밀도 연골과 흡착 근막이 드랍됩니다.",
     dropsText: "드랍: [근] 운철 갑각거북→🪨 고밀도 운철 연골(농후) · [원] 중력 도마뱀붙이→☄️ 흡착 발바닥 근막(신랄)",
     monsters: [
@@ -488,6 +502,7 @@ const BIOMES = {
     floor: "#0e3138",
     floorLine: "#94d2bd",
     accent: "#e9d8a6",
+    trait: { label: "💨 고압 수증기", desc: "근접 방어력 +3 · 원거리 명중 피해 -10%", meleeDefDelta: 3, rangedDmgMult: 0.90 },
     desc: "하늘 높이 수증기 기둥이 솟구치는 에메랄드빛 간헐천 지대. 고체력 턱살과 미네랄 발효 부위가 나옵니다.",
     dropsText: "드랍: [근] 수압 악어수→🐊 고압 턱살 스테이크(감칠맛) · [원] 온천수 황새→🫧 미네랄 모이주머니(발효)",
     monsters: [
@@ -522,6 +537,7 @@ const BIOMES = {
     floor: "#2e1114",
     floorLine: "#ffba08",
     accent: "#90e0ef",
+    trait: { label: "🌅 폭포수 급류", desc: "✨특상 드랍 확률 +12% · 요리 품질 판정 보너스", primeBonus: 0.12, cookQualityBonus: 0.5 },
     desc: "석양빛 폭포수가 천 길 절벽 아래로 떨어지는 비경. 폭포를 거슬러 오르는 어류의 대뱃살과 알집을 얻습니다.",
     dropsText: "드랍: [근] 격류 연어괴수→🍣 역류 대뱃살(농후) · [원] 폭포 바위수달→🟠 홍옥 계곡 알집(청량)",
     monsters: [
@@ -556,6 +572,7 @@ const BIOMES = {
     floor: "#4a3316",
     floorLine: "#ffd166",
     accent: "#fff1d0",
+    trait: { label: "🐪 열사 신기루", desc: "전장 이동속도 -20% · 새로 얻는 생재료 유통기한 +1", allMoveMult: 0.80, bonusFresh: 1 },
     desc: "쪽빛 하늘 아래 금빛 모래 파도가 일렁이는 대사구. 모래를 헤엄치는 지느러미와 긴 유통기한 체액 주머니가 나옵니다.",
     dropsText: "드랍: [근] 사구 모래상어→🦈 사구 등지느러미(신랄) · [원] 모래시계 딱정벌레→🏺 사막 체액 주머니(발효)",
     monsters: [
@@ -590,6 +607,7 @@ const BIOMES = {
     floor: "#241911",
     floorLine: "#ecf39e",
     accent: "#ffd166",
+    trait: { label: "🌲 거목의 비호", desc: "아군 전열(앞줄) 피격 피해 -15%", frontDmgMult: 0.85 },
     desc: "구름을 뚫고 솟은 거대 세쿼이아의 수관 위 생태계. 묵직한 어깨 목살과 초고속 송진 젖샘육을 얻습니다.",
     dropsText: "드랍: [근] 거목 나무늘보수→🍖 숙성 어깨 목살(감칠맛) · [원] 수관 날다람쥐→🌰 송진 향기 젖샘육(청량)",
     monsters: [
@@ -624,6 +642,7 @@ const BIOMES = {
     floor: "#1c202c",
     floorLine: "#a8dadc",
     accent: "#e0fbfc",
+    trait: { label: "🏔️ 희박한 고산 대기", desc: "양측 공속 -12% · 아군 치명타 +15%", allSpdMult: 0.88, partyCrit: 0.15 },
     desc: "검은 흑철 암봉과 만년설이 맞닿은 고봉. 단단한 정강이 근육과 치명타가 폭발하는 심장근이 드랍됩니다.",
     dropsText: "드랍: [근] 설산 산양괴수→🦴 고산 정강이 근육(농후) · [원] 흑철 독수리→❤️‍🔥 고고도 심장근(신랄)",
     monsters: [
@@ -658,6 +677,7 @@ const BIOMES = {
     floor: "#081c3a",
     floorLine: "#00f5d4",
     accent: "#9ef01a",
+    trait: { label: "🌊 야광 공명수", desc: "증강·계승 보유 헌터 공격력 +15%", passiveAtkMult: 1.15 },
     desc: "발광 플랑크톤이 물결마다 네온빛으로 빛나는 야간 석호. 고속 꼬리 관절육과 고가 발효 먹물이 나옵니다.",
     dropsText: "드랍: [근] 야광 갯가재→🦐 충격 꼬리 관절육(청량) · [원] 석호 문어괴수→🦑 발효 먹물 주머니(발효)",
     monsters: [
@@ -692,6 +712,7 @@ const BIOMES = {
     floor: "#2d2417",
     floorLine: "#f4a261",
     accent: "#f9c74f",
+    trait: { label: "☣️ 유황 독기", desc: "5초마다 양측 최대HP 2% 독 피해 (독항체 면역·ATK+15%)", hazardInterval: 5, hazardPct: 0.02, hazardKind: "poison", antibodyAtkMult: 1.15 },
     desc: "노란 유황 결정 기둥이 솟아오른 척박한 황무지. 천연 훈제 옆구리살과 알싸한 혀끝 부위가 나옵니다.",
     dropsText: "드랍: [근] 유황갑 아르마딜로→🥓 유황 훈제 옆구리살(농후) · [원] 가스뿔 하이에나→🌶️ 알싸한 혀끝 부위(신랄)",
     monsters: [
@@ -726,6 +747,7 @@ const BIOMES = {
     floor: "#13293d",
     floorLine: "#a8dadc",
     accent: "#ffd166",
+    trait: { label: "🌀 태풍의 눈", desc: "전투 시작마다 표류물 +5G · 클리어 골드 +25%", battleStartGold: 5, goldMult: 1.25 },
     desc: "거대한 태풍 벽 한가운데 고요하게 빛나는 기적의 군도. 거대 관자살과 고가 해풍 숙성 알젓이 나옵니다.",
     dropsText: "드랍: [근] 폭풍 대왕조개→🦪 태풍 대관자살(감칠맛) · [원] 회오리 날치수→🐟 해풍 숙성 알젓(발효)",
     monsters: [

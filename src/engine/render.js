@@ -452,7 +452,7 @@ function drawBiomeScenery(b) {
   }
   ctx.restore();
 
-  // Clean Capture Level badge inside upper sky (never covers units)
+  // Clean Capture Level & Regional Trait badges inside upper sky (never covers units)
   ctx.save();
   const capText = `포획 Lv.${state.stage} · ${b.name}`;
   ctx.font = "800 12px Pretendard, sans-serif";
@@ -467,6 +467,21 @@ function drawBiomeScenery(b) {
   ctx.fillStyle = b.accent || "#ffe8a3";
   ctx.textBaseline = "middle";
   ctx.fillText(capText, 25, 23);
+
+  if (b.trait) {
+    const trText = `${b.trait.label}: ${b.trait.desc}`;
+    ctx.font = "700 11px Pretendard, sans-serif";
+    const trW = ctx.measureText(trText).width;
+    ctx.fillStyle = "rgba(10, 9, 18, 0.62)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(14, 40, trW + 18, 22, 11);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#f1f3f5";
+    ctx.fillText(trText, 23, 51);
+  }
   ctx.restore();
 }
 
