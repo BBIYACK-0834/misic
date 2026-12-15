@@ -10,6 +10,15 @@ function pickCurrentBiomeIngredientId() {
   return keys[Math.floor(Math.random() * keys.length)];
 }
 
+// Existing nonlethal floor: protect low HP without healing or reviving.
+function applyEventInjury(fraction, basedOnCurrentHp = false) {
+  for (const hunter of state.party) {
+    if (hunter.hp <= 10) continue;
+    const basis = basedOnCurrentHp ? hunter.hp : hunter.maxHp;
+    hunter.hp = Math.max(10, hunter.hp - Math.round(basis * fraction));
+  }
+}
+
 const SURVIVAL_EVENTS = [
   {
     id: "raiders",
@@ -33,7 +42,7 @@ const SURVIVAL_EVENTS = [
             sfx.play("rot");
             return `😢 [${lost.icon} ${lost.name}] 1개를 던져주고 무사히 빠져나왔습니다.`;
           }
-          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.15))));
+          applyEventInjury(0.15);
           return "줄 음식이 없어 조금 얻어맞고 도망쳤습니다! (파티 HP -15%)";
         },
       },
@@ -49,7 +58,7 @@ const SURVIVAL_EVENTS = [
             return `🔥 도굴단 격퇴! 전리품 +25G & [${INGREDIENTS[k].name}] 획득!`;
           }
           const lost = removeRandomOneFromBag();
-          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.2))));
+          applyEventInjury(0.2);
           sfx.play("rot");
           return `💀 역습! 파티 HP -20%${lost ? ` & [${lost.name}] 강탈` : ""}!`;
         },
@@ -85,7 +94,7 @@ const SURVIVAL_EVENTS = [
         title: "얼음 협곡까지 강행군 (HP -18%)",
         sub: "파티 체력 소모로 유통기한 감소 -1로 방어",
         run: () => {
-          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.18))));
+          applyEventInjury(0.18);
           state.bag.forEach((item) => {
             if (item.isPermanent || item.isSpoiled) return;
             item.freshness -= 1;
@@ -118,7 +127,7 @@ const SURVIVAL_EVENTS = [
             sfx.play("cook");
             return `💎 도굴 대성공! +30G & [${INGREDIENTS[k1].name}], [${INGREDIENTS[k2].name}] 획득!`;
           }
-          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.25))));
+          applyEventInjury(0.25);
           sfx.play("rot");
           return "☠️ 독가스 함정 발동! 파티 HP -25%!";
         },
@@ -145,7 +154,7 @@ const SURVIVAL_EVENTS = [
         title: "급류를 뚫고 채집하기 (HP -18%)",
         sub: "파티 현재 HP -18% 대신 현재 사냥터 식재료 2개 & +15G!",
         run: () => {
-          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.hp * 0.18))));
+          applyEventInjury(0.18, true);
           state.gold += 15;
           const k1 = pickCurrentBiomeIngredientId();
           const k2 = pickCurrentBiomeIngredientId();
