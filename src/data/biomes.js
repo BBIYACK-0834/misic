@@ -1,4 +1,4 @@
-// 22 Vivid Toriko-Scale Original Ecosystems & Fixed Milestone Bosses
+// 22 Vivid Toriko-Scale Original Ecosystems (Strict 1 Melee + 1 Ranged & Exclusive Per-Monster Drops)
 
 const BIOME_SHIFT_INTERVAL = 10;
 
@@ -12,8 +12,8 @@ const BIOMES = {
     floor: "#243b4a",
     floorLine: "#ffd166",
     accent: "#ffe8a3",
-    desc: "거대한 결정 소금탑과 노을이 비치는 해안 염전. 방어와 공속에 특화된 해산물 부위가 나옵니다.",
-    dropsText: "드랍: 🐚 결정화된 꼬리 관자(농후), 🍢 기름진 훈제 등살(청량)",
+    desc: "거대한 결정 소금탑과 노을이 비치는 해안 염전. 전갈과 모래장어가 각자의 전용 해산물 부위를 드랍합니다.",
+    dropsText: "드랍: [근] 소금갑각 전갈→🐚 결정화된 꼬리 관자(농후) · [원] 잿빛 모래장어→🍢 기름진 훈제 등살(청량)",
     monsters: [
       {
         name: "소금갑각 전갈",
@@ -23,17 +23,17 @@ const BIOMES = {
         atk: 12,
         def: 3,
         spd: 0.95,
-        dropTable: { none: 0.35, common: "salt_scallop", commonP: 0.50, rare: "smoked_eel", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "salt_scallop", commonP: 0.50, rare: "salt_scallop", rareP: 0.15, rarePrime: true },
       },
       {
         name: "잿빛 모래장어",
         sprite: "eel",
-        rangeType: "melee",
+        rangeType: "ranged",
         hp: 58,
         atk: 14,
         def: 1,
         spd: 1.22,
-        dropTable: { none: 0.38, common: "smoked_eel", commonP: 0.47, rare: "salt_scallop", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "smoked_eel", commonP: 0.50, rare: "smoked_eel", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -46,8 +46,8 @@ const BIOMES = {
     floor: "#361417",
     floorLine: "#ffba08",
     accent: "#ffd166",
-    desc: "지열 수증기가 치솟는 붉은 협곡. 고체력 온천 진액과 얼얼한 향신 껍질을 얻습니다.",
-    dropsText: "드랍: 🥚 반숙 온천 진액(감칠맛), 🌶️ 탄화 향신 껍질(신랄)",
+    desc: "지열 수증기가 치솟는 붉은 협곡. 근접 용암거북과 원거리 불똥 딱정벌레가 서식합니다.",
+    dropsText: "드랍: [근] 현무암 용암거북→🥚 반숙 온천 진액(감칠맛) · [원] 불똥 딱정벌레→🌶️ 탄화 향신 껍질(신랄)",
     monsters: [
       {
         name: "현무암 용암거북",
@@ -57,7 +57,7 @@ const BIOMES = {
         atk: 13,
         def: 4,
         spd: 0.88,
-        dropTable: { none: 0.35, common: "onsen_yolk", commonP: 0.50, rare: "ember_husk", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "onsen_yolk", commonP: 0.50, rare: "onsen_yolk", rareP: 0.15, rarePrime: true },
       },
       {
         name: "불똥 딱정벌레",
@@ -67,7 +67,7 @@ const BIOMES = {
         atk: 16,
         def: 2,
         spd: 1.16,
-        dropTable: { none: 0.38, common: "ember_husk", commonP: 0.47, rare: "onsen_yolk", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "ember_husk", commonP: 0.50, rare: "ember_husk", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -80,8 +80,8 @@ const BIOMES = {
     floor: "#12324d",
     floorLine: "#90e0ef",
     accent: "#caf0f8",
-    desc: "거대한 얼음 절벽 사이로 냉기가 흐르는 비경. 저온 숙성 안심과 극한 공속의 신경줄이 드랍됩니다.",
-    dropsText: "드랍: 🥩 저온숙성 적신 안심(⏳5), ❄️ 빙결 신경줄(청량)",
+    desc: "거대한 얼음 절벽 사이로 냉기가 흐르는 비경. 저온 숙성 안심과 극한 공속의 신경줄이 각각 나옵니다.",
+    dropsText: "드랍: [근] 서리갈기 멧돼지→🥩 저온숙성 적신 안심(감칠맛) · [원] 투명 빙어뱀→❄️ 빙결 신경줄(청량)",
     monsters: [
       {
         name: "서리갈기 멧돼지",
@@ -91,7 +91,7 @@ const BIOMES = {
         atk: 15,
         def: 3,
         spd: 1.02,
-        dropTable: { none: 0.35, common: "aged_loin", commonP: 0.50, rare: "frost_nerve", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "aged_loin", commonP: 0.50, rare: "aged_loin", rareP: 0.15, rarePrime: true },
       },
       {
         name: "투명 빙어뱀",
@@ -101,7 +101,7 @@ const BIOMES = {
         atk: 16,
         def: 1,
         spd: 1.24,
-        dropTable: { none: 0.38, common: "frost_nerve", commonP: 0.47, rare: "aged_loin", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "frost_nerve", commonP: 0.50, rare: "frost_nerve", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -115,18 +115,8 @@ const BIOMES = {
     floorLine: "#80ed99",
     accent: "#b7efc5",
     desc: "거대한 발광 버섯 숲이 뿜어내는 포자 습지. 유통기한 1일 남은 발효 재료가 1.8배로 숙성됩니다!",
-    dropsText: "드랍: 🍄 발효 혀살(발효), 🦴 키틴질 골수(농후)",
+    dropsText: "드랍: [근] 갑옷 지네→🦴 키틴질 골수(농후) · [원] 늪지 거대두꺼비→🍄 발효 혀살(발효)",
     monsters: [
-      {
-        name: "늪지 거대두꺼비",
-        sprite: "miretoad",
-        rangeType: "ranged",
-        hp: 78,
-        atk: 14,
-        def: 2,
-        spd: 1.05,
-        dropTable: { none: 0.35, common: "ferment_tongue", commonP: 0.50, rare: "chitin_marrow", rareP: 0.15 },
-      },
       {
         name: "갑옷 지네",
         sprite: "centipede",
@@ -135,7 +125,17 @@ const BIOMES = {
         atk: 15,
         def: 4,
         spd: 0.98,
-        dropTable: { none: 0.35, common: "chitin_marrow", commonP: 0.50, rare: "ferment_tongue", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "chitin_marrow", commonP: 0.50, rare: "chitin_marrow", rareP: 0.15, rarePrime: true },
+      },
+      {
+        name: "늪지 거대두꺼비",
+        sprite: "miretoad",
+        rangeType: "ranged",
+        hp: 78,
+        atk: 14,
+        def: 2,
+        spd: 1.05,
+        dropTable: { none: 0.35, common: "ferment_tongue", commonP: 0.50, rare: "ferment_tongue", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -149,18 +149,8 @@ const BIOMES = {
     floorLine: "#f765a3",
     accent: "#72efdd",
     desc: "형광 산호 아치 사이로 빛줄기가 꽂히는 해저 협곡. 고가 판매 재료와 최상급 해산물 부위가 출몰합니다.",
-    dropsText: "드랍: 🦪 심해 발광 간(고가!), 🦀 진주 집게살(감칠맛)",
+    dropsText: "드랍: [근] 산호 집게괴수→🦀 진주 집게살(감칠맛) · [원] 등불 아귀→🦪 심해 발광 간(발효)",
     monsters: [
-      {
-        name: "등불 아귀",
-        sprite: "lanternmaw",
-        rangeType: "ranged",
-        hp: 82,
-        atk: 17,
-        def: 2,
-        spd: 1.08,
-        dropTable: { none: 0.35, common: "glow_liver", commonP: 0.45, rare: "pearl_claw", rareP: 0.20 },
-      },
       {
         name: "산호 집게괴수",
         sprite: "reefcrab",
@@ -169,7 +159,17 @@ const BIOMES = {
         atk: 14,
         def: 5,
         spd: 0.92,
-        dropTable: { none: 0.35, common: "pearl_claw", commonP: 0.50, rare: "glow_liver", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "pearl_claw", commonP: 0.50, rare: "pearl_claw", rareP: 0.15, rarePrime: true },
+      },
+      {
+        name: "등불 아귀",
+        sprite: "lanternmaw",
+        rangeType: "ranged",
+        hp: 82,
+        atk: 17,
+        def: 2,
+        spd: 1.08,
+        dropTable: { none: 0.35, common: "glow_liver", commonP: 0.50, rare: "glow_liver", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -183,7 +183,7 @@ const BIOMES = {
     floorLine: "#ffd60a",
     accent: "#ffee32",
     desc: "거대한 황금 벼락이 끊임없이 내리꽂히는 대초원. 전기가 스며든 극단적 공속·치명 부위를 얻습니다.",
-    dropsText: "드랍: ⚡ 정전기 아킬레스건(청량), 🔋 충전 모래주머니(신랄)",
+    dropsText: "드랍: [근] 구리뿔 들소→⚡ 정전기 아킬레스건(청량) · [원] 천둥깃 콘도르→🔋 충전 모래주머니(신랄)",
     monsters: [
       {
         name: "구리뿔 들소",
@@ -193,7 +193,7 @@ const BIOMES = {
         atk: 15,
         def: 4,
         spd: 1.00,
-        dropTable: { none: 0.35, common: "static_tendon", commonP: 0.50, rare: "volt_gizzard", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "static_tendon", commonP: 0.50, rare: "static_tendon", rareP: 0.15, rarePrime: true },
       },
       {
         name: "천둥깃 콘도르",
@@ -203,7 +203,7 @@ const BIOMES = {
         atk: 17,
         def: 1,
         spd: 1.24,
-        dropTable: { none: 0.38, common: "volt_gizzard", commonP: 0.47, rare: "static_tendon", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "volt_gizzard", commonP: 0.50, rare: "volt_gizzard", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -217,7 +217,7 @@ const BIOMES = {
     floorLine: "#72efdd",
     accent: "#e0aaff",
     desc: "천연 수정 기둥이 칠색 빛을 반사하는 거대 지하 동굴. 단단한 방어 연골과 광채 알이 나옵니다.",
-    dropsText: "드랍: 💠 결정화 등딱지 연골(농후), 🔮 광채 알주머니(감칠맛)",
+    dropsText: "드랍: [근] 석영등 천산갑→💠 결정화 등딱지 연골(농후) · [원] 프리즘 도롱뇽→🔮 광채 알주머니(감칠맛)",
     monsters: [
       {
         name: "석영등 천산갑",
@@ -227,7 +227,7 @@ const BIOMES = {
         atk: 12,
         def: 6,
         spd: 0.90,
-        dropTable: { none: 0.35, common: "quartz_plate", commonP: 0.50, rare: "prism_roe", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "quartz_plate", commonP: 0.50, rare: "quartz_plate", rareP: 0.15, rarePrime: true },
       },
       {
         name: "프리즘 도롱뇽",
@@ -237,7 +237,7 @@ const BIOMES = {
         atk: 16,
         def: 2,
         spd: 1.18,
-        dropTable: { none: 0.38, common: "prism_roe", commonP: 0.47, rare: "quartz_plate", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "prism_roe", commonP: 0.50, rare: "prism_roe", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -251,18 +251,8 @@ const BIOMES = {
     floorLine: "#e0fbfc",
     accent: "#fff3b0",
     desc: "구름 산맥이 바다처럼 펼쳐진 고공 생태계. 공속 중심 지느러미와 두툼한 고고도 육류가 나옵니다.",
-    dropsText: "드랍: 🪽 기류 지느러미살(청량), 🍗 고고도 흉근육(감칠맛)",
+    dropsText: "드랍: [근] 천공 알바트로스→🍗 고고도 흉근육(감칠맛) · [원] 백운 가오리→🪽 기류 지느러미살(청량)",
     monsters: [
-      {
-        name: "백운 가오리",
-        sprite: "skyray",
-        rangeType: "ranged",
-        hp: 72,
-        atk: 15,
-        def: 2,
-        spd: 1.20,
-        dropTable: { none: 0.35, common: "zephyr_fin", commonP: 0.50, rare: "cloud_breast", rareP: 0.15 },
-      },
       {
         name: "천공 알바트로스",
         sprite: "skyroc",
@@ -271,7 +261,17 @@ const BIOMES = {
         atk: 17,
         def: 2,
         spd: 1.12,
-        dropTable: { none: 0.35, common: "cloud_breast", commonP: 0.50, rare: "zephyr_fin", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "cloud_breast", commonP: 0.50, rare: "cloud_breast", rareP: 0.15, rarePrime: true },
+      },
+      {
+        name: "백운 가오리",
+        sprite: "skyray",
+        rangeType: "ranged",
+        hp: 72,
+        atk: 15,
+        def: 2,
+        spd: 1.20,
+        dropTable: { none: 0.35, common: "zephyr_fin", commonP: 0.50, rare: "zephyr_fin", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -285,7 +285,7 @@ const BIOMES = {
     floorLine: "#ff6d00",
     accent: "#ffbe0b",
     desc: "시뻘건 용암 폭포가 절벽을 타고 쏟아지는 지옥 계곡. 방어를 깎는 대신 화력이 폭발하는 부위가 나옵니다.",
-    dropsText: "드랍: 🍖 훈연 갈빗살(신랄), 🍯 화산재 밀랍즙(발효)",
+    dropsText: "드랍: [근] 흑요석 도마뱀수→🍖 훈연 갈빗살(신랄) · [원] 재구름 뿔매미→🍯 화산재 밀랍즙(발효)",
     monsters: [
       {
         name: "흑요석 도마뱀수",
@@ -295,7 +295,7 @@ const BIOMES = {
         atk: 18,
         def: 3,
         spd: 1.00,
-        dropTable: { none: 0.35, common: "obsidian_rib", commonP: 0.50, rare: "cinder_nectar", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "obsidian_rib", commonP: 0.50, rare: "obsidian_rib", rareP: 0.15, rarePrime: true },
       },
       {
         name: "재구름 뿔매미",
@@ -305,7 +305,7 @@ const BIOMES = {
         atk: 18,
         def: 1,
         spd: 1.25,
-        dropTable: { none: 0.38, common: "cinder_nectar", commonP: 0.47, rare: "obsidian_rib", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "cinder_nectar", commonP: 0.50, rare: "cinder_nectar", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -319,7 +319,7 @@ const BIOMES = {
     floorLine: "#ffb5a7",
     accent: "#ffd6e0",
     desc: "거대한 은빛 폭포와 수액 거목이 우거진 봄빛 원시림. 고체력 수액 결정과 숙성 열매살을 수집합니다.",
-    dropsText: "드랍: 🍁 농축 수액 결정(농후), 🍑 향밀 나무열매살(발효)",
+    dropsText: "드랍: [근] 거목 사슴벌레→🍁 농축 수액 결정(농후) · [원] 꽃비 비단원숭이→🍑 향밀 나무열매살(발효)",
     monsters: [
       {
         name: "거목 사슴벌레",
@@ -329,7 +329,7 @@ const BIOMES = {
         atk: 15,
         def: 5,
         spd: 0.96,
-        dropTable: { none: 0.35, common: "amber_sap", commonP: 0.50, rare: "nectar_fig", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "amber_sap", commonP: 0.50, rare: "amber_sap", rareP: 0.15, rarePrime: true },
       },
       {
         name: "꽃비 비단원숭이",
@@ -339,7 +339,7 @@ const BIOMES = {
         atk: 15,
         def: 2,
         spd: 1.22,
-        dropTable: { none: 0.38, common: "nectar_fig", commonP: 0.47, rare: "amber_sap", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "nectar_fig", commonP: 0.50, rare: "nectar_fig", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -353,7 +353,7 @@ const BIOMES = {
     floorLine: "#f4d35e",
     accent: "#fff3b0",
     desc: "붉은 사암 아치가 솟은 건조 협곡. 유통기한이 매우 긴 건조 육류와 강렬한 독샘 부위가 나옵니다.",
-    dropsText: "드랍: 🥓 천일 건조 뒷다리살(⏳6!), 🫑 얼얼한 독샘 주머니(신랄)",
+    dropsText: "드랍: [근] 적사 바위사자→🥓 천일 건조 뒷다리살(감칠맛) · [원] 사금 뿔독사→🫑 얼얼한 독샘 주머니(신랄)",
     monsters: [
       {
         name: "적사 바위사자",
@@ -363,7 +363,7 @@ const BIOMES = {
         atk: 17,
         def: 3,
         spd: 1.06,
-        dropTable: { none: 0.35, common: "sun_jerky", commonP: 0.50, rare: "venom_gland", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "sun_jerky", commonP: 0.50, rare: "sun_jerky", rareP: 0.15, rarePrime: true },
       },
       {
         name: "사금 뿔독사",
@@ -373,7 +373,7 @@ const BIOMES = {
         atk: 18,
         def: 1,
         spd: 1.26,
-        dropTable: { none: 0.38, common: "venom_gland", commonP: 0.47, rare: "sun_jerky", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "venom_gland", commonP: 0.50, rare: "venom_gland", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -387,7 +387,7 @@ const BIOMES = {
     floorLine: "#72efdd",
     accent: "#80ffdb",
     desc: "밤하늘의 오로라가 얼음 바다에 비치는 극지의 비경. 압도적인 HP 지방층과 고가 발효 젤리가 나옵니다.",
-    dropsText: "드랍: 🧊 극광 농후 지방층(농후), 🫧 극광 투명 젤리(발효·고가!)",
+    dropsText: "드랍: [근] 유빙 범고래수→🧊 극광 농후 지방층(농후) · [원] 북극광 해파리→🫧 극광 투명 젤리(발효)",
     monsters: [
       {
         name: "유빙 범고래수",
@@ -397,7 +397,7 @@ const BIOMES = {
         atk: 16,
         def: 4,
         spd: 0.98,
-        dropTable: { none: 0.35, common: "aurora_blubber", commonP: 0.50, rare: "starlight_gel", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "aurora_blubber", commonP: 0.50, rare: "aurora_blubber", rareP: 0.15, rarePrime: true },
       },
       {
         name: "북극광 해파리",
@@ -407,7 +407,7 @@ const BIOMES = {
         atk: 16,
         def: 2,
         spd: 1.18,
-        dropTable: { none: 0.35, common: "starlight_gel", commonP: 0.45, rare: "aurora_blubber", rareP: 0.20 },
+        dropTable: { none: 0.35, common: "starlight_gel", commonP: 0.50, rare: "starlight_gel", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -420,8 +420,8 @@ const BIOMES = {
     floor: "#132a1f",
     floorLine: "#b7e4c7",
     accent: "#d8f3dc",
-    desc: "거대한 비취 대나무가 거센 골바람에 흔들리는 협곡. 극한의 민첩 힘줄과 대나무 골수즙이 나옵니다.",
-    dropsText: "드랍: 🎋 질풍 장딴지 힘줄(청량), 🎍 대나무절 골수즙(감칠맛)",
+    desc: "거대한 비취 대나무가 거센 골바람에 흔들리는 협곡. 극한의 민첩 힘줄과 검기형 사마귀의 대나무 골수즙이 나옵니다.",
+    dropsText: "드랍: [근] 질풍 산고양이→🎋 질풍 장딴지 힘줄(청량) · [원] 죽림 사마귀수→🎍 대나무절 골수즙(감칠맛)",
     monsters: [
       {
         name: "질풍 산고양이",
@@ -431,17 +431,17 @@ const BIOMES = {
         atk: 17,
         def: 2,
         spd: 1.28,
-        dropTable: { none: 0.35, common: "gale_hamstring", commonP: 0.50, rare: "bamboo_marrow", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "gale_hamstring", commonP: 0.50, rare: "gale_hamstring", rareP: 0.15, rarePrime: true },
       },
       {
         name: "죽림 사마귀수",
         sprite: "bamboomantis",
-        rangeType: "melee",
+        rangeType: "ranged",
         hp: 70,
         atk: 19,
         def: 1,
         spd: 1.24,
-        dropTable: { none: 0.38, common: "bamboo_marrow", commonP: 0.47, rare: "gale_hamstring", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "bamboo_marrow", commonP: 0.50, rare: "bamboo_marrow", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -455,7 +455,7 @@ const BIOMES = {
     floorLine: "#ff5d8f",
     accent: "#ffccd5",
     desc: "우주 운석이 꽂혀 자수정 빛을 내뿜는 초대형 분화구. 초고밀도 연골과 흡착 근막이 드랍됩니다.",
-    dropsText: "드랍: 🪨 고밀도 운철 연골(농후), ☄️ 흡착 발바닥 근막(신랄)",
+    dropsText: "드랍: [근] 운철 갑각거북→🪨 고밀도 운철 연골(농후) · [원] 중력 도마뱀붙이→☄️ 흡착 발바닥 근막(신랄)",
     monsters: [
       {
         name: "운철 갑각거북",
@@ -465,7 +465,7 @@ const BIOMES = {
         atk: 14,
         def: 6,
         spd: 0.86,
-        dropTable: { none: 0.35, common: "meteor_cartilage", commonP: 0.50, rare: "star_suctionpad", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "meteor_cartilage", commonP: 0.50, rare: "meteor_cartilage", rareP: 0.15, rarePrime: true },
       },
       {
         name: "중력 도마뱀붙이",
@@ -475,7 +475,7 @@ const BIOMES = {
         atk: 18,
         def: 2,
         spd: 1.20,
-        dropTable: { none: 0.38, common: "star_suctionpad", commonP: 0.47, rare: "meteor_cartilage", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "star_suctionpad", commonP: 0.50, rare: "star_suctionpad", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -489,7 +489,7 @@ const BIOMES = {
     floorLine: "#94d2bd",
     accent: "#e9d8a6",
     desc: "하늘 높이 수증기 기둥이 솟구치는 에메랄드빛 간헐천 지대. 고체력 턱살과 미네랄 발효 부위가 나옵니다.",
-    dropsText: "드랍: 🐊 고압 턱살 스테이크(감칠맛), 🫧 미네랄 모이주머니(발효)",
+    dropsText: "드랍: [근] 수압 악어수→🐊 고압 턱살 스테이크(감칠맛) · [원] 온천수 황새→🫧 미네랄 모이주머니(발효)",
     monsters: [
       {
         name: "수압 악어수",
@@ -499,7 +499,7 @@ const BIOMES = {
         atk: 16,
         def: 4,
         spd: 0.94,
-        dropTable: { none: 0.35, common: "pressure_jowl", commonP: 0.50, rare: "mineral_crop", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "pressure_jowl", commonP: 0.50, rare: "pressure_jowl", rareP: 0.15, rarePrime: true },
       },
       {
         name: "온천수 황새",
@@ -509,7 +509,7 @@ const BIOMES = {
         atk: 15,
         def: 2,
         spd: 1.22,
-        dropTable: { none: 0.38, common: "mineral_crop", commonP: 0.47, rare: "pressure_jowl", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "mineral_crop", commonP: 0.50, rare: "mineral_crop", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -523,7 +523,7 @@ const BIOMES = {
     floorLine: "#ffba08",
     accent: "#90e0ef",
     desc: "석양빛 폭포수가 천 길 절벽 아래로 떨어지는 비경. 폭포를 거슬러 오르는 어류의 대뱃살과 알집을 얻습니다.",
-    dropsText: "드랍: 🍣 역류 대뱃살(농후), 🟠 홍옥 계곡 알집(청량)",
+    dropsText: "드랍: [근] 격류 연어괴수→🍣 역류 대뱃살(농후) · [원] 폭포 바위수달→🟠 홍옥 계곡 알집(청량)",
     monsters: [
       {
         name: "격류 연어괴수",
@@ -533,7 +533,7 @@ const BIOMES = {
         atk: 17,
         def: 2,
         spd: 1.16,
-        dropTable: { none: 0.35, common: "upstream_belly", commonP: 0.50, rare: "river_roe", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "upstream_belly", commonP: 0.50, rare: "upstream_belly", rareP: 0.15, rarePrime: true },
       },
       {
         name: "폭포 바위수달",
@@ -543,7 +543,7 @@ const BIOMES = {
         atk: 15,
         def: 3,
         spd: 1.18,
-        dropTable: { none: 0.38, common: "river_roe", commonP: 0.47, rare: "upstream_belly", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "river_roe", commonP: 0.50, rare: "river_roe", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -557,7 +557,7 @@ const BIOMES = {
     floorLine: "#ffd166",
     accent: "#fff1d0",
     desc: "쪽빛 하늘 아래 금빛 모래 파도가 일렁이는 대사구. 모래를 헤엄치는 지느러미와 긴 유통기한 체액 주머니가 나옵니다.",
-    dropsText: "드랍: 🦈 사구 등지느러미(신랄), 🏺 사막 체액 주머니(발효)",
+    dropsText: "드랍: [근] 사구 모래상어→🦈 사구 등지느러미(신랄) · [원] 모래시계 딱정벌레→🏺 사막 체액 주머니(발효)",
     monsters: [
       {
         name: "사구 모래상어",
@@ -567,7 +567,7 @@ const BIOMES = {
         atk: 19,
         def: 2,
         spd: 1.14,
-        dropTable: { none: 0.35, common: "dune_fin", commonP: 0.50, rare: "oasis_nectar", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "dune_fin", commonP: 0.50, rare: "dune_fin", rareP: 0.15, rarePrime: true },
       },
       {
         name: "모래시계 딱정벌레",
@@ -577,7 +577,7 @@ const BIOMES = {
         atk: 14,
         def: 5,
         spd: 1.00,
-        dropTable: { none: 0.35, common: "oasis_nectar", commonP: 0.50, rare: "dune_fin", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "oasis_nectar", commonP: 0.50, rare: "oasis_nectar", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -591,7 +591,7 @@ const BIOMES = {
     floorLine: "#ecf39e",
     accent: "#ffd166",
     desc: "구름을 뚫고 솟은 거대 세쿼이아의 수관 위 생태계. 묵직한 어깨 목살과 초고속 송진 젖샘육을 얻습니다.",
-    dropsText: "드랍: 🍖 숙성 어깨 목살(감칠맛), 🌰 송진 향기 젖샘육(청량)",
+    dropsText: "드랍: [근] 거목 나무늘보수→🍖 숙성 어깨 목살(감칠맛) · [원] 수관 날다람쥐→🌰 송진 향기 젖샘육(청량)",
     monsters: [
       {
         name: "거목 나무늘보수",
@@ -601,7 +601,7 @@ const BIOMES = {
         atk: 14,
         def: 5,
         spd: 0.85,
-        dropTable: { none: 0.35, common: "canopy_shoulder", commonP: 0.50, rare: "pine_kernel", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "canopy_shoulder", commonP: 0.50, rare: "canopy_shoulder", rareP: 0.15, rarePrime: true },
       },
       {
         name: "수관 날다람쥐",
@@ -611,7 +611,7 @@ const BIOMES = {
         atk: 16,
         def: 1,
         spd: 1.30,
-        dropTable: { none: 0.38, common: "pine_kernel", commonP: 0.47, rare: "canopy_shoulder", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "pine_kernel", commonP: 0.50, rare: "pine_kernel", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -625,7 +625,7 @@ const BIOMES = {
     floorLine: "#a8dadc",
     accent: "#e0fbfc",
     desc: "검은 흑철 암봉과 만년설이 맞닿은 고봉. 단단한 정강이 근육과 치명타가 폭발하는 심장근이 드랍됩니다.",
-    dropsText: "드랍: 🦴 고산 정강이 근육(농후), ❤️‍🔥 고고도 심장근(신랄)",
+    dropsText: "드랍: [근] 설산 산양괴수→🦴 고산 정강이 근육(농후) · [원] 흑철 독수리→❤️‍🔥 고고도 심장근(신랄)",
     monsters: [
       {
         name: "설산 산양괴수",
@@ -635,7 +635,7 @@ const BIOMES = {
         atk: 17,
         def: 5,
         spd: 1.02,
-        dropTable: { none: 0.35, common: "alpine_shank", commonP: 0.50, rare: "talon_heart", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "alpine_shank", commonP: 0.50, rare: "alpine_shank", rareP: 0.15, rarePrime: true },
       },
       {
         name: "흑철 독수리",
@@ -645,7 +645,7 @@ const BIOMES = {
         atk: 19,
         def: 2,
         spd: 1.24,
-        dropTable: { none: 0.38, common: "talon_heart", commonP: 0.47, rare: "alpine_shank", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "talon_heart", commonP: 0.50, rare: "talon_heart", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -659,7 +659,7 @@ const BIOMES = {
     floorLine: "#00f5d4",
     accent: "#9ef01a",
     desc: "발광 플랑크톤이 물결마다 네온빛으로 빛나는 야간 석호. 고속 꼬리 관절육과 고가 발효 먹물이 나옵니다.",
-    dropsText: "드랍: 🦐 충격 꼬리 관절육(청량), 🦑 발효 먹물 주머니(발효·고가!)",
+    dropsText: "드랍: [근] 야광 갯가재→🦐 충격 꼬리 관절육(청량) · [원] 석호 문어괴수→🦑 발효 먹물 주머니(발효)",
     monsters: [
       {
         name: "야광 갯가재",
@@ -669,7 +669,7 @@ const BIOMES = {
         atk: 20,
         def: 2,
         spd: 1.18,
-        dropTable: { none: 0.35, common: "photon_tail", commonP: 0.50, rare: "ink_sac", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "photon_tail", commonP: 0.50, rare: "photon_tail", rareP: 0.15, rarePrime: true },
       },
       {
         name: "석호 문어괴수",
@@ -679,7 +679,7 @@ const BIOMES = {
         atk: 15,
         def: 3,
         spd: 1.06,
-        dropTable: { none: 0.35, common: "ink_sac", commonP: 0.45, rare: "photon_tail", rareP: 0.20 },
+        dropTable: { none: 0.35, common: "ink_sac", commonP: 0.50, rare: "ink_sac", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -693,7 +693,7 @@ const BIOMES = {
     floorLine: "#f4a261",
     accent: "#f9c74f",
     desc: "노란 유황 결정 기둥이 솟아오른 척박한 황무지. 천연 훈제 옆구리살과 알싸한 혀끝 부위가 나옵니다.",
-    dropsText: "드랍: 🥓 유황 훈제 옆구리살(농후), 🌶️ 알싸한 혀끝 부위(신랄)",
+    dropsText: "드랍: [근] 유황갑 아르마딜로→🥓 유황 훈제 옆구리살(농후) · [원] 가스뿔 하이에나→🌶️ 알싸한 혀끝 부위(신랄)",
     monsters: [
       {
         name: "유황갑 아르마딜로",
@@ -703,7 +703,7 @@ const BIOMES = {
         atk: 15,
         def: 6,
         spd: 0.92,
-        dropTable: { none: 0.35, common: "sulfur_flank", commonP: 0.50, rare: "spice_tongue", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "sulfur_flank", commonP: 0.50, rare: "sulfur_flank", rareP: 0.15, rarePrime: true },
       },
       {
         name: "가스뿔 하이에나",
@@ -713,7 +713,7 @@ const BIOMES = {
         atk: 18,
         def: 1,
         spd: 1.22,
-        dropTable: { none: 0.38, common: "spice_tongue", commonP: 0.47, rare: "sulfur_flank", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "spice_tongue", commonP: 0.50, rare: "spice_tongue", rareP: 0.15, rarePrime: true },
       },
     ],
   },
@@ -727,7 +727,7 @@ const BIOMES = {
     floorLine: "#a8dadc",
     accent: "#ffd166",
     desc: "거대한 태풍 벽 한가운데 고요하게 빛나는 기적의 군도. 거대 관자살과 고가 해풍 숙성 알젓이 나옵니다.",
-    dropsText: "드랍: 🦪 태풍 대관자살(감칠맛), 🐟 해풍 숙성 알젓(발효·고가!)",
+    dropsText: "드랍: [근] 폭풍 대왕조개→🦪 태풍 대관자살(감칠맛) · [원] 회오리 날치수→🐟 해풍 숙성 알젓(발효)",
     monsters: [
       {
         name: "폭풍 대왕조개",
@@ -737,7 +737,7 @@ const BIOMES = {
         atk: 14,
         def: 6,
         spd: 0.88,
-        dropTable: { none: 0.35, common: "storm_adductor", commonP: 0.50, rare: "seafoam_roe", rareP: 0.15 },
+        dropTable: { none: 0.35, common: "storm_adductor", commonP: 0.50, rare: "storm_adductor", rareP: 0.15, rarePrime: true },
       },
       {
         name: "회오리 날치수",
@@ -747,7 +747,7 @@ const BIOMES = {
         atk: 17,
         def: 1,
         spd: 1.28,
-        dropTable: { none: 0.35, common: "seafoam_roe", commonP: 0.45, rare: "storm_adductor", rareP: 0.20 },
+        dropTable: { none: 0.35, common: "seafoam_roe", commonP: 0.50, rare: "seafoam_roe", rareP: 0.15, rarePrime: true },
       },
     ],
   },

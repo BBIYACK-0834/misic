@@ -791,18 +791,23 @@ function drawCanvas() {
     if (!ing) return;
     const bob = d.vy === 0 && !d.collected ? Math.sin(d.age * 5) * 3 : 0;
     ctx.save();
-    ctx.fillStyle = "rgba(255, 212, 59, 0.28)";
+    ctx.fillStyle = d.isPrime ? "rgba(218, 119, 242, 0.42)" : "rgba(255, 212, 59, 0.28)";
     ctx.beginPath();
-    ctx.arc(d.x, d.y + bob, 19, 0, Math.PI * 2);
+    ctx.arc(d.x, d.y + bob, d.isPrime ? 21 : 19, 0, Math.PI * 2);
     ctx.fill();
+    if (d.isPrime) {
+      ctx.strokeStyle = "#ffd43b";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
     ctx.font = "24px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(ing.icon, d.x, d.y + bob);
     if (!d.collected) {
       ctx.font = "bold 11px sans-serif";
-      ctx.fillStyle = "#ffe8a3";
-      ctx.fillText(ing.name, d.x, d.y + bob + 22);
+      ctx.fillStyle = d.isPrime ? "#f3d9fa" : "#ffe8a3";
+      ctx.fillText(d.isPrime ? `✨특상 ${ing.name}` : ing.name, d.x, d.y + bob + 22);
     }
     ctx.restore();
   });

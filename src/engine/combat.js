@@ -1,10 +1,11 @@
 // Real-Time Auto-Battle Combat, Probabalistic Drops, 10F Biome Shifts & Events
 
-function spawnGroundDrop(ingId, x, y) {
+function spawnGroundDrop(ingId, x, y, isPrime = false) {
   sfx.play("drop");
   state.groundDrops.push({
     uid: state.uidCounter++,
     ingId,
+    isPrime: !!isPrime,
     x,
     y: y - 20,
     vx: (Math.random() - 0.5) * 145,
@@ -22,8 +23,15 @@ function collectDrop(drop) {
   drop.flyT = 0.01;
   sfx.play("pickup");
   const ing = INGREDIENTS[drop.ingId];
-  state.floatTexts.push({ x: drop.x, y: drop.y - 16, text: `+1 ${ing.icon} ${ing.name}`, color: "#ffd43b", life: 1.0 });
-  addIngredientToBag(drop.ingId);
+  const primePrefix = drop.isPrime ? "✨특상 " : "";
+  state.floatTexts.push({
+    x: drop.x,
+    y: drop.y - 16,
+    text: `+1 ${primePrefix}${ing.icon} ${ing.name}`,
+    color: drop.isPrime ? "#e599f7" : "#ffd43b",
+    life: 1.0,
+  });
+  addIngredientToBag(drop.ingId, !!drop.isPrime);
 }
 
 function spawnHitSparks(x, y, color, count = 6) {
@@ -135,7 +143,12 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
   const count = Math.min(6, 2 + Math.floor(stageNum / 6) + (subWave > 1 ? 1 : 0));
   const list = [];
   for (let i = 0; i < count; i++) {
-    const tpl = biome.monsters[Math.floor(Math.random() * biome.monsters.length)];
+    const tpl =
+      i === 0
+        ? biome.monsters[0]
+        : i === 1 && biome.monsters.length > 1
+        ? biome.monsters[1]
+        : biome.monsters[Math.floor(Math.random() * biome.monsters.length)];
     const hp = Math.round(tpl.hp * scale);
     const baseX = isReinforcement
       ? 1010 + (i % 3) * 32
@@ -466,14 +479,20 @@ function checkMonsterDeath(monster) {
     const r = Math.random();
     if (r < dt.rareP) {
       state.dropsThisStage += 1;
-      spawnGroundDrop(dt.rare, monster.x, monster.y);
-      state.floatTexts.push({ x: monster.x, y: monster.y - 38, text: "✨ 희귀 드랍!", color: "#da77f2", life: 1.1 });
+      spawnGroundDrop(dt.rare, monster.x, monster.y, !!dt.rarePrime);
+      state.floatTexts.push({
+        x: monster.x,
+        y: monster.y - 38,
+        text: dt.rarePrime ? "✨ 특상 희귀 드랍!" : "✨ 희귀 드랍!",
+        color: "#da77f2",
+        life: 1.1,
+      });
     } else if (r < dt.rareP + dt.commonP) {
       state.dropsThisStage += 1;
-      spawnGroundDrop(dt.common, monster.x, monster.y);
+      spawnGroundDrop(dt.common, monster.x, monster.y, false);
     } else if (isLastOfStage && state.dropsThisStage === 0) {
       state.dropsThisStage += 1;
-      spawnGroundDrop(dt.common, monster.x, monster.y);
+      spawnGroundDrop(dt.common, monster.x, monster.y, false);
     } else {
       state.floatTexts.push({ x: monster.x, y: monster.y - 26, text: "드랍 없음", color: "#868e96", life: 0.7 });
     }

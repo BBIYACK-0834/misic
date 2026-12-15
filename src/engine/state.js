@@ -314,7 +314,7 @@ function getStackKey(item) {
   if (item.isSpoiled) return `spoiled|${item.baseId}`;
   return item.isDish
     ? `dish|${item.name}|${item.qualityLabel || ""}|${item.tierLv || 1}`
-    : `raw|${item.baseId}|${item.freshness}|${item.tierLv || 1}`;
+    : `raw|${item.baseId}|${item.freshness}|${item.tierLv || 1}|${item.isPrime ? "P" : "N"}`;
 }
 
 function convertToSpoiled(item) {
@@ -347,50 +347,61 @@ function getFloorTierMult(floor = state.stage) {
   return 1 + Math.floor((floor - 1) / 10) * 0.35;
 }
 
-function addIngredientToBag(ingId) {
+function addIngredientToBag(ingId, isPrime = false) {
   const base = INGREDIENTS[ingId];
   if (!base) return;
   const hasNav = state.party.some((p) => p.humanType === "marco");
   const courseBonus = getCourseFilledCount() >= 6 ? 1 : 0;
-  const fresh = base.shelfLife + (hasNav ? 1 : 0) + courseBonus;
+  const fresh = base.shelfLife + (hasNav ? 1 : 0) + courseBonus + (isPrime ? 1 : 0);
   const tierMult = getFloorTierMult();
   const tierLv = 1 + Math.floor((state.stage - 1) / 10);
+  const primeMult = isPrime ? 1.35 : 1;
 
   const existing = state.bag.find(
-    (x) => !x.isDish && !x.isSpoiled && x.baseId === base.id && x.freshness === fresh && (x.tierLv || 1) === tierLv
+    (x) =>
+      !x.isDish &&
+      !x.isSpoiled &&
+      x.baseId === base.id &&
+      x.freshness === fresh &&
+      (x.tierLv || 1) === tierLv &&
+      !!x.isPrime === !!isPrime
   );
   if (existing) {
     existing.qty += 1;
   } else {
     if (state.bag.length >= MAX_BAG_SLOTS) {
-      const autoGold = Math.round(base.basePrice * tierMult * 0.5);
+      const autoGold = Math.round(base.basePrice * tierMult * primeMult * 0.5);
       state.gold += autoGold;
-      setLog(`🎒 가방(8칸)이 가득 차 [${base.name}] 자동 처분(+${autoGold}G)!`);
+      setLog(`🎒 가방(8칸)이 가득 차 [${isPrime ? "✨특상 " : ""}${base.name}] 자동 처분(+${autoGold}G)!`);
       updateHud();
       return;
     }
-    const hp = Math.round(base.hp * tierMult);
-    const atk = Math.round(base.atk * tierMult);
-    const def = Math.round(base.def * tierMult);
+    const scalePos = (val) => (val > 0 ? Math.round(val * tierMult * primeMult) : Math.round(val * tierMult));
+    const hp = scalePos(base.hp);
+    const atk = scalePos(base.atk);
+    const def = scalePos(base.def);
+    const primeLabel = isPrime ? "✨특상 " : "";
+    const tierLabel = tierLv > 1 ? `Lv.${tierLv} ` : "";
     state.bag.push({
       uid: state.uidCounter++,
       qty: 1,
       tierLv,
+      isPrime: !!isPrime,
       isDish: false,
       isSpoiled: false,
       baseId: base.id,
       cat: base.cat,
-      name: tierLv > 1 ? `Lv.${tierLv} ${base.name}` : base.name,
+      name: `${tierLabel}${primeLabel}${base.name}`,
       icon: base.icon,
       hp,
       atk,
       def,
       spdDelta: base.spdDelta || 0,
       critDelta: base.critDelta || 0,
-      sellPriceBase: Math.round(base.basePrice * tierMult),
+      sellPriceBase: Math.round(base.basePrice * tierMult * primeMult),
       freshness: fresh,
       passive: null,
-      desc: base.desc,
+      desc: isPrime ? `${base.desc} [✨특상: 스탯·판매가 ×1.35, 유통기한+1]` : base.desc,
     });
   }
   pulseBagTab();
