@@ -133,18 +133,33 @@ function addToPot(uid) {
   renderCookTab();
 }
 
-function cookNow() {
-  if (state.cooksLeftThisStage <= 0) return;
+function getCookingPlan() {
   const [u0, u1] = state.potUids;
-  if (!u0 || !u1) return;
   const a = state.bag.find((x) => x.uid === u0);
   const b = state.bag.find((x) => x.uid === u1);
-  if (!a || !b) return;
-  if (u0 === u1 && a.qty < 2) return;
+  if (!a || !b || a.isDish || b.isDish || a.isSpoiled || b.isSpoiled) return null;
+  const sameStack = u0 === u1;
+  if (a.qty < (sameStack ? 2 : 1) || b.qty < 1) return null;
 
   const recipe = getRecipeResult(a, b);
   const q = getFreshnessQuality(a, b);
-  const tierMult = (a.tierLv || 1) + (b.tierLv || 1) > 2 ? 1 + ((a.tierLv || 1) + (b.tierLv || 1) - 2) * 0.18 : 1;
+  const freed = sameStack ? Number(a.qty === 2) : Number(a.qty === 1) + Number(b.qty === 1);
+  const { existing } = getDishStackTarget(recipe, q.label);
+  const nextSlots = state.bag.length - freed + (existing ? 0 : 1);
+  // Older saves with excess stacks must be able to shrink without losing food.
+  const fits = nextSlots <= MAX_BAG_SLOTS || nextSlots < state.bag.length;
+  const tier = (a.tierLv || 1) + (b.tierLv || 1);
+  return { u0, u1, recipe, q, fits, tierMult: 1 + Math.max(0, tier - 2) * 0.18 };
+}
+
+function cookNow() {
+  if (state.cooksLeftThisStage <= 0) return;
+  const plan = getCookingPlan();
+  if (!plan || !plan.fits) {
+    renderCookTab();
+    return;
+  }
+  const { u0, u1, recipe, q, tierMult } = plan;
 
   consumeOneFromStack(u0);
   consumeOneFromStack(u1);
@@ -704,21 +719,23 @@ function renderCookTab() {
   el.potSlot1.innerHTML = b ? `<span style="font-size:20px">${b.icon}</span><span>[${TASTE_LABELS[b.cat]}] ${b.name}</span>` : "재료 2";
   el.potSlot1.className = `pot-slot${b ? " filled" : ""}`;
 
+  const plan = getCookingPlan();
+  el.btnCookNow.disabled = state.cooksLeftThisStage <= 0 || !plan?.fits;
   if (state.cooksLeftThisStage <= 0) {
     el.potResultBox.textContent = "이번 스테이지 요리 횟수(1회)를 모두 사용했습니다!";
-    el.btnCookNow.disabled = true;
-  } else if (a && b) {
-    const res = getRecipeResult(a, b);
-    const q = getFreshnessQuality(a, b);
+  } else if (!plan) {
+    el.potResultBox.textContent = a && b
+      ? "선택한 재료가 부족하거나 상했어요. 생재료를 다시 골라 주세요."
+      : "생재료 2개를 넣어 새로운 요리를 발견하세요!";
+  } else if (!plan.fits) {
+    el.potResultBox.textContent = "완성 요리를 담을 칸이 없어요. 가방을 비우거나, 전부 써서 한 칸이 비는 재료를 선택하세요.";
+  } else {
+    const { recipe: res, q } = plan;
     if (state.discoveredDishes.has(res.name)) {
       el.potResultBox.innerHTML = `<strong>${res.icon} ${q.label} ${res.name}</strong><br>${res.desc}`;
     } else {
       el.potResultBox.innerHTML = `<strong>❓ 미지의 요리 (${q.label} ???)</strong><br>아직 도감에 없는 맛 태그 조합입니다!`;
     }
-    el.btnCookNow.disabled = false;
-  } else {
-    el.potResultBox.textContent = "서로 다른 맛 태그의 생재료 2개를 넣어 새로운 증강 요리를 발견하세요!";
-    el.btnCookNow.disabled = true;
   }
 
   el.recipeList.innerHTML = "";

@@ -431,15 +431,11 @@ function addIngredientToBag(ingId, isPrime = false) {
   renderDeck();
 }
 
-function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
-  const sellPrice = Math.round((recipe.basePrice || 34) * qualityMult * tierMult);
+function getDishStackTarget(recipe, qualityLabel) {
   const fullName = `${qualityLabel} ${recipe.name}`.trim();
   const isPermanent = recipe.shelfLife == null;
   const hasNav = state.party.some((p) => p.humanType === "marco");
   const freshness = isPermanent ? 99 : recipe.shelfLife + (hasNav ? 1 : 0);
-  const isAgingDish = recipe.preserveType === "aging";
-  const preserveType = recipe.preserveType || (isPermanent ? "permanent" : "warm");
-
   const existing = state.bag.find(
     (x) =>
       x.isDish &&
@@ -448,6 +444,14 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
       !!x.isPermanent === isPermanent &&
       x.freshness === freshness
   );
+  return { fullName, isPermanent, freshness, existing };
+}
+
+function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
+  const sellPrice = Math.round((recipe.basePrice || 34) * qualityMult * tierMult);
+  const { fullName, isPermanent, freshness, existing } = getDishStackTarget(recipe, qualityLabel);
+  const isAgingDish = recipe.preserveType === "aging";
+  const preserveType = recipe.preserveType || (isPermanent ? "permanent" : "warm");
   if (existing) {
     existing.qty += 1;
     return existing.uid;
