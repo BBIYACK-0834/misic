@@ -594,10 +594,14 @@ function partyAct(unit) {
   }
 
   const splashStacks = getPassiveStacks(unit, "aug_splash");
-  if ((hasPassive(unit, "res_nova") || splashStacks > 0) && aliveEnemies.length > 1) {
-    const ratio = hasPassive(unit, "res_nova") ? 0.75 : Math.min(0.65, 0.12 * splashStacks);
-    const aoeDmg = Math.max(3, Math.round(dmg * ratio));
-    aliveEnemies.filter((e) => e.id !== target.id).forEach((o) => {
+  const hasAftershock = hasPassive(unit, "leg_echo");
+  // Nova supersedes its component legacy; do not emit a second splash event.
+  const splashRatio = hasPassive(unit, "res_nova")
+    ? 0.75
+    : Math.min(0.65, (hasAftershock ? 0.40 : 0) + 0.12 * splashStacks);
+  if (splashRatio > 0 && aliveEnemies.length > 1) {
+    const aoeDmg = Math.max(3, Math.round(dmg * splashRatio));
+    aliveEnemies.filter((e) => e.id !== target.id && e.hp > 0).forEach((o) => {
       o.hp = Math.max(0, o.hp - aoeDmg);
       o.hitFlash = 1;
       if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += aoeDmg;
