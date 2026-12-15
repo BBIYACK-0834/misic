@@ -282,6 +282,137 @@ function drawBiomeScenery(b) {
     ctx.lineTo(0, horizon - 10);
     ctx.closePath();
     ctx.fill();
+  } else if (s === "bamboogale") {
+    // Towering emerald bamboo stalks swaying gently in canyon wind
+    ctx.strokeStyle = "rgba(183, 228, 199, 0.42)";
+    ctx.lineWidth = 9;
+    [95, 225, 390, 560, 745, 910].forEach((bx, i) => {
+      const sway = Math.sin(t * 2.2 + i) * 8;
+      ctx.beginPath();
+      ctx.moveTo(bx, horizon);
+      ctx.lineTo(bx + sway, 18);
+      ctx.stroke();
+    });
+  } else if (s === "meteorcrater") {
+    // Crater rim ridges + diagonal glowing amethyst meteorite shards in sky
+    ctx.fillStyle = "rgba(38, 14, 66, 0.65)";
+    ctx.beginPath();
+    ctx.moveTo(0, horizon);
+    ctx.lineTo(140, 88);
+    ctx.lineTo(360, 128);
+    ctx.lineTo(680, 128);
+    ctx.lineTo(900, 84);
+    ctx.lineTo(w, horizon);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 93, 143, 0.72)";
+    ctx.lineWidth = 3;
+    [220, 520, 810].forEach((mx, i) => {
+      const drop = ((t * 50 + i * 35) % 90);
+      ctx.beginPath();
+      ctx.moveTo(mx + drop, 16 + drop * 0.4);
+      ctx.lineTo(mx + drop - 28, 4 + drop * 0.4);
+      ctx.stroke();
+    });
+  } else if (s === "geysermarsh") {
+    // Erupting emerald geyser steam columns
+    [230, 540, 860].forEach((gx, i) => {
+      const pulse = 35 + Math.abs(Math.sin(t * 2.1 + i)) * 75;
+      ctx.fillStyle = "rgba(148, 210, 189, 0.38)";
+      ctx.fillRect(gx - 12, horizon - pulse, 24, pulse);
+      ctx.fillStyle = "rgba(233, 216, 166, 0.45)";
+      ctx.beginPath();
+      ctx.arc(gx, horizon - pulse, 24, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (s === "crimsonfalls") {
+    // Monumental twin cliffside crimson-sunset waterfalls
+    ctx.fillStyle = "rgba(75, 16, 20, 0.6)";
+    ctx.fillRect(40, 48, 200, horizon - 48);
+    ctx.fillRect(780, 42, 230, horizon - 42);
+    ctx.fillStyle = "rgba(144, 224, 239, 0.55)";
+    ctx.fillRect(150, 48, 46, horizon - 48);
+    ctx.fillRect(830, 42, 54, horizon - 42);
+  } else if (s === "sandsea") {
+    // Sweeping golden dunes layered along horizon + radiant desert sun
+    ctx.fillStyle = "rgba(255, 220, 110, 0.45)";
+    ctx.beginPath();
+    ctx.arc(820, 62, 40, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(252, 163, 17, 0.35)";
+    ctx.beginPath();
+    ctx.moveTo(0, horizon);
+    ctx.quadraticCurveTo(260, 95, 520, horizon);
+    ctx.quadraticCurveTo(790, 102, w, horizon);
+    ctx.fill();
+  } else if (s === "redwoodcanopy") {
+    // Colossal ancient sequoia trunks rising past top of sky + high canopy foliage
+    ctx.fillStyle = "rgba(48, 28, 16, 0.62)";
+    [120, 390, 710, 950].forEach((rx) => ctx.fillRect(rx - 28, 0, 56, horizon));
+    ctx.fillStyle = "rgba(144, 169, 85, 0.45)";
+    [120, 390, 710, 950].forEach((rx) => {
+      ctx.beginPath();
+      ctx.arc(rx, 24, 86, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (s === "obsidianpeak") {
+    // Sharp obsidian alpine peaks with snow caps
+    [150, 420, 690, 940].forEach((px, i) => {
+      const ph = 85 + (i % 2) * 32;
+      ctx.fillStyle = "rgba(28, 32, 44, 0.72)";
+      ctx.beginPath();
+      ctx.moveTo(px - 110, horizon);
+      ctx.lineTo(px, horizon - ph);
+      ctx.lineTo(px + 110, horizon);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "rgba(224, 251, 252, 0.55)";
+      ctx.beginPath();
+      ctx.moveTo(px - 28, horizon - ph + 28);
+      ctx.lineTo(px, horizon - ph);
+      ctx.lineTo(px + 28, horizon - ph + 28);
+      ctx.closePath();
+      ctx.fill();
+    });
+  } else if (s === "biolagoon") {
+    // Crescent moon + neon plankton wave ribbons near water horizon
+    ctx.fillStyle = "rgba(220, 255, 245, 0.7)";
+    ctx.beginPath();
+    ctx.arc(840, 48, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0, 245, 212, 0.48)";
+    ctx.lineWidth = 4;
+    for (let y = 128; y <= 165; y += 16) {
+      ctx.beginPath();
+      ctx.moveTo(0, y + Math.sin(t * 2 + y) * 5);
+      ctx.lineTo(w, y + Math.cos(t * 2 + y) * 5);
+      ctx.stroke();
+    }
+  } else if (s === "sulfurbadlands") {
+    // Golden jagged sulfur crystal monoliths
+    ctx.fillStyle = "rgba(249, 199, 79, 0.45)";
+    [140, 370, 650, 880].forEach((sx, i) => {
+      const sh = 68 + (i % 2) * 34;
+      ctx.beginPath();
+      ctx.moveTo(sx - 24, horizon);
+      ctx.lineTo(sx - 6, horizon - sh);
+      ctx.lineTo(sx + 18, horizon - sh + 12);
+      ctx.lineTo(sx + 28, horizon);
+      ctx.closePath();
+      ctx.fill();
+    });
+  } else if (s === "monsoonarch") {
+    // Swirling cyclone wall clouds framing calm sunlit center eye
+    ctx.fillStyle = "rgba(255, 220, 130, 0.35)";
+    ctx.beginPath();
+    ctx.arc(530, 52, 44, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(168, 218, 220, 0.32)";
+    [90, 210, 850, 970].forEach((cx) => {
+      ctx.beginPath();
+      ctx.arc(cx, 90, 85, 0, Math.PI * 2);
+      ctx.fill();
+    });
   }
   ctx.restore();
 
@@ -459,18 +590,21 @@ function drawMonster(e) {
   ctx.ellipse(x, pos.y + 26, isBoss ? 48 : 26, 8, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (sc === "scorpion" || sc === "reefcrab" || sc === "crystalpango") {
-    ctx.fillStyle = flash ? "#fff" : sc === "scorpion" ? "#ced4da" : sc === "reefcrab" ? "#ff6b6b" : "#9775fa";
+  if (sc === "scorpion" || sc === "reefcrab" || sc === "crystalpango" || sc === "meteorshell" || sc === "typhoonclam" || sc === "sulfurdillo" || sc === "neonsquash") {
+    const bodyCols = { scorpion: "#ced4da", reefcrab: "#ff6b6b", crystalpango: "#9775fa", meteorshell: "#7b2cbf", typhoonclam: "#4dabf7", sulfurdillo: "#f59f00", neonsquash: "#00f5d4" };
+    const rimCols = { scorpion: "#f59f00", reefcrab: "#ffd8a8", crystalpango: "#72efdd", meteorshell: "#ff5d8f", typhoonclam: "#ffd166", sulfurdillo: "#ffe066", neonsquash: "#9ef01a" };
+    ctx.fillStyle = flash ? "#fff" : bodyCols[sc];
     ctx.beginPath();
     ctx.ellipse(x, y + 2, 28, 18, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = sc === "scorpion" ? "#f59f00" : sc === "reefcrab" ? "#ffd8a8" : "#72efdd";
+    ctx.strokeStyle = rimCols[sc];
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(x - 24, y - 4, 8, 0.3, Math.PI * 1.7);
     ctx.stroke();
-  } else if (sc === "eel" || sc === "glassviper" || sc === "centipede" || sc === "dustviper") {
-    ctx.fillStyle = flash ? "#fff" : sc === "eel" ? "#748ffc" : sc === "glassviper" ? "#a5d8ff" : sc === "centipede" ? "#5c940d" : "#e67700";
+  } else if (sc === "eel" || sc === "glassviper" || sc === "centipede" || sc === "dustviper" || sc === "duneshark" || sc === "torrentsalmon") {
+    const eelCols = { eel: "#748ffc", glassviper: "#a5d8ff", centipede: "#5c940d", dustviper: "#e67700", duneshark: "#f4a261", torrentsalmon: "#ff6b6b" };
+    ctx.fillStyle = flash ? "#fff" : eelCols[sc];
     ctx.beginPath();
     ctx.ellipse(x, y, 33, 13, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -478,24 +612,27 @@ function drawMonster(e) {
     ctx.beginPath();
     ctx.arc(x - 20, y - 3, 3.5, 0, Math.PI * 2);
     ctx.fill();
-  } else if (sc === "snapper" || sc === "stagtitan") {
-    ctx.fillStyle = flash ? "#fff" : sc === "snapper" ? "#862e38" : "#5c471f";
+  } else if (sc === "snapper" || sc === "stagtitan" || sc === "titansloth" || sc === "cliffotter") {
+    const domeCols = { snapper: "#862e38", stagtitan: "#5c471f", titansloth: "#6c584c", cliffotter: "#bc6c25" };
+    ctx.fillStyle = flash ? "#fff" : domeCols[sc];
     ctx.beginPath();
     ctx.arc(x, y + 4, 29, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = sc === "snapper" ? "#ff922b" : "#ffd43b";
     ctx.fillRect(x - 16, y - 16, 28, 5);
-  } else if (sc === "beetle" || sc === "ashcicada") {
-    ctx.fillStyle = flash ? "#fff" : sc === "beetle" ? "#c92a2a" : "#e8590c";
+  } else if (sc === "beetle" || sc === "ashcicada" || sc === "bamboomantis" || sc === "sandscarab") {
+    const bugCols = { beetle: "#c92a2a", ashcicada: "#e8590c", bamboomantis: "#40c057", sandscarab: "#f59f00" };
+    ctx.fillStyle = flash ? "#fff" : bugCols[sc];
     ctx.beginPath();
     ctx.ellipse(x, y, 22, 18, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#ffd43b";
     ctx.fillRect(x - 28, y - 4, 12, 4);
-  } else if (sc === "rimetusk" || sc === "kingboar" || sc === "stormbull" || sc === "canyonlion") {
+  } else if (sc === "rimetusk" || sc === "kingboar" || sc === "stormbull" || sc === "canyonlion" || sc === "windlynx" || sc === "peakram" || sc === "fumejackal") {
     const r = isBoss ? 46 : 27;
-    ctx.fillStyle = flash ? "#fff" : sc === "kingboar" ? "#6e4726" : sc === "rimetusk" ? "#74c0fc" : sc === "stormbull" ? "#e67700" : "#c92a2a";
+    const beastCols = { kingboar: "#6e4726", rimetusk: "#74c0fc", stormbull: "#e67700", canyonlion: "#c92a2a", windlynx: "#52b788", peakram: "#adb5bd", fumejackal: "#e9c46a" };
+    ctx.fillStyle = flash ? "#fff" : beastCols[sc];
     ctx.beginPath();
     ctx.ellipse(x, y, r, r * 0.72, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -508,8 +645,9 @@ function drawMonster(e) {
     ctx.lineTo(x - r - 15, y - 12);
     ctx.lineTo(x - r + 10, y - 2);
     ctx.fill();
-  } else if (sc === "miretoad" || sc === "prismnewt" || sc === "petalape") {
-    ctx.fillStyle = flash ? "#fff" : sc === "miretoad" ? "#5c940d" : sc === "prismnewt" ? "#845ef7" : "#f06595";
+  } else if (sc === "miretoad" || sc === "prismnewt" || sc === "petalape" || sc === "gravgecko") {
+    const ampCols = { miretoad: "#5c940d", prismnewt: "#845ef7", petalape: "#f06595", gravgecko: "#b197fc" };
+    ctx.fillStyle = flash ? "#fff" : ampCols[sc];
     ctx.beginPath();
     ctx.arc(x, y + 3, 24, 0, Math.PI * 2);
     ctx.fill();
@@ -518,8 +656,9 @@ function drawMonster(e) {
     ctx.arc(x - 8, y - 14, 5.5, 0, Math.PI * 2);
     ctx.arc(x + 6, y - 14, 5.5, 0, Math.PI * 2);
     ctx.fill();
-  } else if (sc === "lanternmaw" || sc === "aurorajelly") {
-    ctx.fillStyle = flash ? "#fff" : sc === "lanternmaw" ? "#364fc7" : "#3bc9db";
+  } else if (sc === "lanternmaw" || sc === "aurorajelly" || sc === "lagoonocto") {
+    const seaCols = { lanternmaw: "#364fc7", aurorajelly: "#3bc9db", lagoonocto: "#7048e8" };
+    ctx.fillStyle = flash ? "#fff" : seaCols[sc];
     ctx.beginPath();
     ctx.arc(x, y, 25, 0, Math.PI * 2);
     ctx.fill();
@@ -527,8 +666,9 @@ function drawMonster(e) {
     ctx.beginPath();
     ctx.arc(x - 22, y - 18, 6, 0, Math.PI * 2);
     ctx.fill();
-  } else if (sc === "stormbird" || sc === "skyray" || sc === "skyroc") {
-    ctx.fillStyle = flash ? "#fff" : sc === "stormbird" ? "#fab005" : sc === "skyray" ? "#4dabf7" : "#f8f9fa";
+  } else if (sc === "stormbird" || sc === "skyray" || sc === "skyroc" || sc === "steamstork" || sc === "gliderfox" || sc === "ironeagle" || sc === "cyclonefish") {
+    const wingCols = { stormbird: "#fab005", skyray: "#4dabf7", skyroc: "#f8f9fa", steamstork: "#94d2bd", gliderfox: "#a7c957", ironeagle: "#868e96", cyclonefish: "#74c0fc" };
+    ctx.fillStyle = flash ? "#fff" : wingCols[sc];
     ctx.beginPath();
     ctx.moveTo(x - 32, y);
     ctx.lineTo(x, y - 18);
@@ -539,12 +679,12 @@ function drawMonster(e) {
     ctx.strokeStyle = "#ffd43b";
     ctx.lineWidth = 2;
     ctx.stroke();
-  } else if (sc === "magmadrake" || sc === "glacierorca") {
-    ctx.fillStyle = flash ? "#fff" : sc === "magmadrake" ? "#2b2d42" : "#1864ab";
+  } else if (sc === "magmadrake" || sc === "glacierorca" || sc === "geysercroc") {
+    ctx.fillStyle = flash ? "#fff" : sc === "magmadrake" ? "#2b2d42" : sc === "glacierorca" ? "#1864ab" : "#0a9396";
     ctx.beginPath();
     ctx.ellipse(x, y, 34, 21, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = sc === "magmadrake" ? "#ff6d00" : "#72efdd";
+    ctx.strokeStyle = sc === "magmadrake" ? "#ff6d00" : sc === "glacierorca" ? "#72efdd" : "#e9d8a6";
     ctx.lineWidth = 3;
     ctx.stroke();
   } else if (sc === "hydra" || sc === "kraken") {

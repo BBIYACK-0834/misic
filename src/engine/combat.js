@@ -59,7 +59,7 @@ function recordBiomeHistory(prevBiomeId) {
   if (!prevBiomeId) return;
   const next = state.recentBiomes.filter((id) => id !== prevBiomeId);
   next.push(prevBiomeId);
-  if (next.length > 4) next.shift();
+  if (next.length > 14) next.shift();
   state.recentBiomes = next;
 }
 
@@ -277,6 +277,13 @@ function beginBattle() {
   state.party.forEach((p) => {
     state.battleStats[p.id] = { dmg: 0, heal: 0 };
     if (hasAura) p.hp = Math.min(p.maxHp, p.hp + 35);
+    const feastStacks = getPassiveStacks(p, "aug_feast");
+    if (feastStacks > 0 && p.hp > 0) {
+      const fHeal = Math.max(8, Math.round(p.maxHp * 0.06 * feastStacks));
+      p.hp = Math.min(p.maxHp, p.hp + fHeal);
+      state.battleStats[p.id].heal += fHeal;
+      state.floatTexts.push({ x: p.x, y: p.y - 52, text: `🍲+${fHeal}`, color: "#69db7c", life: 1.0 });
+    }
     p.hitCount = 0;
     p.atb = 65 + Math.random() * 15;
     p.isWalking = false;
@@ -416,8 +423,10 @@ function stepCombat(dt) {
       p.isWalking = false;
       const swift = hasPassive(p, "leg_swift") ? 1.25 : 1;
       const stormSpd = hasPassive(p, "res_storm") ? 1.35 : 1;
+      const hasteStacks = getPassiveStacks(p, "aug_haste");
+      const hasteMult = hasteStacks > 0 ? 1 + Math.min(5, p.hitCount || 0) * 0.03 * hasteStacks : 1;
       const slow = p.upsetStomach ? 0.72 : 1;
-      p.atb += rate * p.spd * swift * stormSpd * slow;
+      p.atb += rate * p.spd * swift * stormSpd * hasteMult * slow;
       if (p.atb >= 100) {
         p.atb = 0;
         partyAct(p);
@@ -521,6 +530,10 @@ function partyAct(unit) {
   }
 
   let dmg = Math.max(4, effAtk - target.def + Math.floor(Math.random() * 5 - 2));
+  const execStacks = getPassiveStacks(unit, "aug_execute");
+  if (execStacks > 0 && target.hp / target.maxHp <= 0.4) {
+    dmg = Math.round(dmg * (1 + 0.18 * execStacks));
+  }
   let prefix = "";
 
   let critChance = unit.crit || 0.05;
@@ -638,7 +651,18 @@ function enemyAct(enemy) {
     const fRef = Math.max(10, Math.round(target.def * 2.8));
     enemy.hp = Math.max(0, enemy.hp - fRef);
     enemy.hitFlash = 1;
+    if (state.battleStats[target.id]) state.battleStats[target.id].dmg += fRef;
     state.floatTexts.push({ x: enemy.x, y: enemy.y - 50, text: `🛡️-${fRef}`, color: "#ffd43b", life: 0.9 });
+    checkMonsterDeath(enemy);
+  }
+
+  const fgStacks = getPassiveStacks(target, "aug_frostguard");
+  if (fgStacks > 0 && enemy.hp > 0) {
+    const fgDmg = Math.max(3, Math.round(target.def * 0.6 * fgStacks));
+    enemy.hp = Math.max(0, enemy.hp - fgDmg);
+    enemy.hitFlash = 1;
+    if (state.battleStats[target.id]) state.battleStats[target.id].dmg += fgDmg;
+    state.floatTexts.push({ x: enemy.x, y: enemy.y - 44, text: `❄️-${fgDmg}`, color: "#74c0fc", life: 0.85 });
     checkMonsterDeath(enemy);
   }
 
