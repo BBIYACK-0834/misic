@@ -18,14 +18,14 @@
 - [`style.css`](style.css) — UI 테마, 전장/카드/그리드/도감/풀코스 스타일시트
 - [`game.js`](game.js) — 실시간 이동·사거리 오토배틀 엔진, 바닥 드랍 물리, 8칸 스택 가방, 요리·상점·연쇄 계승·이벤트·세이브 로직
 - [`docs/GDD.md`](docs/GDD.md) — 확정된 핵심 게임 기획서(GDD) 및 향후 리팩토링/리브랜딩 로드맵
+- [`docs/COLLAB_PROTOCOL.md`](docs/COLLAB_PROTOCOL.md) — Antigravity × dot(Codex) 듀얼 에이전트 GitHub 협업 프로토콜
+- [`docs/dot-feedback/INDEX.md`](docs/dot-feedback/INDEX.md) — `dot` 자율 피드백 요약 원장 (토큰 최소화 인덱스)
 
 ---
 
-## 🤝 멀티 에이전트(Antigravity + Codex) 협업 워크플로우
+## 🤝 멀티 에이전트(Antigravity + dot) 협업 워크플로우
 
-여러 AI 에이전트 및 개발자가 충돌 없이 동시에 작업하기 위해 아래 브랜치 규칙을 권장합니다.
-
-1. **브랜치 분리 작업:** `main` 브랜치에 직접 동시 푸시하지 않고, 기능별 브랜치를 파서 작업합니다.
-   - 예: `feat/core-mechanics` (코어 전투/시스템), `feat/ui-polish` (UI/연출), `feat/data-rebrand` (데이터 분리/오리지널 리브랜딩)
-2. **작업 전 최신화:** 새 작업을 시작하기 전에 항상 `git pull origin main`으로 최신 상태를 반영합니다.
-3. **기획 기준 공유:** 모든 시스템 변경은 [`docs/GDD.md`](docs/GDD.md)에 명시된 핵심 루프와 역할 분담(생재료=스탯, 완성요리=증강, 상한음식=저주 슬롯)을 기준으로 맞춥니다.
+- **상세 규칙:** [`docs/COLLAB_PROTOCOL.md`](docs/COLLAB_PROTOCOL.md)
+- **`main` 브랜치:** Antigravity가 사용자 확인 후 소스 코드를 반영합니다. (`dot`은 `docs/dot-feedback/**` 문서만 푸시 가능)
+- **`dot/fb-XXX-*` 브랜치:** `dot`이 피드백 개선안을 실제 코드 프로토타입으로 구현하는 전용 브랜치입니다.
+- **기획 기준 공유:** 모든 시스템 변경은 [`docs/GDD.md`](docs/GDD.md)에 명시된 핵심 루프와 역할 분담(생재료=스탯, 완성요리=증강, 상한음식=저주 슬롯)을 기준으로 맞춥니다.
