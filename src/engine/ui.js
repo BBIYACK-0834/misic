@@ -153,9 +153,11 @@ function cookNow() {
   const dishUid = addDishToBag(recipe, q.mult, q.label, tierMult);
   state.potUids = [null, null];
   state.selectedBagUid = dishUid;
+  noteAutoBagHold();
   sfx.play("cook");
   saveRunState();
   setLog(`🍳 [${q.label} ${recipe.name}] 완성! 먹이면 증강이 중첩됩니다.`);
+  updateHud();
   renderDeck();
 }
 
@@ -212,6 +214,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     }
     if (!state.bag.some((x) => x.uid === state.selectedBagUid)) state.selectedBagUid = state.bag.length ? state.bag[0].uid : null;
     saveRunState();
+    updateHud();
     renderDeck();
     return;
   }
@@ -275,6 +278,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   state.floatTexts.push({ x: member.x, y: member.y - 54, text: `😋 ${food.icon} 강화!`, color: "#ffd43b", life: 1.0 });
   setLog(`🍽️ ${member.name} [${food.name}] 섭취!${syn} (포만 ${member.fullness}/${MAX_FULLNESS})`);
   saveRunState();
+  updateHud();
   renderDeck();
 }
 
@@ -405,7 +409,12 @@ function updateHud() {
   const nextShift = Math.floor((state.stage - 1) / BIOME_SHIFT_INTERVAL) * BIOME_SHIFT_INTERVAL + BIOME_SHIFT_INTERVAL + 1;
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
   el.btnMode.textContent = state.mode === "classic" ? "🏆 클래식 200F" : "♾️ 무한 모드";
-  el.btnAuto.textContent = state.autoAdvance ? "🔁 자동: ON" : "🔁 자동: OFF";
+  const autoHoldReason = state.autoAdvance ? getAutoHoldReason() : "";
+  el.btnAuto.textContent = autoHoldReason ? "🔁 자동: 대기" : state.autoAdvance ? "🔁 자동: ON" : "🔁 자동: OFF";
+  el.btnAuto.setAttribute("aria-pressed", String(state.autoAdvance));
+  el.btnAuto.title = autoHoldReason
+    ? `자동 진행 대기: ${autoHoldReason}. 전투 시작 버튼으로 출격하세요.`
+    : "일반 층 자동 진행 (보스·이벤트·새 사냥터·가방 가득 참 시 대기)";
   el.btnAuto.classList.toggle("active-auto", state.autoAdvance);
   el.hudBiome.textContent = biome.name;
   el.hudWave.textContent = state.mode === "classic" ? `${state.stage}F / 200F` : `${state.stage}F (무한)`;
@@ -413,7 +422,7 @@ function updateHud() {
   el.waveProgressFill.style.width = state.mode === "classic" ? `${Math.min(100, (state.stage / CLASSIC_MAX_FLOOR) * 100)}%` : "100%";
   el.hudStatus.textContent =
     state.phase === "prep"
-      ? "🛠️ 진형·요리·영입 세팅 중"
+      ? (autoHoldReason ? `⏸ ${autoHoldReason} · 수동 출격` : "🛠️ 진형·요리·영입 세팅 중")
       : state.phase === "battle"
       ? `⚔️ AI 전투 (W${state.subWave}/${state.maxSubWaves})`
       : state.phase === "event"
@@ -831,8 +840,10 @@ el.btnMode.addEventListener("click", () => {
 
 el.btnAuto.addEventListener("click", () => {
   state.autoAdvance = !state.autoAdvance;
+  noteAutoBagHold();
   updateHud();
-  if (state.autoAdvance && state.phase === "prep") beginBattle();
+  queueAutoStart();
+  if (state.phase === "prep") saveRunState();
 });
 
 el.btnStartBattle.addEventListener("click", beginBattle);

@@ -187,6 +187,7 @@ function rollShopCandidates() {
 function startNewRun() {
   localStorage.removeItem(STORAGE_RUN_KEY);
   state.stage = 1;
+  state.autoBagHoldFloor = null;
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
   state.cooksLeftThisStage = 1;
@@ -219,10 +220,52 @@ function startNewRun() {
   enterPrepStage(1);
 }
 
+function isBiomeShiftFloor(stageNum) {
+  return stageNum > 1 && (stageNum - 1) % BIOME_SHIFT_INTERVAL === 0;
+}
+
+function getAutoHoldReason() {
+  if (state.phase !== "prep") return "";
+  const reasons = [];
+  if (state.stage % 10 === 0) reasons.push("보스 층");
+  if (isBiomeShiftFloor(state.stage)) reasons.push("새 사냥터");
+  if (state.visitedEvents.has(state.stage)) reasons.push("이벤트 직후");
+  if (state.bag.length >= MAX_BAG_SLOTS) reasons.push("가방 가득 참");
+  else if (state.autoBagHoldFloor === state.stage) reasons.push("가방 정리 완료");
+  return reasons.join(" · ");
+}
+
+function noteAutoBagHold() {
+  if (state.autoAdvance && state.phase === "prep" && state.bag.length >= MAX_BAG_SLOTS) {
+    state.autoBagHoldFloor = state.stage;
+  }
+}
+
+let autoStartTimer;
+function cancelAutoStart() {
+  clearTimeout(autoStartTimer);
+}
+
+function queueAutoStart() {
+  cancelAutoStart();
+  if (!state.autoAdvance || state.phase !== "prep" || getAutoHoldReason()) return;
+  autoStartTimer = setTimeout(() => {
+    if (!state.autoAdvance || state.phase !== "prep") return;
+    noteAutoBagHold();
+    if (getAutoHoldReason()) {
+      saveRunState();
+      updateHud();
+      return;
+    }
+    beginBattle();
+  }, 350);
+}
+
 function enterPrepStage(stageNum) {
+  cancelAutoStart();
   state.stage = stageNum;
 
-  const isBiomeShift = stageNum > 1 && (stageNum - 1) % BIOME_SHIFT_INTERVAL === 0;
+  const isBiomeShift = isBiomeShiftFloor(stageNum);
   if (isBiomeShift && !state.biomeTransitionDone.has(stageNum)) {
     state.biomeTransitionDone.add(stageNum);
     recordBiomeHistory(state.biomeId);
@@ -265,19 +308,17 @@ function enterPrepStage(stageNum) {
   el.btnStartBattle.disabled = false;
   el.btnStartBattle.textContent = "⚔️ 전투 시작!";
 
+  noteAutoBagHold();
   saveRunState();
   updateHud();
   renderDeck();
 
-  if (state.autoAdvance && !isBossFloor && !isBiomeShift && state.bag.length < MAX_BAG_SLOTS) {
-    setTimeout(() => {
-      if (state.phase === "prep" && state.autoAdvance) beginBattle();
-    }, 350);
-  }
+  queueAutoStart();
 }
 
 function beginBattle() {
   if (state.phase !== "prep") return;
+  cancelAutoStart();
   state.phase = "battle";
   state.selectedHunterId = null;
   el.prepMsg.textContent = `⚔️ ${state.stage}F 실시간 자동전투 진행 중! 바닥 드랍 식재료를 클릭/마우스오버로 회수하세요.`;

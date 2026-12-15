@@ -32,6 +32,7 @@ const state = {
   stage: 1,
   maxStages: CLASSIC_MAX_FLOOR,
   autoAdvance: false,
+  autoBagHoldFloor: null,
   subWave: 1,
   maxSubWaves: 1,
   dropsThisStage: 0,
@@ -173,6 +174,7 @@ function saveRunState() {
         stage: state.stage,
         gold: state.gold,
         autoAdvance: state.autoAdvance,
+        autoBagHoldFloor: state.autoBagHoldFloor,
         cooksLeftThisStage: state.cooksLeftThisStage,
         freeRerollAvailable: state.freeRerollAvailable,
         visitedEvents: [...state.visitedEvents],
@@ -197,6 +199,7 @@ function loadRunState() {
   state.stage = s.stage;
   state.gold = s.gold ?? 15;
   state.autoAdvance = !!s.autoAdvance;
+  state.autoBagHoldFloor = s.autoBagHoldFloor ?? null;
   state.cooksLeftThisStage = s.cooksLeftThisStage ?? 1;
   state.freeRerollAvailable = !!s.freeRerollAvailable;
   state.visitedEvents = new Set(s.visitedEvents || []);
