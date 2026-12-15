@@ -7,3 +7,4 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | FB-001 | DEFERRED | Balance | 보스 웨이브 총 HP 유지, 후반 보스와 호위 체력 재배분 (오리지널 구축 후 일괄 조정) | `dot/fb-001-boss-hp-budget` | [FB-001.md](FB-001.md) |
 | FB-002 | OPEN | UX | 전장 가림 제거, 모바일 진형 버튼과 반응형 작전 덱 | `dot/fb-002-command-deck` | [FB-002.md](FB-002.md) |
+| FB-003 | OPEN | Content | PC 석회 염전 배경과 바르도·전갈·모래장어의 실제 전투 아트 | `dot/fb-003-saltflats-art` | [FB-003.md](FB-003.md) |
