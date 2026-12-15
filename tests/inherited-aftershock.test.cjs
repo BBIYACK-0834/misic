@@ -12,7 +12,7 @@ function fixture() {
     sfx: { play() {} },
   });
   vm.runInContext("Math.random = () => .5", ctx);
-  for (const rel of ["src/data/hunters.js", "src/engine/state.js", "src/engine/combat.js", "src/engine/ui.js"]) {
+  for (const rel of ["src/data/biomes.js", "src/data/hunters.js", "src/engine/state.js", "src/engine/combat.js", "src/engine/ui.js"]) {
     let code = readFileSync(path.join(root, rel), "utf8");
     if (rel.endsWith("/ui.js")) {
       const listeners = code.indexOf('\ndocument.querySelectorAll(".tab-btn").forEach');
@@ -25,6 +25,7 @@ function fixture() {
     renderPartyTab = renderDpsMeter = renderDeck = updateHud = () => {};
     ({
       run({ id = "bardo", donor, passives = [], hps = [500, 500, 500], hitCount = 0, injured = false }) {
+        state.biomeId = "saltflats";
         const unit = instantiateHunter(donor || id, 1, 1, 25);
         unit.eaten = 3;
         state.party = [unit];
