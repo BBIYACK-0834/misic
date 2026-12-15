@@ -13,7 +13,7 @@
       <div class="hud-left">
         <span class="game-logo">🍖 구르메 파티 로그</span>
         <button id="btn-mode" class="hud-chip mode-btn" title="클릭해 클래식(200F) / 무한 모드 전환">🏆 클래식 200F</button>
-        <span id="hud-biome" class="hud-chip biome">🧂 석회 염전</span>
+        <span id="hud-biome" class="hud-chip biome">🧂 황금 노을 석회 염전</span>
         <span id="hud-wave" class="hud-chip wave">1F / 200F</span>
         <span id="hud-gold" class="hud-chip gold">💰 15G</span>
       </div>
@@ -31,26 +31,27 @@
       </div>
     </header>
 
-    <!-- Main 2D Canvas Battlefield (3x3 Placement Grid + Next Enemy Preview + Live Auto-Battle) -->
+    <!-- Main 2D Canvas Battlefield (Unobstructed Viewport!) -->
     <section class="viewport-wrap" id="viewport-wrap">
       <canvas id="battle-canvas" width="1060" height="340"></canvas>
+    </section>
 
-      <!-- Live DPS / Heal Meter Overlay -->
-      <div id="dps-meter" class="dps-meter">
-        <div class="dps-title">📊 전투 통계 (딜 / 힐)</div>
-        <div id="dps-rows" class="dps-rows"></div>
-      </div>
-
-      <!-- Prep / Battle Start Action Bar -->
+    <!-- External Battle Action & Stats Strip (Zero Canvas Obstruction) -->
+    <div class="battle-control-strip">
       <div id="prep-bar" class="wave-clear-bar">
         <span id="prep-msg">🛠️ 왼쪽 6칸(전열·후열)에 최대 5명을 배치하고 전투를 시작하세요!</span>
         <button id="btn-start-battle" class="gold-btn">⚔️ 전투 시작!</button>
       </div>
-
-      <div class="canvas-tip" id="canvas-tip">
-        💡 <strong>전투 전:</strong> 헌터 클릭 → 칸 클릭으로 진형 배치 · <strong>전투 중:</strong> 여러 웨이브 증원 & 확률 식재료 드랍!
+      <div class="battle-sub-strip">
+        <span class="canvas-tip-inline">
+          💡 <strong>전투 전:</strong> 헌터 클릭 → 칸 클릭으로 진형 배치 · <strong>전투 중:</strong> 바닥 드랍 식재료 마우스오버/클릭 회수
+        </span>
+        <details id="dps-panel" class="dps-panel">
+          <summary>📊 전투 통계 (딜 / 힐)</summary>
+          <div id="dps-rows" class="dps-rows"></div>
+        </details>
       </div>
-    </section>
+    </div>
 
     <!-- Bottom Slotbound-Style Tabbed Command Deck -->
     <section class="deck-wrap" id="deck-wrap">
@@ -81,6 +82,7 @@
         <!-- TAB 1: PARTY & FULLNESS -->
         <div id="tab-party" class="tab-pane active">
           <div class="party-grid" id="party-grid"></div>
+          <div id="formation-controls" class="formation-controls"></div>
           <div class="quick-feed-bar">
             <span class="qf-label">🍽️ 빠른 먹이기 (위장 한계 2/스테이지 · 생식 1 / 요리 2):</span>
             <div class="qf-list" id="quick-feed-list"></div>
@@ -145,7 +147,7 @@
         <div id="tab-codex" class="tab-pane">
           <div class="panel-head" style="margin-bottom:10px;">
             <strong>📖 미식 & 공명 도감 (직접 만든 요리와 발동한 계승 공명만 공개 · 영구 저장)</strong>
-            <span class="muted" id="biome-next-hint">🗺️ 5층마다 새로운 랜덤 생태계로 이동합니다.</span>
+            <span class="muted" id="biome-next-hint">🗺️ 10층마다 새로운 랜덤 생태계로 이동합니다.</span>
           </div>
           <div class="codex-grid" id="codex-grid"></div>
         </div>
@@ -182,7 +184,7 @@
   <div id="biome-modal" class="modal hidden">
     <div class="modal-card recruit-modal-card">
       <div class="recruit-badge">🧭 지도사 [마르코] 특성 발동!</div>
-      <h2>다음 사냥터(5스테이지 구역)를 선택하세요!</h2>
+      <h2>다음 사냥터(10스테이지 구역)를 선택하세요!</h2>
       <p class="recruit-sub">원하는 식재료가 나오는 사냥터를 골라 이동할 수 있습니다.</p>
       <div class="biome-choice-cards" id="biome-choice-cards"></div>
     </div>
@@ -212,6 +214,14 @@
     </div>
   </div>
 
-  <script src="game.js"></script>
+  <script src="src/data/biomes.js"></script>
+  <script src="src/data/ingredients.js"></script>
+  <script src="src/data/hunters.js"></script>
+  <script src="src/data/events.js"></script>
+  <script src="src/engine/sfx.js"></script>
+  <script src="src/engine/state.js"></script>
+  <script src="src/engine/combat.js"></script>
+  <script src="src/engine/render.js"></script>
+  <script src="src/engine/ui.js"></script>
 </body>
 </html>
