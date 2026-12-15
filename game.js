@@ -1025,8 +1025,8 @@ function enterPrepStage(stageNum) {
 
   const isBossFloor = stageNum % 10 === 0;
   el.prepMsg.textContent = isBossFloor
-    ? `🔥 ${stageNum}F 보스 층! (2웨이브 증원) — 진형과 먹방을 정비하고 도전하세요!`
-    : `🛠️ ${stageNum}F 준비! 진형·요리·영입을 세팅하고 전투를 시작하세요!`;
+    ? "두 번의 웨이브가 이어져요. 진형과 파티를 점검하세요."
+    : "진형을 정하고, 준비되면 출격하세요.";
   el.prepBar.classList.remove("hidden");
 
   saveRunState();
@@ -1835,51 +1835,41 @@ function drawCanvas() {
   ctx.restore();
 }
 
-// Canvas Click: During Prep = Move Hunters on 3x3 Grid! During Battle = Pick Up Drops!
+// Share one placement action between the canvas and the large, keyboard-ready buttons.
+function selectFormationCell(c, r) {
+  if (state.phase !== "prep") return;
+  const occupant = state.party.find((p) => p.gridCol === c && p.gridRow === r);
+  const selected = state.party.find((p) => p.id === state.selectedHunterId);
+  if (selected && selected !== occupant) {
+    if (occupant) {
+      occupant.gridCol = selected.gridCol;
+      occupant.gridRow = selected.gridRow;
+    }
+    selected.gridCol = c;
+    selected.gridRow = r;
+    snapPartyToGrid();
+    state.selectedHunterId = null;
+    sfx.play("pickup");
+    saveRunState();
+    setLog(`📍 ${selected.name} · ${c === 1 ? "전열" : "후열"} ${r + 1}${occupant ? " (자리 교체)" : " 이동"}`);
+  } else {
+    state.selectedHunterId = occupant && selected !== occupant ? occupant.id : null;
+    if (state.selectedHunterId) sfx.play("drop");
+  }
+  renderFormationControls();
+}
+
 function handleCanvasClick(evt) {
+  if (state.phase !== "prep") return;
   const rect = canvas.getBoundingClientRect();
   const mx = ((evt.clientX - rect.left) / rect.width) * canvas.width;
   const my = ((evt.clientY - rect.top) / rect.height) * canvas.height;
-
-  if (state.phase === "prep") {
-    for (let c = 0; c < GRID_COLS.length; c++) {
-      for (let r = 0; r < GRID_ROWS.length; r++) {
-        const pos = cellToPos(c, r);
-        if (Math.abs(mx - pos.x) <= 46 && Math.abs(my - pos.y) <= 22) {
-          const clickedOccupant = state.party.find((p) => p.gridCol === c && p.gridRow === r);
-          if (clickedOccupant) {
-            if (state.selectedHunterId && state.selectedHunterId !== clickedOccupant.id) {
-              const sel = state.party.find((p) => p.id === state.selectedHunterId);
-              if (sel) {
-                const tc = sel.gridCol;
-                const tr = sel.gridRow;
-                sel.gridCol = clickedOccupant.gridCol;
-                sel.gridRow = clickedOccupant.gridRow;
-                clickedOccupant.gridCol = tc;
-                clickedOccupant.gridRow = tr;
-                snapPartyToGrid();
-                sfx.play("pickup");
-                state.selectedHunterId = null;
-                saveRunState();
-                return;
-              }
-            }
-            state.selectedHunterId = clickedOccupant.id;
-            sfx.play("drop");
-            return;
-          } else if (state.selectedHunterId) {
-            const sel = state.party.find((p) => p.id === state.selectedHunterId);
-            if (sel) {
-              sel.gridCol = c;
-              sel.gridRow = r;
-              snapPartyToGrid();
-              sfx.play("pickup");
-              saveRunState();
-              setLog(`📍 ${sel.name}을(를) ${c === 1 ? "전열" : "후열"}로 이동했습니다!`);
-            }
-          }
-          return;
-        }
+  for (let c = 0; c < GRID_COLS.length; c++) {
+    for (let r = 0; r < GRID_ROWS.length; r++) {
+      const pos = cellToPos(c, r);
+      if (Math.abs(mx - pos.x) <= 46 && Math.abs(my - pos.y) <= 22) {
+        selectFormationCell(c, r);
+        return;
       }
     }
   }
@@ -2178,7 +2168,31 @@ function rerollShop() {
 }
 
 // UI Renderers
+function renderFormationControls() {
+  const grid = document.getElementById("formation-grid");
+  const selected = state.party.find((p) => p.id === state.selectedHunterId);
+  for (const button of grid.children) {
+    const c = Number(button.dataset.col), r = Number(button.dataset.row);
+    const occupant = state.party.find((p) => p.gridCol === c && p.gridRow === r);
+    const slot = `${c === 1 ? "전열" : "후열"} ${r + 1}`;
+    button.firstElementChild.textContent = slot;
+    button.lastElementChild.textContent = occupant ? occupant.name.split(" ").pop() : "빈 칸";
+    button.setAttribute("aria-label", `${slot}, ${occupant?.name ?? "빈 칸"}`);
+    button.setAttribute("aria-pressed", String(!!occupant && selected === occupant));
+    button.disabled = !occupant && !selected;
+  }
+}
+
 function updateHud() {
+  document.getElementById("viewport-wrap").dataset.phase = state.phase;
+  const fieldPreview = document.getElementById("field-preview");
+  fieldPreview.hidden = state.phase !== "prep";
+  if (state.phase === "prep") {
+    const ranged = state.enemies.filter((enemy) => enemy.rangeType === "ranged").length;
+    fieldPreview.textContent = `첫 웨이브 · 근거리 ${state.enemies.length - ranged} / 원거리 ${ranged}`;
+  }
+  el.btnAuto.setAttribute("aria-pressed", String(state.autoAdvance));
+  el.btnSpeed.setAttribute("aria-label", `배속 변경, 현재 ${state.speed}배`);
   const nextShift = Math.floor((state.stage - 1) / 5) * 5 + 6;
   el.btnMode.textContent = state.mode === "classic" ? "🏆 클래식 200F" : "♾️ 무한 모드";
   el.btnAuto.textContent = state.autoAdvance ? "🔁 자동: ON" : "🔁 자동: OFF";
@@ -2209,6 +2223,7 @@ function renderDeck() {
   el.codexCountBadge.textContent = `${state.discoveredDishes.size}/${RECIPES.length + 1}`;
   el.courseCountBadge.textContent = `${getCourseFilledCount()}/8`;
 
+  renderFormationControls();
   renderPartyTab();
   renderBagTab();
   renderCookTab();
@@ -2241,10 +2256,23 @@ function renderPartyTab() {
   for (let i = 0; i < MAX_PARTY_SIZE; i++) {
     const p = state.party[i];
     if (!p) {
-      const cost = RECRUIT_COSTS[i] || 100;
-      const empty = document.createElement("div");
+      const nextSlot = i === state.party.length;
+      const empty = document.createElement(nextSlot ? "button" : "div");
       empty.className = "party-card empty-slot";
-      empty.innerHTML = `<strong>🔒 슬롯 ${i + 1}</strong><span>${cost}G 영입</span>`;
+      if (nextSlot) {
+        const cost = getNextRecruitCost();
+        const shortfall = Math.max(0, cost - state.gold);
+        empty.type = "button";
+        empty.classList.add("recruit-slot");
+        empty.innerHTML = `<strong>+ 동료 영입</strong><span>${shortfall ? `${cost}G · ${shortfall}G 부족` : `${cost}G · 영입 가능`}</span>`;
+        empty.addEventListener("click", () => {
+          const shopTab = document.querySelector('[data-tab="shop"]');
+          shopTab.click();
+          shopTab.focus();
+        });
+      } else {
+        empty.innerHTML = `<strong>빈 자리 ${i + 1}</strong>`;
+      }
       el.partyGrid.appendChild(empty);
       continue;
     }
@@ -2536,17 +2564,36 @@ function showEndModal(isWin) {
 }
 
 // Listeners
+const formationGrid = document.getElementById("formation-grid");
+for (const c of [1, 0]) {
+  for (let r = 0; r < GRID_ROWS.length; r++) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "formation-cell";
+    button.dataset.col = c;
+    button.dataset.row = r;
+    button.append(document.createElement("small"), document.createElement("strong"));
+    button.addEventListener("click", () => selectFormationCell(c, r));
+    formationGrid.appendChild(button);
+  }
+}
+
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.tab;
     state.activeTab = target;
-    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
     document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
     renderDeck();
   });
 });
 
 el.btnMode.addEventListener("click", () => {
+  if (!window.confirm("모드를 바꾸면 현재 런이 끝나고 새 런을 시작합니다. 바꿀까요?")) return;
+  el.btnMode.closest("details").open = false;
   state.mode = state.mode === "classic" ? "endless" : "classic";
   startNewRun();
 });
@@ -2572,14 +2619,21 @@ el.btnEventContinue.addEventListener("click", () => {
 el.btnSpeed.addEventListener("click", () => {
   state.speed = state.speed === 1 ? 2 : state.speed === 2 ? 3 : 1;
   el.btnSpeed.textContent = `⏩ ${state.speed}x`;
+  updateHud();
 });
 
 el.btnSound.addEventListener("click", () => {
   sfx.enabled = !sfx.enabled;
   el.btnSound.textContent = sfx.enabled ? "🔊" : "🔇";
+  el.btnSound.setAttribute("aria-pressed", String(sfx.enabled));
+  el.btnSound.setAttribute("aria-label", sfx.enabled ? "소리 끄기" : "소리 켜기");
 });
 
-el.btnReset.addEventListener("click", startNewRun);
+el.btnReset.addEventListener("click", () => {
+  if (!window.confirm("현재 런을 끝내고 1층부터 다시 시작할까요?")) return;
+  el.btnReset.closest("details").open = false;
+  startNewRun();
+});
 el.btnModalReset.addEventListener("click", startNewRun);
 
 // Boot

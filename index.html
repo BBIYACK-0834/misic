@@ -3,78 +3,89 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>구르메 파티 로그 — 전략 세팅 에디션</title>
+  <meta name="theme-color" content="#141912" />
+  <title>구르메 파티 로그</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="game-shell">
-    <!-- Top Slim HUD -->
     <header class="hud-bar">
-      <div class="hud-left">
-        <span class="game-logo">🍖 구르메 파티 로그</span>
-        <button id="btn-mode" class="hud-chip mode-btn" title="클릭해 클래식(200F) / 무한 모드 전환">🏆 클래식 200F</button>
-        <span id="hud-biome" class="hud-chip biome">🌿 바론 제도</span>
-        <span id="hud-wave" class="hud-chip wave">1F / 200F</span>
-        <span id="hud-gold" class="hud-chip gold">💰 15G</span>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div><span class="eyebrow">GOURMET GUILD</span><h1>구르메 파티 로그</h1></div>
       </div>
-      <div class="hud-center">
-        <div class="wave-progress-wrap">
-          <div id="wave-progress-fill" class="wave-progress-fill" style="width: 1%"></div>
-        </div>
-        <span id="hud-status" class="hud-status">🛠️ 전투 전 세팅 중...</span>
-      </div>
-      <div class="hud-right">
-        <button id="btn-auto" class="hud-btn" title="켜면 일반 층을 연속 자동 진행 (보스·이벤트 시 정지)">🔁 자동: OFF</button>
-        <button id="btn-speed" class="hud-btn">⏩ 1x</button>
-        <button id="btn-sound" class="hud-btn">🔊</button>
-        <button id="btn-reset" class="hud-btn">↻ 리셋</button>
+      <div class="hud-right" aria-label="런 설정">
+        <button id="btn-auto" class="hud-btn" aria-pressed="false" title="일반 층을 연속 자동 진행">🔁 자동: OFF</button>
+        <button id="btn-speed" class="hud-btn" aria-label="배속 변경">⏩ 1x</button>
+        <button id="btn-sound" class="hud-btn" aria-label="소리 끄기" aria-pressed="true">🔊</button>
+        <details class="run-menu">
+          <summary class="hud-btn">설정</summary>
+          <div class="run-menu-panel">
+            <button id="btn-mode" class="hud-chip mode-btn">🏆 클래식 200F</button>
+            <button id="btn-reset" class="hud-btn">새 런 시작</button>
+          </div>
+        </details>
       </div>
     </header>
 
-    <!-- Main 2D Canvas Battlefield (3x3 Placement Grid + Next Enemy Preview + Live Auto-Battle) -->
-    <section class="viewport-wrap" id="viewport-wrap">
-      <canvas id="battle-canvas" width="1060" height="340"></canvas>
-
-      <!-- Live DPS / Heal Meter Overlay -->
-      <div id="dps-meter" class="dps-meter">
-        <div class="dps-title">📊 전투 통계 (딜 / 힐)</div>
-        <div id="dps-rows" class="dps-rows"></div>
+    <section class="viewport-wrap" id="viewport-wrap" aria-label="사냥터">
+      <div class="field-head">
+        <div class="field-location"><span class="eyebrow">01 / 사냥터</span><h2 id="hud-biome">바론 제도</h2></div>
+        <div class="field-floor">
+          <span id="hud-wave" class="hud-chip wave">1F / 200F</span>
+          <div class="wave-progress-wrap" aria-hidden="true"><div id="wave-progress-fill" class="wave-progress-fill"></div></div>
+        </div>
+        <span id="hud-gold" class="hud-chip gold">💰 15G</span>
       </div>
-
-      <!-- Prep / Battle Start Action Bar -->
-      <div id="prep-bar" class="wave-clear-bar">
-        <span id="prep-msg">🛠️ 왼쪽 6칸(전열·후열)에 최대 5명을 배치하고 전투를 시작하세요!</span>
-        <button id="btn-start-battle" class="gold-btn">⚔️ 전투 시작!</button>
+      <div class="field-screen">
+        <canvas id="battle-canvas" width="1060" height="340" aria-label="아군 진형과 적 미리보기 또는 실시간 전투"></canvas>
       </div>
-
-      <div class="canvas-tip" id="canvas-tip">
-        💡 <strong>전투 전:</strong> 헌터 클릭 → 칸 클릭으로 진형 배치 · <strong>전투 중:</strong> 여러 웨이브 증원 & 확률 식재료 드랍!
+      <div class="field-dock">
+        <div id="prep-bar" class="wave-clear-bar">
+          <div class="prep-copy"><span class="eyebrow">출격 준비</span><span id="prep-msg">진형을 확인하고 출격하세요.</span></div>
+          <button id="btn-start-battle" class="gold-btn">⚔ 출격하기</button>
+          <div class="formation-control" role="group" aria-label="전열과 후열 헌터 배치">
+            <p id="formation-tip">헌터를 선택한 뒤 빈 칸으로 이동하거나 다른 헌터와 교체하세요.</p>
+            <div id="formation-grid" class="formation-grid"></div>
+          </div>
+        </div>
+        <div class="field-state">
+          <span id="hud-status" class="hud-status">출격 준비</span>
+          <span id="field-preview" class="field-preview"></span>
+          <span class="canvas-tip" id="canvas-tip">전투 중에는 전장에 떨어진 식재료를 눌러 주울 수 있어요.</span>
+        </div>
+        <details id="dps-meter" class="dps-meter">
+          <summary class="dps-title">전투 통계 <span>딜 / 힐</span></summary>
+          <div id="dps-rows" class="dps-rows"></div>
+        </details>
       </div>
     </section>
 
     <!-- Bottom Slotbound-Style Tabbed Command Deck -->
     <section class="deck-wrap" id="deck-wrap">
-      <nav class="tab-bar">
-        <button class="tab-btn active" data-tab="party">
+      <div class="deck-heading">
+        <span class="eyebrow">02 / 작전 덱</span>
+        <div class="field-log"><span aria-hidden="true">기록</span><p class="log-ticker" id="log-ticker">진형을 세팅하고 전투를 시작하세요!</p></div>
+      </div>
+      <nav class="tab-bar" aria-label="작전 메뉴">
+        <button class="tab-btn active" data-tab="party" aria-controls="tab-party" aria-pressed="true">
           ⚔️ 파티 <span id="party-count-badge" class="count-badge">1/5</span>
         </button>
-        <button class="tab-btn" data-tab="bag" id="tab-btn-bag">
+        <button class="tab-btn" data-tab="bag" aria-controls="tab-bag" aria-pressed="false" id="tab-btn-bag">
           🎒 가방 <span id="bag-count-badge" class="count-badge">0/8</span>
         </button>
-        <button class="tab-btn" data-tab="cook">
+        <button class="tab-btn" data-tab="cook" aria-controls="tab-cook" aria-pressed="false">
           🍳 요리 <span id="cook-left-badge" class="count-badge cook-badge">1회</span>
         </button>
-        <button class="tab-btn" data-tab="shop">
+        <button class="tab-btn" data-tab="shop" aria-controls="tab-shop" aria-pressed="false">
           🏪 영입 <span id="shop-cost-badge" class="count-badge gold-badge">30G</span>
         </button>
-        <button class="tab-btn" data-tab="codex">
+        <button class="tab-btn" data-tab="codex" aria-controls="tab-codex" aria-pressed="false">
           📖 도감 <span id="codex-count-badge" class="count-badge">0/6</span>
         </button>
-        <button class="tab-btn" data-tab="course">
+        <button class="tab-btn" data-tab="course" aria-controls="tab-course" aria-pressed="false">
           🍽️ 풀코스 <span id="course-count-badge" class="count-badge">0/8</span>
         </button>
-        <div class="tab-spacer"></div>
-        <div class="log-ticker" id="log-ticker">진형을 세팅하고 전투를 시작하세요!</div>
       </nav>
 
       <div class="tab-body">
@@ -82,7 +93,7 @@
         <div id="tab-party" class="tab-pane active">
           <div class="party-grid" id="party-grid"></div>
           <div class="quick-feed-bar">
-            <span class="qf-label">🍽️ 빠른 먹이기 (위장 한계 2/스테이지 · 생식 1 / 요리 2):</span>
+            <span class="qf-label">🍽️ 빠른 먹이기 · 층마다 위장 2칸</span>
             <div class="qf-list" id="quick-feed-list"></div>
           </div>
         </div>
