@@ -416,6 +416,13 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
     existing.qty += 1;
     return existing.uid;
   }
+  const healPct = recipe.healPct ? +(recipe.healPct * qualityMult).toFixed(2) : 0;
+  const partyHealPct = recipe.partyHealPct ? +(recipe.partyHealPct * qualityMult).toFixed(2) : 0;
+  const healTag = partyHealPct > 0
+    ? ` · 💚파티 즉시 회복 ${Math.round(partyHealPct * 100)}%`
+    : healPct > 0
+    ? ` · 💚즉시 회복 ${Math.round(healPct * 100)}%`
+    : "";
   const newUid = state.uidCounter++;
   state.bag.push({
     uid: newUid,
@@ -432,10 +439,12 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
     def: Math.round((recipe.def || 0) * qualityMult * tierMult),
     spdDelta: +((recipe.spdDelta || 0) * qualityMult).toFixed(2),
     critDelta: +((recipe.critDelta || 0) * qualityMult).toFixed(3),
+    healPct,
+    partyHealPct,
     sellPrice,
     freshness: 99,
     augment: recipe.augment ? { ...recipe.augment, stacks: 1 } : null,
-    desc: `${recipe.desc} (품질 ${qualityLabel}, 판매가 ${sellPrice}G)`,
+    desc: `${recipe.desc}${healTag} (품질 ${qualityLabel}, 판매가 ${sellPrice}G)`,
   });
   return newUid;
 }

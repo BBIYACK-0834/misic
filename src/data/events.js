@@ -156,12 +156,14 @@ const SURVIVAL_EVENTS = [
         },
       },
       {
-        title: "폭포 물안개에서 야영 휴식 (안전)",
-        sub: "모든 파티원 최대 HP 30% 회복",
+        title: "폭포 주변 안전 채집 (안전)",
+        sub: "현재 사냥터 식재료 1개 & +10G 획득 (체력 손실 없음)",
         run: () => {
-          state.party.forEach((p) => (p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.30))));
+          state.gold += 10;
+          const k = pickCurrentBiomeIngredientId();
+          addIngredientToBag(k);
           sfx.play("pickup");
-          return "🌈 상쾌한 물안개 속에서 휴식해 파티 HP가 30% 회복되었습니다!";
+          return `🌈 안전한 폭포 가장자리에서 +10G & [${INGREDIENTS[k].name}] 1개를 채집했습니다!`;
         },
       },
     ],

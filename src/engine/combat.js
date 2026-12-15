@@ -251,7 +251,6 @@ function enterPrepStage(stageNum) {
   state.party.forEach((p) => {
     p.fullness = 0;
     p.hitCount = 0;
-    if (p.hp <= 0) p.hp = Math.round(p.maxHp * 0.45);
   });
   snapPartyToGrid();
 
@@ -289,7 +288,7 @@ function beginBattle() {
   const hasAura = state.party.some((p) => hasPassive(p, "leg_aura") || hasPassive(p, "res_tycoon"));
   state.party.forEach((p) => {
     state.battleStats[p.id] = { dmg: 0, heal: 0 };
-    if (hasAura) p.hp = Math.min(p.maxHp, p.hp + 35);
+    if (hasAura && p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 35);
     const feastStacks = getPassiveStacks(p, "aug_feast");
     if (feastStacks > 0 && p.hp > 0) {
       const fHeal = Math.max(8, Math.round(p.maxHp * 0.06 * feastStacks));
@@ -712,6 +711,7 @@ function onBattleVictory() {
     spawnGroundDrop(m.dropTable.common, 620, 235);
   }
 
+  const isBossClear = state.stage % 10 === 0;
   state.phase = "transition";
   setTimeout(() => {
     state.groundDrops.forEach((d) => {
@@ -720,9 +720,14 @@ function onBattleVictory() {
     decayIngredientFreshness();
     state.party.forEach((p) => {
       p.upsetStomach = false;
-      if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.2));
+      if (isBossClear) p.hp = p.maxHp;
     });
-    setLog(`🎉 ${state.stage}F 승리! (+${clearGold}G) 다음 층 준비에 들어갑니다.`);
+    if (isBossClear) {
+      sfx.play("cook");
+      setLog(`🏆 ${state.stage}F 보스 격파! (+${clearGold}G) 파티 전원 체력 100% 완전 회복 & 기절 복귀!`);
+    } else {
+      setLog(`🎉 ${state.stage}F 승리! (+${clearGold}G) 체력이 유지됩니다 — 회복 요리나 힐러로 정비하세요.`);
+    }
     enterPrepStage(state.stage + 1);
   }, 750);
 }

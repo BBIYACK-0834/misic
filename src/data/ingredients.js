@@ -669,9 +669,10 @@ const TAG_RECIPES = [
     def: 2,
     spdDelta: 0,
     critDelta: 0,
+    healPct: 0.45,
     basePrice: 43,
     augment: { id: "aug_fortify", label: "🛡️ 탕국 장갑(피격 -2×중첩)" },
-    desc: "요리(포만2): HP +34, 방어 +2, 받는 피해 고정 -2 (중첩 가능)",
+    desc: "💚 회복 요리(포만2): 먹은 헌터 HP 45% 회복(기절 부활) · 최대HP +34, 방어 +2, 받는 피해 -2 (중첩 가능)",
   },
   {
     pair: ["crisp", "pungent"],
@@ -695,9 +696,10 @@ const TAG_RECIPES = [
     def: 2,
     spdDelta: 0,
     critDelta: 0,
+    healPct: 0.30,
     basePrice: 44,
     augment: { id: "aug_ferment", label: "🧬 숙성 흡혈(8%×중첩 · 독항체 시 ATK+)" },
-    desc: "요리(포만2): HP +22, 방어 +2, 흡혈 +8% (독항체 보유 시 추가 공격력)",
+    desc: "💚 회복 요리(포만2): 먹은 헌터 HP 30% 회복(기절 부활) · 최대HP +22, 방어 +2, 흡혈 +8% (중첩 가능)",
   },
   {
     pair: ["ferment", "pungent"],
@@ -760,9 +762,10 @@ const TAG_RECIPES = [
     def: 2,
     spdDelta: 0,
     critDelta: 0,
+    partyHealPct: 0.25,
     basePrice: 46,
     augment: { id: "aug_feast", label: "🍲 만찬 활력(전투 시작 시 최대HP 6%×중첩 회복)" },
-    desc: "요리(포만2): HP +40, 공격 +3, 전투 시작마다 최대 HP 비례 즉시 회복 (중첩 가능)",
+    desc: "💚 파티 회복 요리(포만2): 파티 전원 HP 25% 회복(기절 부활) · 최대HP +40, 전투 시작 회복 (중첩 가능)",
   },
 ];
 
