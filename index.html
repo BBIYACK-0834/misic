@@ -13,7 +13,7 @@
       <div class="hud-left">
         <span class="game-logo">🍖 구르메 파티 로그</span>
         <button id="btn-mode" class="hud-chip mode-btn" title="클릭해 클래식(200F) / 무한 모드 전환">🏆 클래식 200F</button>
-        <span id="hud-biome" class="hud-chip biome">🌿 바론 제도</span>
+        <span id="hud-biome" class="hud-chip biome">🧂 석회 염전</span>
         <span id="hud-wave" class="hud-chip wave">1F / 200F</span>
         <span id="hud-gold" class="hud-chip gold">💰 15G</span>
       </div>
@@ -65,10 +65,10 @@
           🍳 요리 <span id="cook-left-badge" class="count-badge cook-badge">1회</span>
         </button>
         <button class="tab-btn" data-tab="shop">
-          🏪 영입 <span id="shop-cost-badge" class="count-badge gold-badge">30G</span>
+          🏪 영입 <span id="shop-cost-badge" class="count-badge gold-badge">25G</span>
         </button>
         <button class="tab-btn" data-tab="codex">
-          📖 도감 <span id="codex-count-badge" class="count-badge">0/6</span>
+          📖 도감 <span id="codex-count-badge" class="count-badge">0/11</span>
         </button>
         <button class="tab-btn" data-tab="course">
           🍽️ 풀코스 <span id="course-count-badge" class="count-badge">0/8</span>
@@ -119,11 +119,11 @@
                 <span class="pot-op">+</span>
                 <div class="pot-slot" id="pot-slot-1">재료 2</div>
               </div>
-              <div class="pot-result-box" id="pot-result-box">생재료 2개를 넣으세요 (미발견 조합은 ??? 표시)</div>
+              <div class="pot-result-box" id="pot-result-box">생재료 2개를 넣으세요 (맛 태그 조합 · 미발견은 ??? 표시)</div>
               <button id="btn-cook-now" class="gold-btn full-w" disabled>🔥 요리 만들기!</button>
             </div>
             <div class="cook-recipe-col">
-              <div class="panel-head"><strong>📖 발견한 특급 레시피</strong></div>
+              <div class="panel-head"><strong>📖 발견한 요리 레시피</strong></div>
               <div class="recipe-list" id="recipe-list"></div>
             </div>
           </div>
@@ -134,18 +134,18 @@
           <div class="shop-top-row">
             <div>
               <strong>🏪 미식 헌터 영입 & 계승 상점</strong>
-              <span class="muted" id="shop-cost-hint"> · 빈 슬롯에 영입하거나, 음식 2회+ 먹인 동료와 🧬 계승 교체(먹방 스탯 50% + 계승 각성 능력!)</span>
+              <span class="muted" id="shop-cost-hint"> · 빈 슬롯 영입 또는 먹방 3회+ 동료와 🧬 연쇄 계승(먹방 스탯 50% + 블라인드 공명)</span>
             </div>
             <button id="btn-shop-reroll" class="reroll-btn-sm">🎲 리롤 (10G)</button>
           </div>
           <div class="shop-cards" id="shop-cards"></div>
         </div>
 
-        <!-- TAB 5: FOOD CODEX -->
+        <!-- TAB 5: FOOD & RESONANCE CODEX -->
         <div id="tab-codex" class="tab-pane">
           <div class="panel-head" style="margin-bottom:10px;">
-            <strong>📖 구르메 음식 도감 (한 번 만든 요리만 레시피 공개 · 영구 저장)</strong>
-            <span class="muted" id="biome-next-hint">🗺️ 5스테이지마다 다음 사냥터로 이동합니다.</span>
+            <strong>📖 미식 & 공명 도감 (직접 만든 요리와 발동한 계승 공명만 공개 · 영구 저장)</strong>
+            <span class="muted" id="biome-next-hint">🗺️ 5층마다 새로운 랜덤 생태계로 이동합니다.</span>
           </div>
           <div class="codex-grid" id="codex-grid"></div>
         </div>
@@ -167,7 +167,7 @@
     <div class="modal-card event-modal-card">
       <div class="event-tag" id="event-tag">⚠️ 돌발 서바이벌 이벤트</div>
       <div class="event-icon" id="event-icon">🏴‍☠️</div>
-      <h2 id="event-title">미식회 약탈단 습격!</h2>
+      <h2 id="event-title">어둠의 도굴단 습격!</h2>
       <p id="event-desc" class="event-desc"></p>
       <div id="event-bag-preview" class="event-bag-preview"></div>
       <div id="event-choices" class="event-choices"></div>
@@ -193,7 +193,7 @@
     <div class="modal-card recruit-modal-card">
       <div class="recruit-badge">🧬 미식 계승 교체</div>
       <h2 id="inherit-title">누구의 미식을 계승할까요?</h2>
-      <p class="recruit-sub" id="inherit-sub">먹방 스탯 50%를 잃는 대신 기존 계승 능력을 연쇄 승계! 특정 계승 2개가 만나면 🌟 [계승 공명]이 폭발합니다! (먹방 3회+ 필요)</p>
+      <p class="recruit-sub" id="inherit-sub">먹방 스탯 50%를 잃는 대신 기존 계승 능력을 연쇄 승계합니다! 조합에 따라 숨겨진 계승 공명이 발동할 수 있습니다. (먹방 3회+ 필요)</p>
       <div class="inherit-list" id="inherit-list"></div>
       <div style="margin-top:14px;">
         <button id="btn-cancel-inherit" class="reroll-btn-sm">취소</button>
@@ -205,7 +205,7 @@
   <div id="end-modal" class="modal hidden">
     <div class="modal-card">
       <div id="end-icon" class="end-icon">💎</div>
-      <h2 id="end-title">보석 고기 사냥 완료!</h2>
+      <h2 id="end-title">결정수 보석육 사냥 완료!</h2>
       <p id="end-desc" class="end-desc"></p>
       <div id="end-stats" class="end-stats"></div>
       <button id="btn-modal-reset" class="gold-btn">새 사냥 시작 ↻</button>

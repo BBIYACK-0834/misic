@@ -841,6 +841,17 @@ body {
   background: linear-gradient(180deg, #2d243b 0%, #1c172b 100%);
 }
 
+.codex-card.unlocked.resonance {
+  border-color: #da77f2;
+  background: linear-gradient(180deg, #351d4a 0%, #1c1429 100%);
+}
+
+.p-chip.augment {
+  background: #1c324a;
+  color: #a5d8ff;
+  border-color: #339af0;
+}
+
 .codex-card.locked {
   opacity: 0.55;
   border-style: dashed;
