@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>구르메 파티 로그 — 전략 세팅 에디션</title>
+  <title>구르메 파티 로그</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,7 +11,7 @@
     <!-- Top Slim HUD -->
     <header class="hud-bar">
       <div class="hud-left">
-        <span class="game-logo">🍖 구르메 파티 로그</span>
+        <span class="game-logo"><span class="guild-emblem" aria-hidden="true"><svg viewBox="0 0 32 32" width="24" height="24" fill="none"><path d="M8 12h17l-2 7a6 6 0 0 1-6 5h-1a6 6 0 0 1-6-5l-2-7Z" fill="#453620" stroke="#2f271a" stroke-width="1.4"/><path d="M25 14h3v4h-4M7 14H4v4h5M9 27h15m-9-16c-4-3 1-6 1-8m4 8c-3-3 2-4 2-6" stroke="#453620" stroke-width="1.75" stroke-linecap="round"/><path d="M13 15h8" stroke="#e1bc74" stroke-width="1.2" stroke-linecap="round"/></svg></span><span><small>GOURMET EXPEDITION</small>구르메 파티 로그</span></span>
         <button id="btn-mode" class="hud-chip mode-btn" title="클릭해 클래식(200F) / 무한 모드 전환">🏆 클래식 200F</button>
         <span id="hud-biome" class="hud-chip biome">🧂 석회 염전</span>
         <span id="hud-wave" class="hud-chip wave">1F / 200F</span>
@@ -33,7 +33,10 @@
 
     <!-- Main 2D Canvas Battlefield (3x3 Placement Grid + Next Enemy Preview + Live Auto-Battle) -->
     <section class="viewport-wrap" id="viewport-wrap">
-      <canvas id="battle-canvas" width="1060" height="340"></canvas>
+      <div class="battle-matte">
+        <canvas id="battle-canvas" width="1060" height="340" aria-label="사냥터 전투 화면"></canvas>
+        <span class="battle-caption">원정 기록 <b>·</b> LIVE FIELD MAP</span>
+      </div>
 
       <!-- Live DPS / Heal Meter Overlay -->
       <div id="dps-meter" class="dps-meter">
@@ -212,6 +215,7 @@
     </div>
   </div>
 
+  <script src="battle-art.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

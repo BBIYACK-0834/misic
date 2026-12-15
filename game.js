@@ -1824,56 +1824,65 @@ function drawHumanHunter(u) {
   ctx.ellipse(x, pos.y + 24, 20, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const stride = u.isWalking && !dead ? Math.sin(u.walkPhase) * 6 : 0;
-  ctx.fillStyle = flash ? "#fff" : "#2b2d42";
-  ctx.fillRect(x - 10 + stride, y + 6, 7, 16);
-  ctx.fillRect(x + 3 - stride, y + 6, 7, 16);
+  const artTop = typeof ExpeditionArt !== "undefined" ? ExpeditionArt.actor(ctx, u.humanType, x, y + 24, flash) : null;
+  if (artTop === null) {
+    const stride = u.isWalking && !dead ? Math.sin(u.walkPhase) * 6 : 0;
+    ctx.fillStyle = flash ? "#fff" : "#2b2d42";
+    ctx.fillRect(x - 10 + stride, y + 6, 7, 16);
+    ctx.fillRect(x + 3 - stride, y + 6, 7, 16);
 
-  const outfitColors = { bardo: "#f76707", mina: "#f8f9fa", serin: "#495057", kain: "#e64980", bram: "#e8590c", arin: "#339af0", luna: "#7950f2", marco: "#2f9e44" };
-  const hairColors = { bardo: "#228be6", mina: "#5c3d2e", serin: "#5c6370", kain: "#f06595", bram: "#fcc419", arin: "#74c0fc", luna: "#9775fa", marco: "#2b8a3e" };
+    const outfitColors = { bardo: "#f76707", mina: "#f8f9fa", serin: "#495057", kain: "#e64980", bram: "#e8590c", arin: "#339af0", luna: "#7950f2", marco: "#2f9e44" };
+    const hairColors = { bardo: "#228be6", mina: "#5c3d2e", serin: "#5c6370", kain: "#f06595", bram: "#fcc419", arin: "#74c0fc", luna: "#9775fa", marco: "#2b8a3e" };
 
-  ctx.fillStyle = flash ? "#fff" : outfitColors[u.humanType] || "#4dabf7";
-  ctx.fillRect(x - 14, y - 16, 28, 23);
+    ctx.fillStyle = flash ? "#fff" : outfitColors[u.humanType] || "#4dabf7";
+    ctx.fillRect(x - 14, y - 16, 28, 23);
 
-  ctx.fillStyle = flash ? "#fff" : "#ffd8b1";
-  ctx.beginPath();
-  ctx.arc(x, y - 26, 12, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = flash ? "#fff" : hairColors[u.humanType] || "#228be6";
-  if (u.humanType === "mina") {
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(x - 10, y - 45, 20, 12);
+    ctx.fillStyle = flash ? "#fff" : "#ffd8b1";
     ctx.beginPath();
-    ctx.arc(x - 5, y - 45, 6, 0, Math.PI * 2);
-    ctx.arc(x + 5, y - 45, 6, 0, Math.PI * 2);
+    ctx.arc(x, y - 26, 12, 0, Math.PI * 2);
     ctx.fill();
-  } else {
-    ctx.beginPath();
-    ctx.moveTo(x - 13, y - 28);
-    ctx.lineTo(x - 8, y - 42);
-    ctx.lineTo(x, y - 36);
-    ctx.lineTo(x + 7, y - 43);
-    ctx.lineTo(x + 13, y - 28);
-    ctx.closePath();
-    ctx.fill();
+
+    ctx.fillStyle = flash ? "#fff" : hairColors[u.humanType] || "#228be6";
+    if (u.humanType === "mina") {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(x - 10, y - 45, 20, 12);
+      ctx.beginPath();
+      ctx.arc(x - 5, y - 45, 6, 0, Math.PI * 2);
+      ctx.arc(x + 5, y - 45, 6, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(x - 13, y - 28);
+      ctx.lineTo(x - 8, y - 42);
+      ctx.lineTo(x, y - 36);
+      ctx.lineTo(x + 7, y - 43);
+      ctx.lineTo(x + 13, y - 28);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.fillStyle = "#111";
+    ctx.fillRect(x + 2, y - 27, 2.5, 3);
+    ctx.fillRect(x + 7, y - 27, 2.5, 3);
+
   }
-
-  ctx.fillStyle = "#111";
-  ctx.fillRect(x + 2, y - 27, 2.5, 3);
-  ctx.fillRect(x + 7, y - 27, 2.5, 3);
 
   ctx.font = "bold 11px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillStyle = "#f3efe6";
+  ctx.fillStyle = "#fff4d7";
+  if (artTop !== null) {
+    ctx.strokeStyle = "#20201a";
+    ctx.lineWidth = 3;
+    ctx.strokeText(u.name.split(" ").pop(), x, pos.y + 38);
+  }
   ctx.fillText(u.name.split(" ").pop(), x, pos.y + 38);
 
   const bw = 56;
   const bx = x - bw / 2;
-  const by = pos.y - 54;
+  const by = artTop === null ? pos.y - 54 : artTop - 6;
   ctx.fillStyle = "#14111f";
   ctx.fillRect(bx, by, bw, 6);
-  ctx.fillStyle = "#51cf66";
+  ctx.fillStyle = artTop === null ? "#51cf66" : "#aed38f";
   ctx.fillRect(bx, by, bw * Math.max(0, u.hp / u.maxHp), 6);
 
   ctx.restore();
@@ -1898,111 +1907,124 @@ function drawMonster(e) {
   ctx.ellipse(x, pos.y + 26, isBoss ? 46 : 26, 8, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (e.sprite === "scorpion" || e.sprite === "reefcrab") {
-    ctx.fillStyle = flash ? "#fff" : e.sprite === "scorpion" ? "#ced4da" : "#ff6b6b";
-    ctx.beginPath();
-    ctx.ellipse(x, y + 2, 27, 17, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = e.sprite === "scorpion" ? "#f59f00" : "#ffd8a8";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(x - 24, y - 4, 8, 0.3, Math.PI * 1.7);
-    ctx.stroke();
-  } else if (e.sprite === "eel" || e.sprite === "glassviper" || e.sprite === "centipede") {
-    ctx.fillStyle = flash ? "#fff" : e.sprite === "eel" ? "#748ffc" : e.sprite === "glassviper" ? "#a5d8ff" : "#5c940d";
-    ctx.beginPath();
-    ctx.ellipse(x, y, 32, 13, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ffe066";
-    ctx.beginPath();
-    ctx.arc(x - 20, y - 3, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (e.sprite === "snapper") {
-    ctx.fillStyle = flash ? "#fff" : "#862e38";
-    ctx.beginPath();
-    ctx.arc(x, y + 4, 28, Math.PI, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#ff922b";
-    ctx.fillRect(x - 12, y - 16, 24, 5);
-  } else if (e.sprite === "beetle") {
-    ctx.fillStyle = flash ? "#fff" : "#c92a2a";
-    ctx.beginPath();
-    ctx.ellipse(x, y, 22, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ffd43b";
-    ctx.fillRect(x - 28, y - 4, 12, 4);
-  } else if (e.sprite === "rimetusk" || e.sprite === "kingboar") {
-    const r = isBoss ? 44 : 26;
-    ctx.fillStyle = flash ? "#fff" : e.sprite === "kingboar" ? "#6e4726" : "#74c0fc";
-    ctx.beginPath();
-    ctx.ellipse(x, y, r, r * 0.72, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#ffd43b";
-    ctx.lineWidth = isBoss ? 4 : 2;
-    ctx.stroke();
-    ctx.fillStyle = "#fff9db";
-    ctx.beginPath();
-    ctx.moveTo(x - r + 4, y + 4);
-    ctx.lineTo(x - r - 14, y - 10);
-    ctx.lineTo(x - r + 10, y - 2);
-    ctx.fill();
-  } else if (e.sprite === "miretoad") {
-    ctx.fillStyle = flash ? "#fff" : "#5c940d";
-    ctx.beginPath();
-    ctx.arc(x, y + 3, 23, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#d8f5a2";
-    ctx.beginPath();
-    ctx.arc(x - 8, y - 14, 6, 0, Math.PI * 2);
-    ctx.arc(x + 6, y - 14, 6, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (e.sprite === "lanternmaw") {
-    ctx.fillStyle = flash ? "#fff" : "#364fc7";
-    ctx.beginPath();
-    ctx.arc(x, y, 25, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ffe066";
-    ctx.beginPath();
-    ctx.arc(x - 24, y - 18, 6, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (e.sprite === "hydra" || e.sprite === "kraken") {
-    ctx.fillStyle = flash ? "#fff" : e.sprite === "hydra" ? "#2b8a3e" : "#862e9c";
-    ctx.beginPath();
-    ctx.ellipse(x, y - 4, 44, 34, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#74c0fc";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-  } else {
-    // Mammoth final boss
-    ctx.fillStyle = flash ? "#fff" : "#5c3d2e";
-    ctx.beginPath();
-    ctx.ellipse(x, y - 6, 50, 40, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#ffd43b";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.strokeStyle = "#fff9db";
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.moveTo(x - 34, y + 8);
-    ctx.quadraticCurveTo(x - 68, y + 16, x - 64, y - 24);
-    ctx.stroke();
+  const artTop = typeof ExpeditionArt !== "undefined" ? ExpeditionArt.actor(ctx, e.sprite, x, y + 25, flash) : null;
+  if (artTop === null) {
+    if (e.sprite === "scorpion" || e.sprite === "reefcrab") {
+      ctx.fillStyle = flash ? "#fff" : e.sprite === "scorpion" ? "#ced4da" : "#ff6b6b";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 2, 27, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = e.sprite === "scorpion" ? "#f59f00" : "#ffd8a8";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(x - 24, y - 4, 8, 0.3, Math.PI * 1.7);
+      ctx.stroke();
+    } else if (e.sprite === "eel" || e.sprite === "glassviper" || e.sprite === "centipede") {
+      ctx.fillStyle = flash ? "#fff" : e.sprite === "eel" ? "#748ffc" : e.sprite === "glassviper" ? "#a5d8ff" : "#5c940d";
+      ctx.beginPath();
+      ctx.ellipse(x, y, 32, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffe066";
+      ctx.beginPath();
+      ctx.arc(x - 20, y - 3, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (e.sprite === "snapper") {
+      ctx.fillStyle = flash ? "#fff" : "#862e38";
+      ctx.beginPath();
+      ctx.arc(x, y + 4, 28, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ff922b";
+      ctx.fillRect(x - 12, y - 16, 24, 5);
+    } else if (e.sprite === "beetle") {
+      ctx.fillStyle = flash ? "#fff" : "#c92a2a";
+      ctx.beginPath();
+      ctx.ellipse(x, y, 22, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffd43b";
+      ctx.fillRect(x - 28, y - 4, 12, 4);
+    } else if (e.sprite === "rimetusk" || e.sprite === "kingboar") {
+      const r = isBoss ? 44 : 26;
+      ctx.fillStyle = flash ? "#fff" : e.sprite === "kingboar" ? "#6e4726" : "#74c0fc";
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * 0.72, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffd43b";
+      ctx.lineWidth = isBoss ? 4 : 2;
+      ctx.stroke();
+      ctx.fillStyle = "#fff9db";
+      ctx.beginPath();
+      ctx.moveTo(x - r + 4, y + 4);
+      ctx.lineTo(x - r - 14, y - 10);
+      ctx.lineTo(x - r + 10, y - 2);
+      ctx.fill();
+    } else if (e.sprite === "miretoad") {
+      ctx.fillStyle = flash ? "#fff" : "#5c940d";
+      ctx.beginPath();
+      ctx.arc(x, y + 3, 23, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#d8f5a2";
+      ctx.beginPath();
+      ctx.arc(x - 8, y - 14, 6, 0, Math.PI * 2);
+      ctx.arc(x + 6, y - 14, 6, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (e.sprite === "lanternmaw") {
+      ctx.fillStyle = flash ? "#fff" : "#364fc7";
+      ctx.beginPath();
+      ctx.arc(x, y, 25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffe066";
+      ctx.beginPath();
+      ctx.arc(x - 24, y - 18, 6, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (e.sprite === "hydra" || e.sprite === "kraken") {
+      ctx.fillStyle = flash ? "#fff" : e.sprite === "hydra" ? "#2b8a3e" : "#862e9c";
+      ctx.beginPath();
+      ctx.ellipse(x, y - 4, 44, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#74c0fc";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    } else {
+      // Mammoth final boss
+      ctx.fillStyle = flash ? "#fff" : "#5c3d2e";
+      ctx.beginPath();
+      ctx.ellipse(x, y - 6, 50, 40, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffd43b";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.strokeStyle = "#fff9db";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(x - 34, y + 8);
+      ctx.quadraticCurveTo(x - 68, y + 16, x - 64, y - 24);
+      ctx.stroke();
+    }
+
   }
 
   ctx.font = "bold 11px sans-serif";
   ctx.textAlign = "center";
   ctx.fillStyle = isBoss ? "#ffd43b" : "#f3efe6";
   const rTag = e.rangeType === "melee" ? "[근]" : "[원]";
-  ctx.fillText(`${rTag} ${e.name}`, x, pos.y + 40);
+  const label = `${rTag} ${e.name}`;
+  const labelX = artTop !== null && state.phase === "prep" && state.enemies.length === 2
+    ? x + (state.enemies[0] === e ? -22 : 14)
+    : x;
+  if (artTop !== null) {
+    ctx.strokeStyle = "#292118";
+    ctx.lineWidth = 3.5;
+    ctx.strokeText(label, labelX, pos.y + 40);
+  }
+  ctx.fillText(label, labelX, pos.y + 40);
 
   const bw = isBoss ? 90 : 60;
   const bx = x - bw / 2;
-  const by = pos.y - (isBoss ? 60 : 44);
+  const by = artTop === null ? pos.y - (isBoss ? 60 : 44) : artTop - 6;
   ctx.fillStyle = "#14111f";
   ctx.fillRect(bx, by, bw, 6);
-  ctx.fillStyle = "#ff6b6b";
+  ctx.fillStyle = artTop === null ? "#ff6b6b" : "#ed8d7d";
   ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), 6);
 
   ctx.restore();
@@ -2013,25 +2035,38 @@ function drawCanvas() {
   ctx.save();
   if (state.shake > 0) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
 
-  const grad = ctx.createLinearGradient(0, 0, 0, 175);
-  grad.addColorStop(0, b.skyTop);
-  grad.addColorStop(1, b.skyBot);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, canvas.width, 175);
+  const artPainted = typeof ExpeditionArt !== "undefined"
+    && ExpeditionArt.background(ctx, b.id, canvas.width, canvas.height, state.animClock);
+  if (!artPainted) {
+    const grad = ctx.createLinearGradient(0, 0, 0, 175);
+    grad.addColorStop(0, b.skyTop);
+    grad.addColorStop(1, b.skyBot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, 175);
 
-  ctx.fillStyle = b.floor;
-  ctx.fillRect(0, 175, canvas.width, canvas.height - 175);
-  ctx.strokeStyle = b.floorLine;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(0, 175);
-  ctx.lineTo(canvas.width, 175);
-  ctx.stroke();
+    ctx.fillStyle = b.floor;
+    ctx.fillRect(0, 175, canvas.width, canvas.height - 175);
+    ctx.strokeStyle = b.floorLine;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 175);
+    ctx.lineTo(canvas.width, 175);
+    ctx.stroke();
+
+  }
 
   drawPlacementGrid();
 
-  state.party.forEach((p) => drawHumanHunter(p));
-  state.enemies.forEach((e) => drawMonster(e));
+  if (artPainted) {
+    // Farther units paint first; this order is visual only.
+    const units = [...state.party.map((unit) => [unit, drawHumanHunter]),
+      ...state.enemies.map((unit) => [unit, drawMonster])];
+    units.sort(([a], [b]) => a.y - b.y);
+    for (const [unit, paint] of units) paint(unit);
+  } else {
+    state.party.forEach((p) => drawHumanHunter(p));
+    state.enemies.forEach((e) => drawMonster(e));
+  }
 
   state.slashEffects.forEach((s) => {
     ctx.save();
@@ -2593,6 +2628,16 @@ function renderPartyTab() {
           : ""
       }</div>
     `;
+    const portraitUrl = typeof ExpeditionArt !== "undefined" && ExpeditionArt.portrait(p.humanType);
+    if (portraitUrl) {
+      const portrait = card.querySelector(".p-portrait");
+      const image = document.createElement("img");
+      image.className = "hunter-art-medallion";
+      image.alt = "";
+      image.src = portraitUrl;
+      image.addEventListener("error", () => image.remove(), { once: true });
+      portrait.appendChild(image);
+    }
     if (selFood) {
       card.addEventListener("click", () => feedMember(p.id, selFood.uid));
     }

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="150" viewBox="0 0 180 150">
+<g stroke="#311f33" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Curled carapace and salt barb -->
+  <path fill="#8c4142" d="M115 93Q140 80 144 72Q159 39 124 26L129 15Q168 25 166 63Q163 90 137 105Z"/>
+  <path fill="#c4613c" d="M125 85Q137 80 140 69L164 80Q156 101 135 108Z"/>
+  <path fill="#ef9049" d="M142 67L140 49L170 44Q178 54 169 74Z"/>
+  <path fill="#bc563c" stroke="none" d="M145 61L159 57L170 48Q174 58 168 71L145 65Z"/>
+  <path fill="#ffa755" d="M139 47L130 32L146 12Q161 16 168 39Z"/>
+  <path fill="#c75a39" stroke="none" d="M140 43L151 36L152 17Q161 24 165 37Z"/>
+  <path fill="#f6a652" d="M129 32L113 28L111 9Q125 1 142 10Z"/>
+  <path fill="#b2583e" stroke="none" d="M115 25L116 17L126 22L137 12L128 29Z"/>
+  <path fill="#f6fff0" d="M109 8L88 15L74 31L72 53L91 37L113 31Z"/>
+  <path fill="#6fc5bf" stroke="none" d="M76 46L90 28L88 18L100 24L107 14L110 29L90 35Z"/>
+  <path fill="none" stroke="#ffe1a0" stroke-width="4" d="M119 11L125 10M145 23L148 29M147 55L148 59"/>
+  <!-- Far legs -->
+  <path fill="#8e4149" d="M79 101L58 113L53 135Q68 132 72 124L97 123Z"/>
+  <path fill="#9c4346" d="M135 99L160 100L174 127Q160 126 152 116L128 121Z"/>
+  <!-- Far pincer -->
+  <path fill="#99404a" d="M64 91L38 96L26 77L47 66L68 77Z"/>
+  <path fill="#e57741" d="M14 62Q10 75 25 85Q42 96 55 80Q64 62 47 48Q36 39 21 47L39 60L36 69L27 70Z"/>
+  <path fill="#ffbb5d" stroke="none" d="M29 48Q45 43 52 63L42 59Z"/>
+  <!-- Body -->
+  <path fill="#aa4744" d="M52 95Q61 65 103 63Q141 63 147 90Q154 113 125 123L76 126Q46 120 52 95Z"/>
+  <path fill="#e78440" d="M62 87Q74 57 108 60Q148 63 147 97L129 89L119 98L94 82Z"/>
+  <path fill="#ffb04c" stroke-width="3.2" d="M122 67Q136 73 137 89M105 68Q121 74 123 93" />
+  <!-- Salt shards growing through the shell -->
+  <path fill="#c3e8da" d="M79 74L73 57L88 47L99 57L107 34L124 41L124 58L137 53L139 70L121 81L99 78Z"/>
+  <path fill="#71b7b9" stroke="none" d="M80 72L76 60L90 65L87 51L97 60L101 71L110 67L112 48L121 43L121 63L135 57L123 76L105 75Z"/>
+  <path fill="#fffdee" stroke="none" d="M78 57L87 50L94 60L88 62ZM103 49L108 37L120 42L111 47L107 61Z"/>
+  <path fill="#ed904a" d="M43 95Q49 69 75 64Q97 61 111 80L116 99Q113 124 82 127L56 123Q38 112 43 95Z"/>
+  <path fill="#853e48" stroke="none" d="M44 106Q73 116 104 80L113 98Q111 123 77 124L55 120Z"/>
+  <path fill="#ffbd60" stroke="none" d="M53 82Q66 63 87 69Q76 70 69 80Z"/>
+  <path fill="#39243a" stroke-width="3" d="M44 86Q54 84 61 95Q63 109 54 110Q39 109 44 86ZM68 96L99 82Q100 104 83 109Q72 111 68 96Z"/>
+  <path fill="#fff28e" stroke="none" d="M48 91L55 96Q58 104 53 105Q47 104 48 91ZM74 98L92 90Q91 102 81 104Q76 103 74 98Z"/>
+
+  <!-- Near legs -->
+  <path fill="#d9673e" d="M91 113L108 106L121 119L107 142Q93 131 101 123Z"/>
+  <path fill="#ea7e3f" d="M118 111L140 102L151 137Q139 136 132 123L118 124Z"/>
+  <!-- Foreclaw -->
+  <path fill="#ae4844" d="M99 98L85 116L63 110L52 127L85 134Q112 127 115 109Z"/>
+  <path fill="#fff2cc" stroke-width="3.2" d="M52 110L65 112L57 126ZM70 112L84 111L76 128Z"/>
+  <g transform="translate(1 26) scale(.78 .815)"><path fill="#ee7e38" d="M6 103Q5 132 32 139Q61 147 72 124Q78 96 53 88Q36 80 19 89L36 100L46 101L45 110L29 115L21 108L18 113Z"/>
+  <path fill="#bc4736" stroke="none" d="M10 112Q25 133 45 122Q62 116 61 95Q77 110 66 129Q59 140 35 137Q16 134 10 112Z"/>
+  <path fill="#ffbd54" stroke="none" d="M26 90Q49 82 61 98L54 106L48 98L38 97Z"/>
+  <path stroke="#fff1b8" stroke-width="4" fill="none" d="M36 91L44 92M24 125L31 129"/></g><path stroke="#fff1b8" stroke-width="4" d="M60 78L66 74"/>
+</g>
+</svg>

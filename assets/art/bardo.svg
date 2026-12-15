@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="182" height="180" viewBox="0 0 182 180">
+<g stroke="#301f32" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Windblown traveling mantle -->
+  <path fill="#167278" d="M73 89Q41 59 23 76L31 77Q18 87 7 84Q12 97 27 98Q11 101 6 116Q21 112 35 122L16 143Q52 151 71 122Z"/>
+  <path fill="#40bba0" stroke="none" d="M14 89Q24 88 35 79L46 78L28 95ZM15 110L31 101L45 103L34 116L24 110Z"/>
+  <!-- Far leg, far sleeve and cook's cleaver -->
+  <path fill="#553338" d="M86 131L116 131L119 148Q135 149 135 166Q130 171 92 169L88 158Z"/>
+  <path fill="#b15b36" d="M86 140L117 137L121 150L91 155Z"/>
+  <path fill="#8e4238" stroke="none" d="M99 157L117 154Q126 153 129 161L100 163Z"/>
+  <path fill="#24606a" d="M99 86Q132 83 137 111L122 133L95 122Z"/>
+  <path fill="#e7853b" d="M128 105L140 103L153 122L141 135L120 129Z"/>
+  <g transform="rotate(13 145 112)">
+    <path fill="#874132" d="M139 75L150 75L151 138Q146 144 137 138Z"/>
+    <path fill="#ffbc56" d="M134 131L154 131L153 140L135 140Z"/>
+    <path fill="#a9ccc4" d="M128 33L158 33Q165 55 162 86L138 86Q138 78 128 78Z"/>
+    <path fill="#527d88" stroke="none" d="M131 37L144 37L131 62ZM131 68L157 46L157 62L138 80L131 76Z"/>
+    <path fill="#fffbdc" stroke="none" d="M151 36H157Q162 58 160 83H152Q156 57 151 36Z"/>
+    <path fill="#ffb545" d="M134 85L154 85L154 94L134 94Z"/>
+    <circle cx="136" cy="42" r="3" fill="#301f32" stroke="none"/>
+  </g>
+  <path fill="#bd6439" d="M132 101L150 100Q158 102 156 109Q164 115 155 124L140 128L127 120Z"/>
+  <path fill="#ffa251" d="M126 117L128 103Q131 94 140 100L143 111L137 117Z"/>
+  <path fill="none" stroke-width="3.2" d="M148 112L156 111M149 119L156 118"/>
+  <!-- Body & near boot -->
+  <path fill="#432d3b" d="M48 125L116 120L111 146L75 150L71 165L41 163Z"/>
+  <path fill="#a55333" d="M38 148L65 145L67 154Q86 157 82 171Q74 175 36 171L34 161Z"/>
+  <path fill="#ec9146" stroke="none" d="M42 157L57 155L50 166L38 166ZM65 159Q73 158 78 166L61 166Z"/>
+  <path fill="#7c3b37" d="M35 140L68 139L71 151L36 155Z"/>
+  <path fill="#ffb750" d="M45 143L56 142L57 152L46 153Z" stroke-width="3"/>
+  <path fill="#207b78" d="M49 86Q78 73 112 89Q125 109 124 142Q76 150 36 135Z"/>
+  <path fill="#ad4631" d="M62 96L111 94Q126 109 128 141Q110 153 67 140L71 126Z"/>
+  <path fill="#e37937" stroke="none" d="M78 106L106 100Q119 104 123 140Q111 146 87 140Z"/>
+  <path fill="#ffdf93" d="M80 124Q99 127 121 121L123 134Q104 145 82 136Z" stroke-width="3"/>
+  <path fill="none" stroke="#904734" stroke-width="3" d="M104 127L105 136"/>
+  <!-- Hair, face, folded cap -->
+  <path fill="#4a2c33" d="M51 41Q31 42 36 62L28 66L39 73L34 84L53 90L82 84L115 62L111 40Z"/>
+  <path fill="#e38c50" d="M52 57L67 33L114 38L119 63L115 82L90 96L62 87Q47 86 43 71Q41 62 52 57Z"/>
+  <path fill="#ffbf75" stroke="none" d="M65 54L112 42L117 62L113 78L95 86L66 76Z"/>
+  <path fill="none" stroke="#9d4c3f" stroke-width="4" d="M49 68Q55 63 58 72"/>
+  <path fill="#5e3130" d="M58 55L61 65L67 62L71 50Q80 56 94 47L115 50L112 31L55 35Z"/>
+  <path fill="#513039" d="M57 73Q71 81 85 74L99 77L114 71L119 85L114 93L98 100L88 97L82 100L62 91Z"/>
+  <path fill="#9b4830" stroke="none" d="M63 79L74 87L88 88L92 96L82 93L81 96L66 89ZM102 86L113 82L112 90L103 94Z"/>
+  <path fill="none" stroke-width="7" d="M74 53L89 58M106 56L116 51"/>
+  <path fill="none" stroke-width="6.2" d="M85 63L85 68M110 61L110 65"/>
+  <path fill="#ed814b" d="M91 72Q99 59 108 69Q112 77 100 78Q93 78 91 72Z" stroke-width="3.5"/>
+  <path fill="#fff1c7" stroke="none" d="M89 82Q99 86 108 80Q100 93 89 82Z"/>
+  <path fill="#f3ce95" d="M49 56L39 42Q18 38 25 22Q30 11 46 14Q53 0 69 6Q80 8 84 15Q104 3 116 18Q127 32 113 44Q85 41 49 56Z"/>
+  <path fill="#fff8dd" stroke="none" d="M29 34Q22 18 43 17L50 22Q51 7 68 8Q79 10 81 21Q102 8 113 20Q119 30 112 36L99 36L98 26L90 35L69 40L57 28L61 41L44 42L41 35Z"/>
+  <path fill="#fff5d4" d="M43 43Q77 30 114 37L116 46Q81 43 48 57Z"/>
+  <path fill="#eda647" d="M50 41L63 37L68 51L55 56Z" stroke-width="3"/>
+  <!-- Cape collar, near shoulder and gauntlet -->
+  <path fill="#288d84" d="M35 84L51 78Q68 96 105 100L91 111L75 108L63 113Z"/>
+  <path fill="#64d9ab" stroke="none" d="M44 84L51 81Q63 96 96 101L85 105L69 100Z"/>
+  <path fill="#ffb547" stroke-width="3.5" d="M66 103L77 93L88 105L77 117Z"/>
+  <path fill="#fff6b9" stroke="none" d="M71 103L77 97L77 105L83 105L77 111Z"/>
+  <path fill="#ecd6ad" d="M35 90Q28 102 29 116L53 123L65 109L56 92Z"/>
+  <path fill="#287078" d="M23 105Q25 80 43 80Q60 80 71 102L54 115Z"/>
+  <path fill="#56c2a4" stroke="none" d="M28 100Q31 84 44 84L56 89L44 90L37 103Z"/>
+  <path fill="#ffb24c" d="M21 101L55 108L68 99L71 108L56 117L21 110Z" stroke-width="3.5"/>
+  <path fill="#a34c34" d="M34 117Q28 131 36 139Q42 145 56 142Q66 143 71 133L66 122L57 115Z"/>
+  <path fill="#fca350" d="M27 122L31 111L60 116L59 126Z"/>
+  <path fill="#f59447" d="M52 131Q53 120 67 120Q75 121 72 130L64 134Z" stroke-width="3"/>
+  <path fill="none" stroke-width="3.5" d="M42 136L42 141M50 137L51 142"/>
+</g>
+</svg>

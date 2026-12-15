@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="186" height="146" viewBox="0 0 186 146">
+<g stroke="#301f32" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Forked sail tail -->
+  <path fill="#df7951" d="M137 92Q136 78 126 69Q124 50 143 35Q141 49 150 58Q157 34 178 28Q169 46 178 60Q184 75 165 81L151 94Z"/>
+  <path fill="#ffc363" stroke="none" d="M138 44L140 61L147 74L137 67L131 55ZM154 74Q156 49 171 35Q165 56 174 65L168 72Z"/>
+  <path fill="none" stroke="#9a4144" stroke-width="3" d="M149 78L144 63M158 77L165 55"/>
+  <path fill="#674861" d="M80 108Q124 136 138 83Q146 73 160 83Q161 127 122 137Q93 143 69 136Z"/>
+  <path fill="#9a8095" stroke="none" d="M106 121Q135 121 142 82L151 82Q143 122 106 127Z"/>
+  <path fill="#fbe4a5" stroke-width="3.5" d="M131 101L149 112L142 121L125 111Z"/>
+  <!-- Dorsal spines -->
+  <path fill="#dd7250" d="M46 45L31 27Q49 23 64 35L69 7Q87 10 97 31L119 16L123 42L141 40L134 62L143 70L110 81Z"/>
+  <path fill="#ffbd64" stroke="none" d="M73 14Q87 20 94 38L83 41L81 30L74 37ZM101 35L116 22L113 50L107 42ZM122 50L136 43L128 60Z"/>
+  <path fill="none" stroke="#9f4346" stroke-width="3.4" d="M74 17L83 40M114 28L109 48"/>
+  <!-- Coiled body and belly -->
+  <path fill="#655375" d="M50 56Q73 23 110 39Q137 51 131 78Q130 94 96 106Q63 118 116 138Q82 146 56 136Q35 127 43 108L82 80Z"/>
+  <path fill="#a48ca5" stroke="none" d="M69 45Q99 28 119 50Q137 68 121 87L101 97Q116 83 108 70Z"/>
+  <path fill="#473954" stroke="none" d="M48 105L81 84L99 90L92 97L61 110Q48 126 77 137Q32 136 48 105Z"/>
+  <path fill="#ffe4a7" d="M43 82L86 68Q117 77 92 98Q66 106 61 116Q57 130 98 141Q29 145 39 113Q44 100 66 98L51 97Z"/>
+  <path fill="none" stroke="#b96e52" stroke-width="3" d="M74 94L78 101M55 104L61 110M42 119L57 118M53 135L64 129"/>
+  <path fill="#f5bb63" d="M110 44L103 64L111 74L120 52Z" stroke-width="3"/>
+  <!-- Side fin and ash-gray head -->
+  <path fill="#dd775b" d="M72 56Q90 31 117 29L108 50L124 61L94 78L76 75Z"/>
+  <path fill="#ffbb66" stroke="none" d="M80 55L111 34L96 56L113 60L84 69Z"/>
+  <path fill="#897a99" d="M13 70Q17 61 27 57L42 42Q60 26 79 38Q97 45 96 68L103 74L91 85L78 88Q57 95 22 87L12 82Z"/>
+  <path fill="#c9b4b2" stroke="none" d="M18 69L38 53Q51 30 75 39L58 42L35 65Z"/>
+  <path fill="#554763" stroke="none" d="M33 70Q56 83 73 59Q82 63 88 53L93 69L98 74L85 84L56 87L24 83Z"/>
+  <!-- A narrow scowl, gleaming iris and jutting jaw -->
+  <path fill="#39223a" d="M39 52Q62 57 78 43L73 60Q68 77 52 73Q42 70 39 52Z"/>
+  <path fill="#ffc14b" stroke="none" d="M45 57Q58 60 71 50Q71 70 58 70Q48 70 45 57Z"/>
+  <path fill="#301f32" stroke="none" d="M51 57L56 57L53 69L50 65Z"/>
+  <circle cx="60" cy="59" r="2.7" fill="#fff9e8" stroke="none"/>
+  <path fill="#753447" d="M13 78L59 81L78 74L63 97L29 98L16 92Z"/>
+  <path fill="#fff5cf" stroke-width="3.2" d="M21 80L37 81L27 94ZM49 82L64 80L54 93Z"/>
+  <path fill="#ffdf99" d="M17 90Q45 98 75 86Q63 108 32 102Q15 99 17 90Z"/>
+  <path fill="none" d="M15 77Q34 80 52 80Q67 79 75 73"/>
+  <path fill="none" stroke-width="3.5" d="M25 70L29 68M83 65L81 72"/>
+  <path fill="#ffbc60" stroke="none" d="M41 46L49 40L57 41L48 48Z"/>
+  <!-- Sand-sensing barbels -->
+  <path fill="none" stroke-width="8.5" d="M34 81Q21 92 12 85Q5 81 10 75M72 78Q89 77 93 88Q98 101 110 93"/>
+  <path fill="none" stroke="#fbb056" stroke-width="3" d="M34 81Q21 92 12 85Q5 81 10 75M72 78Q89 77 93 88Q98 101 110 93"/>
+</g>
+</svg>

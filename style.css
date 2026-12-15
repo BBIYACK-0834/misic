@@ -1188,3 +1188,86 @@ body {
 @media (max-width: 820px) {
   .party-grid, .cook-layout, .bag-layout, .biome-grid, .recruit-cards { grid-template-columns: 1fr; }
 }
+
+/* FB-003 — desktop art direction. Illustrated canvas assets live in assets/art/. */
+:root {
+  --shell-bg: #23241c;
+  --panel: #29291f;
+  --frame: #4e4c39;
+  --frame-gold: #f1cf89;
+  --frame-gold-dim: #786345;
+  --slot-bg: #303125;
+  --text: #fff2d7;
+  --muted: #c6bda4;
+}
+body {
+  align-items: flex-start;
+  padding: 22px 18px;
+  background: radial-gradient(ellipse at 50% 0, #45432d, #24271e 55%, #171a14);
+  font-family: "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+}
+#game-shell {
+  max-width: 1240px;
+  border: 1px solid #76684b;
+  border-radius: 13px;
+  box-shadow: 0 18px 64px #13150faa, 0 0 0 5px #15181074;
+}
+.hud-bar { background: #2b2b20; padding: 10px 16px; border-bottom: 1px solid #524e3c; }
+.hud-left, .hud-right, .hud-center { gap: 6px; }
+.game-logo { display: inline-flex; align-items: center; gap: 8px; margin-right: 7px; font-size: 16px; }
+.game-logo small { display: block; color: #c5b283; font-size: 8px; letter-spacing: .18em; font-weight: 700; }
+.guild-emblem {
+  display: grid; width: 35px; height: 35px; flex: none; place-items: center;
+  border: 1px solid #ddbe7f; border-radius: 10px 10px 15px 15px; color: #272218;
+  background: linear-gradient(#ecd89f, #b28b55); text-shadow: 0 1px #fff2c2; font-size: 20px;
+}
+.hud-btn, .hud-chip, .hud-chip.mode-btn { border-color: #666047; background: #383729; color: #f1e3bb; }
+.hud-chip.biome { color: #c9d8b5; }
+.hud-chip.gold { background: #49361f; border-color: #a17b49; color: #ffe8a5; }
+.hud-btn:hover, .hud-btn.active-auto { background: #4b5533; }
+.wave-progress-wrap { border-color: #61573e; background: #312e20; }
+.wave-progress-fill { background: linear-gradient(90deg, #ad8952, #e8c27c); }
+.viewport-wrap { background: #25291e; padding: 10px 13px 0; border-bottom: 1px solid #6b5c40; line-height: 1.4; }
+.battle-matte { position: relative; overflow: hidden; border-radius: 8px; border: 1px solid #a59473; background: #333b30; box-shadow: 0 4px #141910; }
+#battle-canvas { width: 100%; height: auto; aspect-ratio: 1060 / 340; }
+.battle-caption {
+  position: absolute; top: 10px; left: 12px; padding: 4px 8px; color: #fff3d4;
+  background: #28362ecc; font-size: 9px; font-weight: 800; letter-spacing: .12em; border-radius: 4px;
+  pointer-events: none;
+}
+.battle-caption b { color: #e1c68b; }
+.canvas-tip {
+  position: static; padding: 6px 2px; color: #ded5b6;
+  background: none; border: 0;
+}
+.wave-clear-bar {
+  position: static; transform: none; max-width: none; border-width: 1px;
+  justify-content: space-between; padding: 6px 8px 6px 12px; margin: 10px 0 0;
+  box-shadow: none; border-color: #7e6b49; background: #342e22;
+}
+.wave-clear-bar span { color: #fff0c7; font-weight: 700; }
+.gold-btn { color: #2e2417; background: linear-gradient(#f4d28c, #c99551); border-color: #ead6a5; box-shadow: 0 2px #6b4f32; }
+.dps-meter {
+  position: static; width: auto; margin-top: 9px; border-color: #6a634a; background: #262a21; box-shadow: none;
+}
+.viewport-wrap:has(#prep-bar:not(.hidden)) .dps-meter { display: none; }
+.dps-rows { flex-direction: row; flex-wrap: wrap; gap: 6px 15px; }
+.dps-row { flex: 1 1 94px; }
+.deck-wrap { background: #2a2a21; }
+.tab-bar { padding-top: 7px; background: #23251c; border-color: #534d38; }
+.tab-btn { border-color: #63583f; background: #353528; color: #dbd2b7; }
+.tab-btn:hover { background: #414332; }
+.tab-btn.active { background: #4e4c32; border-color: #c4a678; color: #fff0c3; }
+.count-badge { background: #25271d; color: #e7d7b3; }
+.log-ticker { color: #d6c79e; }
+.party-card, .bag-grid-panel, .bag-detail-panel, .shop-card, .codex-card, .course-slot, .quick-feed-bar {
+  background: #303027; border-color: #615844;
+}
+.party-card.empty-slot { background: #28291e; border-color: #685e46; }
+button:focus-visible { outline: 2px solid #f1cf89; outline-offset: 3px; }
+
+.p-portrait { position: relative; overflow: hidden; }
+.hunter-art-medallion {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 32%;
+  transform: scale(1.45); transform-origin: 46% 21%; background: radial-gradient(#536247, #2c3629);
+}
