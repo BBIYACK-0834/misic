@@ -63,6 +63,7 @@ const state = {
   battleStats: {},
   uidCounter: 1,
   fallenCount: 0,
+  battleStartRewardsStage: 0,
   biomeTickClock: 0,
   shake: 0,
   lastTime: 0,
@@ -200,6 +201,7 @@ function saveRunState() {
         bag: state.bag,
         uidCounter: state.uidCounter,
         fallenCount: state.fallenCount,
+        battleStartRewardsStage: state.battleStartRewardsStage,
       })
     );
   } catch (_) {}
@@ -230,6 +232,7 @@ function loadRunState() {
   });
   state.uidCounter = s.uidCounter || 100;
   state.fallenCount = s.fallenCount || 0;
+  state.battleStartRewardsStage = s.battleStartRewardsStage ?? 0;
   return true;
 }
 

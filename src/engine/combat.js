@@ -190,6 +190,7 @@ function startNewRun() {
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
   state.fallenCount = 0;
+  state.battleStartRewardsStage = 0;
   state.biomeTickClock = 0;
   state.cooksLeftThisStage = 1;
   state.freeRerollAvailable = getCourseFilledCount() >= 4;
@@ -289,7 +290,9 @@ function beginBattle() {
   state.battleStats = {};
   state.biomeTickClock = 0;
   const trait = getBiomeTrait();
-  if (trait.battleStartGold) {
+  // Keep these rewards with the HP/gold snapshot, not with a fresh instance of the wave.
+  const grantStartRewards = state.battleStartRewardsStage !== state.stage;
+  if (grantStartRewards && trait.battleStartGold) {
     state.gold += trait.battleStartGold;
     state.floatTexts.push({ x: 530, y: 120, text: `🌀 +${trait.battleStartGold}G`, color: "#ffe066", life: 1.1 });
   }
@@ -297,13 +300,13 @@ function beginBattle() {
   const hasAura = state.party.some((p) => hasPassive(p, "leg_aura") || hasPassive(p, "res_tycoon"));
   state.party.forEach((p) => {
     state.battleStats[p.id] = { dmg: 0, heal: 0 };
-    if (hasAura && p.hp > 0) {
+    if (grantStartRewards && hasAura && p.hp > 0) {
       const aHeal = Math.round(35 * healMult);
       p.hp = Math.min(p.maxHp, p.hp + aHeal);
       state.battleStats[p.id].heal += aHeal;
     }
     const feastStacks = getPassiveStacks(p, "aug_feast");
-    if (feastStacks > 0 && p.hp > 0) {
+    if (grantStartRewards && feastStacks > 0 && p.hp > 0) {
       const fHeal = Math.max(8, Math.round(p.maxHp * 0.06 * feastStacks * healMult));
       p.hp = Math.min(p.maxHp, p.hp + fHeal);
       state.battleStats[p.id].heal += fHeal;
@@ -313,6 +316,7 @@ function beginBattle() {
     p.atb = 65 + Math.random() * 15;
     p.isWalking = false;
   });
+  if (grantStartRewards) state.battleStartRewardsStage = state.stage;
 
   updateHud();
   renderDpsMeter();
