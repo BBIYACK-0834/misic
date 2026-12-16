@@ -31,3 +31,4 @@
 | FB-024 | OPEN | Balance | 충격파 뒤 브람 추가타를 살아 있는 적으로 전환 | `dot/fb-024-bram-live-secondary-strike` | [FB-024.md](FB-024.md) |
 | FB-025 | OPEN | Balance | 보스와 호위 증원 진형을 화면 안에 배치 | `dot/fb-025-visible-boss-reinforcements` | [FB-025.md](FB-025.md) |
 | FB-026 | OPEN | Balance | 상한 음식 배탈로 낮은 체력이 회복되는 현상 수정 | `dot/fb-026-spoiled-food-never-heals` | [FB-026.md](FB-026.md) |
+| FB-027 | OPEN | Balance | 같은 층 불러오기에서 전투 시작 골드·회복 중복 방지 | `dot/fb-027-once-per-floor-start-rewards` | [FB-027.md](FB-027.md) |
