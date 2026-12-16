@@ -211,12 +211,14 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
       state.floatTexts.push({ x: member.x, y: member.y - 54, text: "🧬 항체 각성!", color: "#69db7c", life: 1.2 });
       setLog(`🧬 ${member.name}이(가) 상한 음식을 이겨내고 [독항체] 각성! (최대HP+28, DEF+4)`);
     } else {
-      const loss = Math.round(member.maxHp * 0.2);
-      member.hp = Math.max(8, member.hp - loss);
+      // The nonlethal floor limits damage; it never raises current HP.
+      const loss = Math.min(Math.round(member.maxHp * 0.2), Math.max(0, member.hp - 8));
+      member.hp -= loss;
       member.upsetStomach = true;
       sfx.play("rot");
-      state.floatTexts.push({ x: member.x, y: member.y - 54, text: `🤢 배탈! -${loss}`, color: "#ff6b6b", life: 1.2 });
-      setLog(`🤢 ${member.name} 배탈! (HP -${loss}, 다음 전투 공속 저하)`);
+      const hpNote = loss > 0 ? `HP -${loss}` : "HP 변화 없음";
+      state.floatTexts.push({ x: member.x, y: member.y - 54, text: loss > 0 ? `🤢 배탈! -${loss}` : "🤢 배탈!", color: "#ff6b6b", life: 1.2 });
+      setLog(`🤢 ${member.name} 배탈! (${hpNote}, 다음 전투 공속 저하)`);
     }
     if (!state.bag.some((x) => x.uid === state.selectedBagUid)) state.selectedBagUid = state.bag.length ? state.bag[0].uid : null;
     saveRunState();
