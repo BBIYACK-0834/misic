@@ -27,3 +27,4 @@
 | FB-020 | OPEN | Balance | 바르도·미나·세린 음식 배율을 방어·공속·치명타에 적용 | `dot/fb-020-complete-food-stat-synergies` | [FB-020.md](FB-020.md) |
 | FB-021 | OPEN | Balance | 포자 습지 발효 보너스를 숙성 요리 회복에 적용 | `dot/fb-021-sporemire-aged-recovery` | [FB-021.md](FB-021.md) |
 | FB-022 | OPEN | Balance | 가방 초과 자동 처분에도 지역 판매 보너스 적용 | `dot/fb-022-regional-overflow-sales` | [FB-022.md](FB-022.md) |
+| FB-023 | OPEN | Balance | 4·5층 적 능력치 급등 완화와 6층 시험 유지 | `dot/fb-023-smooth-early-enemy-ramp` | [FB-023.md](FB-023.md) |
