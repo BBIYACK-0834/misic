@@ -375,7 +375,8 @@ function addIngredientToBag(ingId, isPrime = false) {
   if (!base) return;
   const hasNav = state.party.some((p) => p.humanType === "marco");
   const courseBonus = getCourseFilledCount() >= 6 ? 1 : 0;
-  const fresh = base.shelfLife + (hasNav ? 1 : 0) + courseBonus + (isPrime ? 1 : 0) + (getBiomeTrait().bonusFresh || 0);
+  const trait = getBiomeTrait();
+  const fresh = base.shelfLife + (hasNav ? 1 : 0) + courseBonus + (isPrime ? 1 : 0) + (trait.bonusFresh || 0);
   const tierMult = getFloorTierMult();
   const tierLv = 1 + Math.floor((state.stage - 1) / 10);
   const primeMult = isPrime ? 1.35 : 1;
@@ -393,7 +394,8 @@ function addIngredientToBag(ingId, isPrime = false) {
     existing.qty += 1;
   } else {
     if (state.bag.length >= MAX_BAG_SLOTS) {
-      const autoGold = Math.round(base.basePrice * tierMult * primeMult * 0.5);
+      // Keep the overflow discount on base value, then apply the local sale premium.
+      const autoGold = Math.round(base.basePrice * tierMult * primeMult * 0.5 * (trait.sellMult || 1));
       state.gold += autoGold;
       setLog(`🎒 가방(8칸)이 가득 차 [${isPrime ? "✨특상 " : ""}${base.name}] 자동 처분(+${autoGold}G)!`);
       updateHud();
