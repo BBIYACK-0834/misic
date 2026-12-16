@@ -422,7 +422,13 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
   setLog(`🧬 계승 완료! [${freshNew.name}] 50% 스탯 + [${legacy?.label}] 획득!${resMsg}`);
 }
 
+function hasUnseenShopCandidate() {
+  const shownOrOwned = new Set([...state.shopCandidates, ...state.party.map((p) => p.id)]);
+  return Object.keys(HUNTER_POOL).some((id) => !shownOrOwned.has(id));
+}
+
 function rerollShop() {
+  if (!hasUnseenShopCandidate()) return;
   if (state.freeRerollAvailable) {
     state.freeRerollAvailable = false;
   } else {
@@ -747,8 +753,11 @@ function renderCookTab() {
 function renderShopTab() {
   const cost = getNextRecruitCost();
   const hasInheritDonor = state.party.some((p) => p.eaten >= MIN_EATEN_FOR_INHERIT);
-  el.btnShopReroll.textContent = state.freeRerollAvailable ? "🎲 무료 리롤 (4세트!)" : "🎲 리롤 (10G)";
-  el.btnShopReroll.disabled = !state.freeRerollAvailable && state.gold < 10;
+  const hasUnseenCandidate = hasUnseenShopCandidate();
+  el.btnShopReroll.textContent = !hasUnseenCandidate
+    ? "🎲 새 후보 없음"
+    : (state.freeRerollAvailable ? "🎲 무료 리롤 (4세트!)" : "🎲 리롤 (10G)");
+  el.btnShopReroll.disabled = !hasUnseenCandidate || (!state.freeRerollAvailable && state.gold < 10);
 
   el.shopCards.innerHTML = "";
   state.shopCandidates.forEach((id) => {
