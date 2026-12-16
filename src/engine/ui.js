@@ -203,10 +203,14 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   if (food.isSpoiled) {
     consumeOneFromStack(foodUid);
     member.eaten += 1;
-    if (hasPassive(member, "antibody") || Math.random() < 0.4) {
+    if (hasPassive(member, "antibody")) {
+      sfx.play("eat");
+      state.floatTexts.push({ x: member.x, y: member.y - 54, text: "🧬 안전 소화", color: "#69db7c", life: 1.2 });
+      setLog(`🧬 ${member.name}이(가) 독항체로 상한 음식을 안전하게 소화했습니다. (추가 능력치 없음)`);
+    } else if (Math.random() < 0.4) {
       member.maxHp += 28;
       member.def += 4;
-      if (!hasPassive(member, "antibody")) member.passives.push({ id: "antibody", label: "🧬 독항체" });
+      member.passives.push({ id: "antibody", label: "🧬 독항체" });
       sfx.play("cook");
       state.floatTexts.push({ x: member.x, y: member.y - 54, text: "🧬 항체 각성!", color: "#69db7c", life: 1.2 });
       setLog(`🧬 ${member.name}이(가) 상한 음식을 이겨내고 [독항체] 각성! (최대HP+28, DEF+4)`);
@@ -640,7 +644,7 @@ function renderBagTab() {
     const price = getSellPrice(sel);
     const peak = isFermentPeak(sel);
     const expInfo = sel.isSpoiled
-      ? `<div class="detail-exp" style="color:#b2f2bb">🤢 상한 음식 (판매·폐기 불가! 먹어서 치워야 함)</div>`
+      ? `<div class="detail-exp" style="color:#b2f2bb">🤢 상한 음식 (판매·폐기 불가 · 독항체 보유 시 추가 강화 없이 안전하게 소화)</div>`
       : sel.isDish && sel.isPermanent
       ? `<div class="detail-exp" style="color:#69db7c">♾️ 영구 보존 요리 (유통기한 없음 · 보유 ${sel.qty}개)</div>`
       : sel.isDish && peak
