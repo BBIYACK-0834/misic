@@ -328,6 +328,10 @@ function buyHunter(hunterId) {
   setLog(`🤝 [${tpl.name}]을(를) ${cost}G에 영입했습니다! (${state.party.length}/${MAX_PARTY_SIZE}명)`);
 }
 
+function canInheritFrom(hunter) {
+  return hunter.hp > 0 && hunter.eaten >= MIN_EATEN_FOR_INHERIT;
+}
+
 function openInheritModal(newHunterId) {
   const newTpl = HUNTER_POOL[newHunterId];
   const inheritCost = 20;
@@ -340,7 +344,10 @@ function openInheritModal(newHunterId) {
   el.inheritList.innerHTML = "";
 
   state.party.forEach((oldH) => {
-    const eligible = oldH.eaten >= MIN_EATEN_FOR_INHERIT;
+    const eligible = canInheritFrom(oldH);
+    const lockReason = oldH.hp <= 0
+      ? "💀 쓰러진 헌터는 계승할 수 없습니다."
+      : `🔒 음식 ${MIN_EATEN_FOR_INHERIT}회 이상 섭취해야 계승 가능! (현재 ${oldH.eaten}회)`;
     const inhHp = Math.round((oldH.foodHp || 0) * 0.5);
     const inhAtk = Math.round((oldH.foodAtk || 0) * 0.5);
     const inhDef = Math.round((oldH.foodDef || 0) * 0.5);
@@ -354,7 +361,7 @@ function openInheritModal(newHunterId) {
         ${
           eligible
             ? `50% 계승: HP ${inhHp >= 0 ? "+" : ""}${inhHp} / ATK +${inhAtk} / DEF +${inhDef}`
-            : `🔒 음식 ${MIN_EATEN_FOR_INHERIT}회 이상 섭취해야 계승 가능! (현재 ${oldH.eaten}회)`
+            : lockReason
         }
       </div>
       <div class="inh-legacy">${legacy ? legacy.label : "🧬 계승 능력"}</div>
@@ -373,6 +380,10 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
   if (idx === -1 || state.gold < cost) return;
 
   const oldH = state.party[idx];
+  if (!canInheritFrom(oldH)) {
+    openInheritModal(newHunterId);
+    return;
+  }
   const inhHp = Math.round((oldH.foodHp || 0) * 0.5);
   const inhAtk = Math.round((oldH.foodAtk || 0) * 0.5);
   const inhDef = Math.round((oldH.foodDef || 0) * 0.5);
@@ -746,7 +757,7 @@ function renderCookTab() {
 
 function renderShopTab() {
   const cost = getNextRecruitCost();
-  const hasInheritDonor = state.party.some((p) => p.eaten >= MIN_EATEN_FOR_INHERIT);
+  const hasInheritDonor = state.party.some(canInheritFrom);
   el.btnShopReroll.textContent = state.freeRerollAvailable ? "🎲 무료 리롤 (4세트!)" : "🎲 리롤 (10G)";
   el.btnShopReroll.disabled = !state.freeRerollAvailable && state.gold < 10;
 
@@ -772,7 +783,7 @@ function renderShopTab() {
       <div class="shop-actions">
         ${cost !== null ? `<button class="shop-buy-btn" ${state.gold < cost ? "disabled" : ""}>💰 ${cost}G 신규 영입</button>` : ""}
         <button class="shop-inherit-btn" ${!hasInheritDonor || state.gold < 20 ? "disabled" : ""}>
-          🧬 20G 연쇄 계승 ${hasInheritDonor ? "(50% 승계)" : `(먹방 ${MIN_EATEN_FOR_INHERIT}회+ 필요)`}
+          🧬 20G 연쇄 계승 ${hasInheritDonor ? "(50% 승계)" : `(생존 · 먹방 ${MIN_EATEN_FOR_INHERIT}회+)`}
         </button>
       </div>
     `;
