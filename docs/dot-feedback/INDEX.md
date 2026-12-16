@@ -20,3 +20,4 @@
 | FB-013 | OPEN | Balance | 행동 게이지의 초과분을 보존해 배속별 공속 편차 완화 | `dot/fb-013-atb-charge-carry` | [FB-013.md](FB-013.md) |
 | FB-014 | OPEN | Balance | 만년 수액 대수해의 누락된 전투 회복 보너스 적용 | `dot/fb-014-sapforest-healing` | [FB-014.md](FB-014.md) |
 | FB-015 | OPEN | Balance | 보스 희귀 드랍 50% 복구와 미드랍 제거 | `dot/fb-015-boss-loot-probability` | [FB-015.md](FB-015.md) |
+| FB-016 | OPEN | Balance | 상점과 비경 후보의 데이터 순서 편향 제거 | `dot/fb-016-unbiased-candidate-draws` | [FB-016.md](FB-016.md) |
