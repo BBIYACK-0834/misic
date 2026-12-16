@@ -394,7 +394,9 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
   freshNew.foodSpd = inhSpd;
   freshNew.foodCrit = inhCrit;
 
-  const carried = (oldH.passives || []).filter((p) => p.id.startsWith("leg_") || p.isPrismatic).slice(0, 3);
+  // A lineage keeps its distinct legacy powers and unlocked resonances;
+  // food augments and the donor's antibody do not pass down.
+  const carried = (oldH.passives || []).filter((p) => p.id.startsWith("leg_") || p.isPrismatic);
   carried.forEach((p) => freshNew.passives.push({ ...p }));
   if (legacy && !hasPassive(freshNew, legacy.id)) freshNew.passives.push({ ...legacy });
 
