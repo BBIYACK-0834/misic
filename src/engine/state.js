@@ -399,10 +399,11 @@ function addIngredientToBag(ingId, isPrime = false) {
       updateHud();
       return;
     }
-    const scalePos = (val) => (val > 0 ? Math.round(val * tierMult * primeMult) : Math.round(val * tierMult));
-    const hp = scalePos(base.hp);
-    const atk = scalePos(base.atk);
-    const def = scalePos(base.def);
+    const scalePrimeBonus = (val) => (val > 0 ? val * primeMult : val);
+    const scaleTierStat = (val) => Math.round(scalePrimeBonus(val * tierMult));
+    const hp = scaleTierStat(base.hp);
+    const atk = scaleTierStat(base.atk);
+    const def = scaleTierStat(base.def);
     const primeLabel = isPrime ? "✨특상 " : "";
     const tierLabel = tierLv > 1 ? `Lv.${tierLv} ` : "";
     state.bag.push({
@@ -419,8 +420,9 @@ function addIngredientToBag(ingId, isPrime = false) {
       hp,
       atk,
       def,
-      spdDelta: base.spdDelta || 0,
-      critDelta: base.critDelta || 0,
+      // Rate stats opt out of floor scaling; feeding handles final rounding.
+      spdDelta: scalePrimeBonus(base.spdDelta || 0),
+      critDelta: scalePrimeBonus(base.critDelta || 0),
       sellPriceBase: Math.round(base.basePrice * tierMult * primeMult),
       freshness: fresh,
       passive: null,
