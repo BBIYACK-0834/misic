@@ -902,6 +902,8 @@ el.potSlot0.addEventListener("click", () => { state.potUids[0] = null; renderCoo
 el.potSlot1.addEventListener("click", () => { state.potUids[1] = null; renderCookTab(); });
 
 el.btnEventContinue.addEventListener("click", () => {
+  if (state.phase !== "event" || !state.pendingEventResult) return;
+  state.pendingEventResult = null;
   el.eventModal.classList.add("hidden");
   enterPrepStage(state.stage);
 });
@@ -924,7 +926,7 @@ el.btnModalReset.addEventListener("click", startNewRun);
 
 // Boot
 if (loadRunState()) {
-  enterPrepStage(state.stage);
+  if (!restoreSurvivalEventResult()) enterPrepStage(state.stage);
   setLog(`💾 저장된 ${state.stage}F부터 이어서 시작합니다!`);
 } else {
   startNewRun();

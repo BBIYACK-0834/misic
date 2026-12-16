@@ -39,6 +39,7 @@ const state = {
   cooksLeftThisStage: 1,
   freeRerollAvailable: false,
   visitedEvents: new Set(),
+  pendingEventResult: null,
   biomeTransitionDone: new Set(),
   recentBiomes: [],
   shopCandidates: [],
@@ -192,6 +193,7 @@ function saveRunState() {
         cooksLeftThisStage: state.cooksLeftThisStage,
         freeRerollAvailable: state.freeRerollAvailable,
         visitedEvents: [...state.visitedEvents],
+        pendingEventResult: state.pendingEventResult,
         biomeTransitionDone: [...state.biomeTransitionDone],
         recentBiomes: state.recentBiomes,
         shopCandidates: state.shopCandidates,
@@ -217,6 +219,12 @@ function loadRunState() {
   state.cooksLeftThisStage = s.cooksLeftThisStage ?? 1;
   state.freeRerollAvailable = !!s.freeRerollAvailable;
   state.visitedEvents = new Set(s.visitedEvents || []);
+  const pending = s.pendingEventResult;
+  state.pendingEventResult =
+    pending && Number.isInteger(pending.stage) && pending.stage === state.stage &&
+    typeof pending.text === "string" && SURVIVAL_EVENTS.some((ev) => ev.id === pending.id)
+      ? { id: pending.id, stage: pending.stage, text: pending.text }
+      : null;
   state.biomeTransitionDone = new Set(s.biomeTransitionDone || []);
   state.recentBiomes = Array.isArray(s.recentBiomes) ? s.recentBiomes : [];
   state.shopCandidates = s.shopCandidates || [];

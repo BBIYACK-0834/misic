@@ -195,6 +195,7 @@ function startNewRun() {
   state.freeRerollAvailable = getCourseFilledCount() >= 4;
 
   state.visitedEvents.clear();
+  state.pendingEventResult = null;
   state.biomeTransitionDone.clear();
   state.recentBiomes = [];
 
@@ -345,10 +346,7 @@ function openBiomeChoiceModal(options) {
   updateHud();
 }
 
-function openSurvivalEvent(stageNum) {
-  state.phase = "event";
-  state.visitedEvents.add(stageNum);
-  const ev = SURVIVAL_EVENTS[Math.floor(Math.random() * SURVIVAL_EVENTS.length)];
+function renderSurvivalEventHeader(ev) {
   el.eventTag.textContent = ev.tag;
   el.eventIcon.textContent = ev.icon;
   el.eventTitle.textContent = ev.title;
@@ -357,7 +355,35 @@ function openSurvivalEvent(stageNum) {
     state.bag.length > 0
       ? `🎒 가방(${state.bag.length}/${MAX_BAG_SLOTS}): ${state.bag.map((b) => `${b.icon}${b.name}×${b.qty}`).join(" · ")}`
       : "🎒 가방이 비어 있습니다.";
+}
 
+function showSurvivalEventOutcome(text) {
+  el.eventChoices.classList.add("hidden");
+  el.eventOutcomeText.textContent = text;
+  el.eventOutcome.classList.remove("hidden");
+}
+
+function restoreSurvivalEventResult() {
+  const result = state.pendingEventResult;
+  if (!result) return false;
+  const ev = SURVIVAL_EVENTS.find((entry) => entry.id === result.id);
+  if (!ev || result.stage !== state.stage) return false;
+  state.phase = "event";
+  state.visitedEvents.add(result.stage);
+  renderSurvivalEventHeader(ev);
+  el.eventChoices.innerHTML = "";
+  showSurvivalEventOutcome(result.text);
+  el.eventModal.classList.remove("hidden");
+  updateHud();
+  renderDeck();
+  return true;
+}
+
+function openSurvivalEvent(stageNum) {
+  state.phase = "event";
+  state.visitedEvents.add(stageNum);
+  const ev = SURVIVAL_EVENTS[Math.floor(Math.random() * SURVIVAL_EVENTS.length)];
+  renderSurvivalEventHeader(ev);
   el.eventChoices.innerHTML = "";
   el.eventChoices.classList.remove("hidden");
   el.eventOutcome.classList.add("hidden");
@@ -367,10 +393,11 @@ function openSurvivalEvent(stageNum) {
     btn.className = "event-choice-btn";
     btn.innerHTML = `<strong>${ch.title}</strong><span>${ch.sub}</span>`;
     btn.addEventListener("click", () => {
-      const msg = ch.run();
-      el.eventChoices.classList.add("hidden");
-      el.eventOutcomeText.textContent = msg;
-      el.eventOutcome.classList.remove("hidden");
+      if (state.phase !== "event" || state.stage !== stageNum || state.pendingEventResult) return;
+      const text = ch.run();
+      state.pendingEventResult = { id: ev.id, stage: stageNum, text };
+      saveRunState();
+      showSurvivalEventOutcome(text);
       updateHud();
       renderDeck();
     });
