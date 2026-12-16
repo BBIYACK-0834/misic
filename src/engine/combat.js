@@ -1,10 +1,11 @@
 // Real-Time Auto-Battle Combat, Probabalistic Drops, 10F Biome Shifts & Events
 
-function spawnGroundDrop(ingId, x, y, isPrime = false) {
+function spawnGroundDrop(ingId, x, y, isPrime = false, sourceEnemyId = null) {
   sfx.play("drop");
   state.groundDrops.push({
     uid: state.uidCounter++,
     ingId,
+    sourceEnemyId,
     isPrime: !!isPrime,
     x,
     y: y - 20,
@@ -31,6 +32,7 @@ function collectDrop(drop) {
     color: drop.isPrime ? "#e599f7" : "#ffd43b",
     life: 1.0,
   });
+  if (isFloorEnemyId(drop.sourceEnemyId, state.stage)) state.claimedEnemyDrops.add(drop.sourceEnemyId);
   addIngredientToBag(drop.ingId, !!drop.isPrime);
 }
 
@@ -195,6 +197,7 @@ function startNewRun() {
   state.freeRerollAvailable = getCourseFilledCount() >= 4;
 
   state.visitedEvents.clear();
+  state.claimedEnemyDrops.clear();
   state.biomeTransitionDone.clear();
   state.recentBiomes = [];
 
@@ -222,6 +225,7 @@ function startNewRun() {
 }
 
 function enterPrepStage(stageNum) {
+  if (stageNum !== state.stage) state.claimedEnemyDrops.clear();
   state.stage = stageNum;
 
   const isBiomeShift = stageNum > 1 && (stageNum - 1) % BIOME_SHIFT_INTERVAL === 0;
@@ -246,7 +250,7 @@ function enterPrepStage(stageNum) {
   state.phase = "prep";
   state.subWave = 1;
   state.maxSubWaves = getSubWaveCount(stageNum);
-  state.dropsThisStage = 0;
+  state.dropsThisStage = state.claimedEnemyDrops.size;
   state.cooksLeftThisStage = 1;
   state.freeRerollAvailable = getCourseFilledCount() >= 4;
   state.potUids = [null, null];
@@ -529,6 +533,10 @@ function checkMonsterDeath(monster) {
   if (monster.hp <= 0 && !monster.dropped) {
     monster.dropped = true;
     const dt = monster.dropTable || { none: 0.4, common: "aged_loin", commonP: 0.5, rare: "salt_scallop", rareP: 0.1 };
+    if (state.claimedEnemyDrops.has(monster.id)) {
+      state.floatTexts.push({ x: monster.x, y: monster.y - 26, text: "이미 회수한 전리품", color: "#868e96", life: 0.7 });
+      return;
+    }
     const aliveLeft = state.enemies.filter((e) => e.hp > 0).length;
     const isLastOfStage = state.subWave >= state.maxSubWaves && aliveLeft === 0;
 
@@ -537,7 +545,7 @@ function checkMonsterDeath(monster) {
     const r = Math.random();
     if (r < effRareP) {
       state.dropsThisStage += 1;
-      spawnGroundDrop(dt.rare, monster.x, monster.y, !!dt.rarePrime);
+      spawnGroundDrop(dt.rare, monster.x, monster.y, !!dt.rarePrime, monster.id);
       state.floatTexts.push({
         x: monster.x,
         y: monster.y - 38,
@@ -547,10 +555,10 @@ function checkMonsterDeath(monster) {
       });
     } else if (r < effRareP + dt.commonP) {
       state.dropsThisStage += 1;
-      spawnGroundDrop(dt.common, monster.x, monster.y, false);
+      spawnGroundDrop(dt.common, monster.x, monster.y, false, monster.id);
     } else if (isLastOfStage && state.dropsThisStage === 0) {
       state.dropsThisStage += 1;
-      spawnGroundDrop(dt.common, monster.x, monster.y, false);
+      spawnGroundDrop(dt.common, monster.x, monster.y, false, monster.id);
     } else {
       state.floatTexts.push({ x: monster.x, y: monster.y - 26, text: "드랍 없음", color: "#868e96", life: 0.7 });
     }

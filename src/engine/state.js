@@ -35,6 +35,7 @@ const state = {
   subWave: 1,
   maxSubWaves: 1,
   dropsThisStage: 0,
+  claimedEnemyDrops: new Set(),
   gold: 15,
   cooksLeftThisStage: 1,
   freeRerollAvailable: false,
@@ -176,6 +177,12 @@ function getSellPrice(item) {
   return Math.round(base * sellMult);
 }
 
+function isFloorEnemyId(id, floor) {
+  if (typeof id !== "string") return false;
+  const match = id.match(/^e-(\d+)-\d+-\d+$|^(?:boss|guard)-(\d+)-\d+$/);
+  return !!match && (match[1] || match[2]) === String(floor);
+}
+
 function saveRunState() {
   if (state.phase === "ended") {
     localStorage.removeItem(STORAGE_RUN_KEY);
@@ -192,6 +199,7 @@ function saveRunState() {
         cooksLeftThisStage: state.cooksLeftThisStage,
         freeRerollAvailable: state.freeRerollAvailable,
         visitedEvents: [...state.visitedEvents],
+        claimedEnemyDrops: [...state.claimedEnemyDrops],
         biomeTransitionDone: [...state.biomeTransitionDone],
         recentBiomes: state.recentBiomes,
         shopCandidates: state.shopCandidates,
@@ -212,6 +220,9 @@ function loadRunState() {
   state.mode = s.mode || "classic";
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.stage = s.stage;
+  state.claimedEnemyDrops = new Set(Array.isArray(s.claimedEnemyDrops)
+    ? s.claimedEnemyDrops.filter((id) => isFloorEnemyId(id, state.stage))
+    : []);
   state.gold = s.gold ?? 15;
   state.autoAdvance = !!s.autoAdvance;
   state.cooksLeftThisStage = s.cooksLeftThisStage ?? 1;
