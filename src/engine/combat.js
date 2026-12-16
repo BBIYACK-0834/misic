@@ -398,7 +398,7 @@ function moveUnitToward(unit, target, dt, allies) {
   allies.forEach((other) => {
     if (other.id === unit.id || other.hp <= 0) return;
     const od = Math.hypot(unit.x - other.x, unit.y - other.y);
-    if (od > 0 && od < 32) unit.y += ((unit.y - other.y) / od) * 35 * dt;
+    if (od > 0 && od < 32) unit.y += ((unit.y - other.y) / od) * 35 * dt * state.speed;
   });
 
   unit.x = Math.max(45, Math.min(canvas.width - 45, unit.x));
