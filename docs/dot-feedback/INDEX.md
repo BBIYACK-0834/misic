@@ -40,3 +40,4 @@
 | FB-033 | OPEN | Balance | 같은 게임 시간에 배속별 대형 간격 보정 통일 | `dot/fb-033-tempo-independent-spacing` | [FB-033.md](FB-033.md) |
 | FB-034 | OPEN | Balance | 충격파 회복 대신 전투 전용 보호막 선택지 | `dot/fb-034-shockwave-battle-shield` | [FB-034.md](FB-034.md) |
 | FB-035 | OPEN | Balance | 발효 찜 흡혈을 직접 타격으로 깎은 HP에 연결 | `dot/fb-035-leech-from-actual-damage` | [FB-035.md](FB-035.md) |
+| FB-036 | OPEN | Balance | 생존 이벤트 선택 결과를 즉시 저장하고 복원 | `dot/fb-036-save-resolved-survival-events` | [FB-036.md](FB-036.md) |
