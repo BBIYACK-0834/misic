@@ -13,3 +13,4 @@
 | FB-006 | OPEN | Architecture | 요리 전 가방 칸 검증으로 9번째 슬롯 생성 방지 | `dot/fb-006-cooking-bag-cap` | [FB-006.md](FB-006.md) |
 | FB-007 | OPEN | Content | 약탈·폭염·독가스·폭포 피해의 저체력 회복 방지 | `dot/fb-007-event-hp-floor` | [FB-007.md](FB-007.md) |
 | FB-008 | OPEN | Balance | 야전 미식 전골의 후반 능력치 티어 중복 제거 | `dot/fb-008-stew-tier-scaling` | [FB-008.md](FB-008.md) |
+| FB-009 | OPEN | Balance | 상한 음식의 독항체 각성 능력치 보상 1회 제한 | `dot/fb-009-antibody-once` | [FB-009.md](FB-009.md) |
