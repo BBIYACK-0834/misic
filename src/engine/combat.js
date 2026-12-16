@@ -683,7 +683,8 @@ function partyAct(unit) {
   checkMonsterDeath(target);
 
   if (unit.humanType === "bram" && aliveEnemies.length > 1) {
-    const second = findClosestTarget(unit, aliveEnemies.filter((e) => e.id !== target.id));
+    // A shock from this attack may already have killed the closest secondary target.
+    const second = findClosestTarget(unit, aliveEnemies.filter((e) => e.id !== target.id && e.hp > 0));
     if (second) {
       const sdmg = Math.max(4, Math.round(dmg * 0.75));
       second.hp = Math.max(0, second.hp - sdmg);
