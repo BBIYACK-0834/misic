@@ -22,3 +22,4 @@
 | FB-015 | OPEN | Balance | 보스 희귀 드랍 50% 복구와 미드랍 제거 | `dot/fb-015-boss-loot-probability` | [FB-015.md](FB-015.md) |
 | FB-016 | OPEN | Balance | 상점과 비경 후보의 데이터 순서 편향 제거 | `dot/fb-016-unbiased-candidate-draws` | [FB-016.md](FB-016.md) |
 | FB-017 | OPEN | Balance | 쓰러진 대상 때문에 사거리 밖 적을 공격하는 문제 수정 | `dot/fb-017-live-range-targets` | [FB-017.md](FB-017.md) |
+| FB-018 | OPEN | Balance | 같은 층 불러오기에서 요리·포만감·리롤 소모 유지 | `dot/fb-018-preserve-camp-budget` | [FB-018.md](FB-018.md) |
