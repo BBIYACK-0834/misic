@@ -12,3 +12,4 @@
 | FB-005 | OPEN | UX | 보스·지역 이동·이벤트·가방 만석에서 자동 출격 대기 및 이유 표시 | `dot/fb-005-auto-camp-checkpoints` | [FB-005.md](FB-005.md) |
 | FB-006 | OPEN | Architecture | 요리 전 가방 칸 검증으로 9번째 슬롯 생성 방지 | `dot/fb-006-cooking-bag-cap` | [FB-006.md](FB-006.md) |
 | FB-007 | OPEN | Content | 약탈·폭염·독가스·폭포 피해의 저체력 회복 방지 | `dot/fb-007-event-hp-floor` | [FB-007.md](FB-007.md) |
+| FB-008 | OPEN | Balance | 야전 미식 전골의 후반 능력치 티어 중복 제거 | `dot/fb-008-stew-tier-scaling` | [FB-008.md](FB-008.md) |
