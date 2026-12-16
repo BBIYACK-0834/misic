@@ -460,6 +460,8 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
     ? ` · 💚즉시 회복 ${Math.round(healPct * 100)}%`
     : "";
   const preserveTag = isPermanent ? "♾️영구 보존" : isAgingDish ? `✨숙성 ⏳${freshness}` : `⏳${freshness}턴`;
+  // The fallback stew derives its stats from raw ingredients that already include tier scaling.
+  const statTierMult = recipe.statsIncludeIngredientTier ? 1 : tierMult;
   const newUid = state.uidCounter++;
   state.bag.push({
     uid: newUid,
@@ -474,9 +476,9 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
     baseDishName: recipe.name,
     qualityLabel,
     icon: recipe.icon,
-    hp: Math.round((recipe.hp || 0) * qualityMult * tierMult),
-    atk: Math.round((recipe.atk || 0) * qualityMult * tierMult),
-    def: Math.round((recipe.def || 0) * qualityMult * tierMult),
+    hp: Math.round((recipe.hp || 0) * qualityMult * statTierMult),
+    atk: Math.round((recipe.atk || 0) * qualityMult * statTierMult),
+    def: Math.round((recipe.def || 0) * qualityMult * statTierMult),
     spdDelta: +((recipe.spdDelta || 0) * qualityMult).toFixed(2),
     critDelta: +((recipe.critDelta || 0) * qualityMult).toFixed(3),
     healPct,

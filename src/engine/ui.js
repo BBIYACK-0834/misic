@@ -105,6 +105,7 @@ function getRecipeResult(a, b) {
     shelfLife: 3,
     preserveType: "warm",
     basePrice: 34,
+    statsIncludeIngredientTier: true,
     augment: null,
     desc: `🍲 중기 응급 회복(⏳3 · 포만2): 먹은 헌터 HP 25% 회복 · 최대HP +${hp}, 공격 +${atk}, 방어 +${def}`,
   };
