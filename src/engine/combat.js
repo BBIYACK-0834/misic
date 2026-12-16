@@ -1,5 +1,7 @@
 // Real-Time Auto-Battle Combat, Probabalistic Drops, 10F Biome Shifts & Events
 
+let runGeneration = 0;
+
 function spawnGroundDrop(ingId, x, y, isPrime = false) {
   sfx.play("drop");
   state.groundDrops.push({
@@ -185,6 +187,7 @@ function rollShopCandidates() {
 }
 
 function startNewRun() {
+  runGeneration += 1;
   localStorage.removeItem(STORAGE_RUN_KEY);
   state.stage = 1;
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
@@ -797,8 +800,11 @@ function onBattleVictory() {
   }
 
   const isBossClear = state.stage % 10 === 0;
+  const clearedRun = runGeneration;
   state.phase = "transition";
   setTimeout(() => {
+    // A reset or mode switch may have started another run during the victory pause.
+    if (runGeneration !== clearedRun) return;
     state.groundDrops.forEach((d) => {
       if (!d.collected) collectDrop(d);
     });
