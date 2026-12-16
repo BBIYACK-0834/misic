@@ -191,7 +191,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     return;
   }
 
-  const costFullness = food.isDish ? 2 : 1;
+  const costFullness = food.isDish && !food.isSpoiled ? 2 : 1;
   if (member.fullness + costFullness > MAX_FULLNESS) {
     sfx.play("rot");
     setLog(`🫄 ${member.name}의 위장이 가득 찼습니다! (포만감 ${member.fullness}/${MAX_FULLNESS})`);
