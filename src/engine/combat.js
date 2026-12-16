@@ -497,7 +497,8 @@ function stepCombat(dt) {
       const slow = p.upsetStomach ? 0.72 : 1;
       p.atb += rate * p.spd * swift * stormSpd * hasteMult * globalSpdMult * rangedSpd * slow;
       if (p.atb >= 100) {
-        p.atb = 0;
+        // Preserve leftover charge without adding extra actions in one frame.
+        p.atb %= 100;
         partyAct(p);
       }
     }
@@ -518,7 +519,7 @@ function stepCombat(dt) {
       e.isWalking = false;
       e.atb += rate * e.spd * globalSpdMult;
       if (e.atb >= 100) {
-        e.atb = 0;
+        e.atb %= 100;
         enemyAct(e);
       }
     }
