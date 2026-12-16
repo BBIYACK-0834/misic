@@ -268,9 +268,10 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   member.maxHp = Math.max(40, member.maxHp + hpGain);
   member.hp = Math.max(1, Math.min(member.maxHp, member.hp));
 
+  // The food's recovery shares its fermentation bonus; Mina's own heal does not.
   let healLog = "";
   if (food.partyHealPct > 0) {
-    const effPct = food.partyHealPct * healMult * (food.isAgingDish && isPeak ? 1.6 : 1);
+    const effPct = food.partyHealPct * healMult * (food.isAgingDish && isPeak ? 1.6 : 1) * fermentEnvMult;
     state.party.forEach((p) => {
       if (p.hp <= 0) return;
       const healAmt = Math.max(10, Math.round(p.maxHp * effPct));
@@ -279,7 +280,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     });
     healLog = ` [💚파티 회복 +${Math.round(effPct * 100)}%]`;
   } else if (food.healPct > 0) {
-    const effPct = food.healPct * healMult * (food.isAgingDish && isPeak ? 1.6 : 1);
+    const effPct = food.healPct * healMult * (food.isAgingDish && isPeak ? 1.6 : 1) * fermentEnvMult;
     const healAmt = Math.max(12, Math.round(member.maxHp * effPct));
     member.hp = Math.min(member.maxHp, member.hp + healAmt);
     state.floatTexts.push({ x: member.x, y: member.y - 68, text: `💚+${healAmt}`, color: "#69db7c", life: 1.0 });
