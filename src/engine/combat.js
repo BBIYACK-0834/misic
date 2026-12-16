@@ -525,9 +525,20 @@ function stepCombat(dt) {
   }
 }
 
-function checkMonsterDeath(monster) {
+function checkMonsterDeath(monster, killer) {
   if (monster.hp <= 0 && !monster.dropped) {
     monster.dropped = true;
+    // A hunter's kill reward, like its drop, is resolved once per monster.
+    if (killer && hasPassive(killer, "res_tycoon")) {
+      state.gold += 8;
+      state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 15); });
+      state.floatTexts.push({ x: monster.x, y: monster.y - 70, text: "👑+8G & 힐!", color: "#ffe066", life: 0.9 });
+      updateHud();
+    } else if (killer && hasPassive(killer, "leg_gold")) {
+      state.gold += 4;
+      state.floatTexts.push({ x: monster.x, y: monster.y - 70, text: "+4G", color: "#ffe066", life: 0.85 });
+      updateHud();
+    }
     const dt = monster.dropTable || { none: 0.4, common: "aged_loin", commonP: 0.5, rare: "salt_scallop", rareP: 0.1 };
     const aliveLeft = state.enemies.filter((e) => e.hp > 0).length;
     const isLastOfStage = state.subWave >= state.maxSubWaves && aliveLeft === 0;
@@ -663,24 +674,12 @@ function partyAct(unit) {
       o.hitFlash = 1;
       if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += shockVal;
       state.floatTexts.push({ x: o.x, y: o.y - 62, text: `⚡-${shockVal}`, color: "#74c0fc", life: 0.9 });
-      checkMonsterDeath(o);
+      checkMonsterDeath(o, unit);
     });
     state.floatTexts.push({ x: unit.x, y: unit.y - 54, text: `🛡️+${shockVal}`, color: "#74c0fc", life: 0.9 });
   }
 
-  if (target.hp <= 0) {
-    if (hasPassive(unit, "res_tycoon")) {
-      state.gold += 8;
-      state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 15); });
-      state.floatTexts.push({ x: target.x, y: target.y - 70, text: "👑+8G & 힐!", color: "#ffe066", life: 0.9 });
-      updateHud();
-    } else if (hasPassive(unit, "leg_gold")) {
-      state.gold += 4;
-      state.floatTexts.push({ x: target.x, y: target.y - 70, text: "+4G", color: "#ffe066", life: 0.85 });
-      updateHud();
-    }
-  }
-  checkMonsterDeath(target);
+  checkMonsterDeath(target, unit);
 
   if (unit.humanType === "bram" && aliveEnemies.length > 1) {
     const second = findClosestTarget(unit, aliveEnemies.filter((e) => e.id !== target.id));
@@ -692,7 +691,7 @@ function partyAct(unit) {
       state.slashEffects.push({ x: second.x - 8, y: second.y - 6, dir: 1, color: "#fcc419", life: 1 });
       spawnHitSparks(second.x, second.y - 10, "#fcc419", 5);
       state.floatTexts.push({ x: second.x, y: second.y - 48, text: `💥-${sdmg}`, color: "#fcc419", life: 0.9 });
-      checkMonsterDeath(second);
+      checkMonsterDeath(second, unit);
     }
   }
 
@@ -705,7 +704,7 @@ function partyAct(unit) {
       o.hitFlash = 1;
       if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += aoeDmg;
       state.floatTexts.push({ x: o.x, y: o.y - 48, text: `✨-${aoeDmg}`, color: "#a5d8ff", life: 0.85 });
-      checkMonsterDeath(o);
+      checkMonsterDeath(o, unit);
     });
   }
 
@@ -755,7 +754,7 @@ function enemyAct(enemy) {
     enemy.hitFlash = 1;
     if (state.battleStats[target.id]) state.battleStats[target.id].dmg += fRef;
     state.floatTexts.push({ x: enemy.x, y: enemy.y - 50, text: `🛡️-${fRef}`, color: "#ffd43b", life: 0.9 });
-    checkMonsterDeath(enemy);
+    checkMonsterDeath(enemy, target);
   }
 
   const fgStacks = getPassiveStacks(target, "aug_frostguard");
@@ -765,7 +764,7 @@ function enemyAct(enemy) {
     enemy.hitFlash = 1;
     if (state.battleStats[target.id]) state.battleStats[target.id].dmg += fgDmg;
     state.floatTexts.push({ x: enemy.x, y: enemy.y - 44, text: `❄️-${fgDmg}`, color: "#74c0fc", life: 0.85 });
-    checkMonsterDeath(enemy);
+    checkMonsterDeath(enemy, target);
   }
 
   const pColor = enemy.sprite === "beetle" || enemy.sprite === "ashcicada" ? "#ff6b6b" : enemy.sprite === "miretoad" ? "#82c91e" : "#74c0fc";
