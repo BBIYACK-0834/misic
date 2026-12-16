@@ -340,7 +340,29 @@ function getStackKey(item) {
     : `raw|${item.baseId}|${item.freshness}|${item.tierLv || 1}|${item.isPrime ? "P" : "N"}`;
 }
 
+const DISH_EFFECT_FIELDS = [
+  "hp", "atk", "def", "spdDelta", "critDelta", "healPct", "partyHealPct", "sellPrice", "augment", "desc",
+];
+
+function snapshotDishBatch(item) {
+  // Explicit nulls survive JSON and clear older effects when this batch becomes first.
+  const effect = Object.fromEntries(DISH_EFFECT_FIELDS.map((key) => [key, item[key] ?? null]));
+  return { qty: item.qty, effect };
+}
+
+function appendDishBatches(target, incoming) {
+  const batches = target.dishBatches || [snapshotDishBatch(target)];
+  for (const batch of incoming.dishBatches || [snapshotDishBatch(incoming)]) {
+    const tail = batches[batches.length - 1];
+    if (JSON.stringify(tail.effect) === JSON.stringify(batch.effect)) tail.qty += batch.qty;
+    else batches.push({ ...batch });
+  }
+  if (batches.length > 1) target.dishBatches = batches;
+  target.qty += incoming.qty;
+}
+
 function convertToSpoiled(item) {
+  delete item.dishBatches;
   item.isSpoiled = true;
   item.freshness = 0;
   item.icon = "🤢";
@@ -354,8 +376,11 @@ function normalizeBagStacks() {
   for (const item of state.bag) {
     if (item.qty <= 0) continue;
     const key = getStackKey(item);
-    if (map.has(key)) map.get(key).qty += item.qty;
-    else {
+    if (map.has(key)) {
+      const existing = map.get(key);
+      if (item.isDish && !item.isSpoiled) appendDishBatches(existing, item);
+      else existing.qty += item.qty;
+    } else {
       map.set(key, item);
       merged.push(item);
     }
@@ -448,10 +473,6 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
       !!x.isPermanent === isPermanent &&
       x.freshness === freshness
   );
-  if (existing) {
-    existing.qty += 1;
-    return existing.uid;
-  }
   const healPct = recipe.healPct ? +(recipe.healPct * qualityMult).toFixed(2) : 0;
   const partyHealPct = recipe.partyHealPct ? +(recipe.partyHealPct * qualityMult).toFixed(2) : 0;
   const healTag = partyHealPct > 0
@@ -460,8 +481,8 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
     ? ` · 💚즉시 회복 ${Math.round(healPct * 100)}%`
     : "";
   const preserveTag = isPermanent ? "♾️영구 보존" : isAgingDish ? `✨숙성 ⏳${freshness}` : `⏳${freshness}턴`;
-  const newUid = state.uidCounter++;
-  state.bag.push({
+  const newUid = existing ? existing.uid : state.uidCounter++;
+  const dish = {
     uid: newUid,
     qty: 1,
     isDish: true,
@@ -485,7 +506,9 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
     freshness,
     augment: recipe.augment ? { ...recipe.augment, stacks: 1 } : null,
     desc: `${recipe.desc}${healTag} (${preserveTag} · 품질 ${qualityLabel}, 기본가 ${sellPrice}G)`,
-  });
+  };
+  if (existing) appendDishBatches(existing, dish);
+  else state.bag.push(dish);
   return newUid;
 }
 
@@ -495,6 +518,12 @@ function consumeOneFromStack(uid) {
   const item = state.bag[idx];
   item.qty -= 1;
   if (item.qty <= 0) state.bag.splice(idx, 1);
+  else if (item.dishBatches && --item.dishBatches[0].qty === 0) {
+    item.dishBatches.shift();
+    // Keep existing feed/sale/preview paths reading the next portion's effect.
+    Object.assign(item, item.dishBatches[0].effect);
+    if (item.dishBatches.length === 1) delete item.dishBatches;
+  }
   return item;
 }
 

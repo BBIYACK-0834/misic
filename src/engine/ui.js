@@ -655,6 +655,7 @@ function renderBagTab() {
       <div class="detail-title">${sel.icon} ${sel.name}</div>
       ${expInfo}
       <div class="detail-desc">${sel.desc}</div>
+      ${sel.dishBatches?.length > 1 ? `<div class="muted">여러 번 만든 요리예요. 먼저 담은 것부터 먹거나 팔아요.</div>` : ""}
       <button id="btn-sell-sel" class="sell-btn-sm" ${sel.isSpoiled ? "disabled" : ""}>
         ${sel.isSpoiled ? "🚫 상한 음식은 판매 불가 (0G)" : `💰 상점에 1개 팔기 (+${price}G)`}
       </button>
