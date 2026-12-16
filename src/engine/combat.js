@@ -221,11 +221,11 @@ function startNewRun() {
   enterPrepStage(1);
 }
 
-function enterPrepStage(stageNum) {
+function enterPrepStage(stageNum, { resume = false } = {}) {
   state.stage = stageNum;
 
   const isBiomeShift = stageNum > 1 && (stageNum - 1) % BIOME_SHIFT_INTERVAL === 0;
-  if (isBiomeShift && !state.biomeTransitionDone.has(stageNum)) {
+  if (!resume && isBiomeShift && !state.biomeTransitionDone.has(stageNum)) {
     state.biomeTransitionDone.add(stageNum);
     recordBiomeHistory(state.biomeId);
     if (state.party.some((p) => p.humanType === "marco")) {
@@ -238,7 +238,7 @@ function enterPrepStage(stageNum) {
     }
   }
 
-  if (stageNum >= 3 && stageNum % 10 !== 0 && !state.visitedEvents.has(stageNum) && Math.random() < 0.22) {
+  if (!resume && stageNum >= 3 && stageNum % 10 !== 0 && !state.visitedEvents.has(stageNum) && Math.random() < 0.22) {
     openSurvivalEvent(stageNum);
     return;
   }
@@ -247,17 +247,20 @@ function enterPrepStage(stageNum) {
   state.subWave = 1;
   state.maxSubWaves = getSubWaveCount(stageNum);
   state.dropsThisStage = 0;
-  state.cooksLeftThisStage = 1;
-  state.freeRerollAvailable = getCourseFilledCount() >= 4;
+  // Rebuild the saved floor's pre-battle view, but don't grant a second camp budget.
+  if (!resume) {
+    state.cooksLeftThisStage = 1;
+    state.freeRerollAvailable = getCourseFilledCount() >= 4;
+  }
   state.potUids = [null, null];
   state.party.forEach((p) => {
-    p.fullness = 0;
+    p.fullness = resume ? (p.fullness ?? 0) : 0;
     p.hitCount = 0;
   });
   snapPartyToGrid();
 
   state.enemies = spawnEnemiesForSubWave(stageNum, 1, false);
-  rollShopCandidates();
+  if (!resume || !Array.isArray(state.shopCandidates)) rollShopCandidates();
 
   const isBossFloor = stageNum % 10 === 0;
   el.prepMsg.textContent = isBossFloor

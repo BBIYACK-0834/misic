@@ -924,7 +924,7 @@ el.btnModalReset.addEventListener("click", startNewRun);
 
 // Boot
 if (loadRunState()) {
-  enterPrepStage(state.stage);
+  enterPrepStage(state.stage, { resume: true });
   setLog(`💾 저장된 ${state.stage}F부터 이어서 시작합니다!`);
 } else {
   startNewRun();

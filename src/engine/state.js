@@ -219,7 +219,7 @@ function loadRunState() {
   state.visitedEvents = new Set(s.visitedEvents || []);
   state.biomeTransitionDone = new Set(s.biomeTransitionDone || []);
   state.recentBiomes = Array.isArray(s.recentBiomes) ? s.recentBiomes : [];
-  state.shopCandidates = s.shopCandidates || [];
+  state.shopCandidates = Array.isArray(s.shopCandidates) ? s.shopCandidates : null;
   state.biomeId = s.biomeId;
   state.party = s.party;
   state.bag = (s.bag || []).map((item) => {
