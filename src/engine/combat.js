@@ -244,6 +244,7 @@ function enterPrepStage(stageNum) {
   }
 
   state.phase = "prep";
+  clearShockShields();
   state.subWave = 1;
   state.maxSubWaves = getSubWaveCount(stageNum);
   state.dropsThisStage = 0;
@@ -280,6 +281,7 @@ function enterPrepStage(stageNum) {
 function beginBattle() {
   if (state.phase !== "prep") return;
   state.phase = "battle";
+  clearShockShields();
   state.selectedHunterId = null;
   el.prepMsg.textContent = `⚔️ ${state.stage}F 실시간 자동전투 진행 중! 바닥 드랍 식재료를 클릭/마우스오버로 회수하세요.`;
   el.btnStartBattle.disabled = true;
@@ -656,8 +658,7 @@ function partyAct(unit) {
   const shockStacks = getPassiveStacks(unit, "aug_shock");
   if (shockStacks > 0 && unit.hitCount % 4 === 0) {
     const shockVal = Math.max(6, Math.round(unit.maxHp * 0.04 * shockStacks));
-    unit.hp = Math.min(unit.maxHp, unit.hp + shockVal);
-    if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += shockVal;
+    unit.shockShield = Math.max(unit.shockShield || 0, shockVal);
     aliveEnemies.forEach((o) => {
       o.hp = Math.max(0, o.hp - shockVal);
       o.hitFlash = 1;
@@ -665,7 +666,7 @@ function partyAct(unit) {
       state.floatTexts.push({ x: o.x, y: o.y - 62, text: `⚡-${shockVal}`, color: "#74c0fc", life: 0.9 });
       checkMonsterDeath(o);
     });
-    state.floatTexts.push({ x: unit.x, y: unit.y - 54, text: `🛡️+${shockVal}`, color: "#74c0fc", life: 0.9 });
+    state.floatTexts.push({ x: unit.x, y: unit.y - 54, text: `🛡️ 보호막 ${unit.shockShield}`, color: "#74c0fc", life: 0.9 });
   }
 
   if (target.hp <= 0) {
@@ -746,6 +747,12 @@ function enemyAct(enemy) {
     )
   );
 
+  const absorbed = Math.min(dmg, target.shockShield || 0);
+  if (absorbed > 0) {
+    target.shockShield -= absorbed;
+    dmg -= absorbed;
+    state.floatTexts.push({ x: target.x, y: target.y - 65, text: `🛡️ 흡수 ${absorbed}`, color: "#74c0fc", life: 0.9 });
+  }
   target.hp = Math.max(0, target.hp - dmg);
   target.hitFlash = 1;
 
@@ -772,11 +779,12 @@ function enemyAct(enemy) {
   triggerAttackVisual(enemy, target, false, "#ff6b6b", pColor, !!enemy.isBoss);
   if (enemy.isBoss) state.shake = 11;
 
-  state.floatTexts.push({ x: target.x, y: target.y - 50, text: `-${dmg}`, color: "#ff6b6b", life: 0.9 });
+  if (dmg > 0) state.floatTexts.push({ x: target.x, y: target.y - 50, text: `-${dmg}`, color: "#ff6b6b", life: 0.9 });
   renderPartyTab();
 }
 
 function onBattleVictory() {
+  clearShockShields();
   if (state.mode === "classic" && state.stage >= CLASSIC_MAX_FLOOR) {
     state.phase = "ended";
     state.discoveredDishes.add("결정수 보석육");

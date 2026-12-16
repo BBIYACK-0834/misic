@@ -196,7 +196,7 @@ function saveRunState() {
         recentBiomes: state.recentBiomes,
         shopCandidates: state.shopCandidates,
         biomeId: state.biomeId,
-        party: state.party,
+        party: state.party.map(({ shockShield, ...hunter }) => hunter),
         bag: state.bag,
         uidCounter: state.uidCounter,
         fallenCount: state.fallenCount,
@@ -221,7 +221,7 @@ function loadRunState() {
   state.recentBiomes = Array.isArray(s.recentBiomes) ? s.recentBiomes : [];
   state.shopCandidates = s.shopCandidates || [];
   state.biomeId = s.biomeId;
-  state.party = s.party;
+  state.party = s.party.map((p) => ({ ...p, shockShield: 0 }));
   state.bag = (s.bag || []).map((item) => {
     if (item.isDish && item.isPermanent === undefined) {
       return { ...item, isPermanent: item.freshness === 99 };
@@ -250,6 +250,7 @@ function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25) {
     y: pos.y,
     hp: maxHp,
     maxHp,
+    shockShield: 0,
     atk: Math.round(tpl.atk * atkMult),
     spd: +(tpl.spd * spdMult).toFixed(2),
     crit: 0.05,
@@ -298,6 +299,10 @@ function findEmptyGridCell(preferFront) {
     }
   }
   return { col: 0, row: 0 };
+}
+
+function clearShockShields() {
+  state.party.forEach((p) => { p.shockShield = 0; });
 }
 
 function getPassive(u, id) {

@@ -647,7 +647,7 @@ const TAG_RECIPES = [
     preserveType: "fresh",
     basePrice: 44,
     augment: { id: "aug_shock", label: "⚡ 4타 충격파·보호막(최대HP 4%×중첩)" },
-    desc: "🔥 단기 신선(⏳2 · 포만2): 공속 +0.08, 4타마다 최대 HP 4% 충격파+보호막 (중첩 가능)",
+    desc: "🔥 단기 신선(⏳2 · 포만2): 공속 +0.08. 4타마다 최대 HP 4%×요리 중첩의 충격파와 보호막. 보호막은 적 공격을 막고, 재발동 시 갱신되며 전투 종료 시 사라집니다.",
   },
   {
     pair: ["pungent", "umami"],

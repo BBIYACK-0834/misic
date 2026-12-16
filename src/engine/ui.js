@@ -548,6 +548,7 @@ function renderPartyTab() {
       </div>
       <div class="fullness-row"><span>위장</span><span>${"🍗".repeat(p.fullness)}${"▫️".repeat(MAX_FULLNESS - p.fullness)}</span></div>
       <div class="p-hp-bar"><div class="p-hp-fill" style="width:${hpPct}%"></div></div>
+      ${state.phase === "battle" && p.hp > 0 && p.shockShield > 0 ? `<div class="p-stats"><span>🛡️ 보호막 ${p.shockShield}</span></div>` : ""}
       <div class="p-stats"><span>${p.hp <= 0 ? `<strong style="color:#ff8787;">💀 전투 불능 (종료 시 영구 이탈)</strong>` : `HP ${p.hp}/${p.maxHp}`}</span><span>ATK ${p.atk} · DEF ${p.def}</span></div>
       <div class="p-stats"><span>SPD ${p.spd}</span><span>CRIT ${Math.round((p.crit || 0.05) * 100)}%</span></div>
       <div class="p-passives">${
@@ -859,6 +860,7 @@ function renderFullCourseTab() {
 }
 
 function showEndModal(isWin) {
+  clearShockShields();
   localStorage.removeItem(STORAGE_RUN_KEY);
   el.endIcon.textContent = isWin ? "💎" : "💀";
   el.endTitle.textContent = isWin ? "200F 정복! 결정수 보석육 획득!" : `${state.stage}F에서 파티 전멸...`;
