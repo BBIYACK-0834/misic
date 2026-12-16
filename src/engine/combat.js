@@ -317,6 +317,7 @@ function beginBattle() {
   updateHud();
   renderDpsMeter();
   renderFormationControls();
+  renderShopTab();
   setLog(`⚔️ ${state.stage}F 전투 개시!`);
 }
 
@@ -343,6 +344,7 @@ function openBiomeChoiceModal(options) {
   });
   el.biomeModal.classList.remove("hidden");
   updateHud();
+  renderShopTab();
 }
 
 function openSurvivalEvent(stageNum) {
@@ -379,6 +381,7 @@ function openSurvivalEvent(stageNum) {
 
   el.eventModal.classList.remove("hidden");
   updateHud();
+  renderShopTab();
 }
 
 function findClosestTarget(attacker, targets) {

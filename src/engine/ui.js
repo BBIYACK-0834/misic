@@ -314,6 +314,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
 }
 
 function buyHunter(hunterId) {
+  if (state.phase !== "prep") return;
   const cost = getNextRecruitCost();
   if (cost === null || state.gold < cost) return;
   state.gold -= cost;
@@ -746,6 +747,7 @@ function renderCookTab() {
 
 function renderShopTab() {
   const cost = getNextRecruitCost();
+  const canHireNow = state.phase === "prep";
   const hasInheritDonor = state.party.some((p) => p.eaten >= MIN_EATEN_FOR_INHERIT);
   el.btnShopReroll.textContent = state.freeRerollAvailable ? "🎲 무료 리롤 (4세트!)" : "🎲 리롤 (10G)";
   el.btnShopReroll.disabled = !state.freeRerollAvailable && state.gold < 10;
@@ -770,7 +772,7 @@ function renderShopTab() {
         <div class="muted">${h.synergyDesc}</div>
       </div>
       <div class="shop-actions">
-        ${cost !== null ? `<button class="shop-buy-btn" ${state.gold < cost ? "disabled" : ""}>💰 ${cost}G 신규 영입</button>` : ""}
+        ${cost !== null ? `<button class="shop-buy-btn" ${!canHireNow || state.gold < cost ? "disabled" : ""}>💰 ${cost}G ${canHireNow ? "신규 영입" : "준비 단계에서 영입"}</button>` : ""}
         <button class="shop-inherit-btn" ${!hasInheritDonor || state.gold < 20 ? "disabled" : ""}>
           🧬 20G 연쇄 계승 ${hasInheritDonor ? "(50% 승계)" : `(먹방 ${MIN_EATEN_FOR_INHERIT}회+ 필요)`}
         </button>
