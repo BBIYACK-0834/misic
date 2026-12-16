@@ -683,7 +683,10 @@ function partyAct(unit) {
   checkMonsterDeath(target);
 
   if (unit.humanType === "bram" && aliveEnemies.length > 1) {
-    const second = findClosestTarget(unit, aliveEnemies.filter((e) => e.id !== target.id));
+    // The innate swing cleaves around its first target, not across the whole arena.
+    const second = findClosestTarget(unit, aliveEnemies.filter(
+      (e) => e.id !== target.id && Math.hypot(e.x - target.x, e.y - target.y) <= unit.attackRange
+    ));
     if (second) {
       const sdmg = Math.max(4, Math.round(dmg * 0.75));
       second.hp = Math.max(0, second.hp - sdmg);
