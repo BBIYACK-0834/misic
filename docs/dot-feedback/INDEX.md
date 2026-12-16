@@ -17,3 +17,4 @@
 | FB-010 | OPEN | Balance | 특상 식재료의 양수 공속·치명타 보너스 복구 | `dot/fb-010-prime-speed-crit` | [FB-010.md](FB-010.md) |
 | FB-011 | OPEN | Balance | 상하한 적용 후 실제 능력치 변화만 계승 | `dot/fb-011-applied-food-inheritance` | [FB-011.md](FB-011.md) |
 | FB-012 | OPEN | Balance | 쓰러진 헌터의 계승 교체로 영구 이탈을 피하는 문제 차단 | `dot/fb-012-living-inheritance-donors` | [FB-012.md](FB-012.md) |
+| FB-013 | OPEN | Balance | 행동 게이지의 초과분을 보존해 배속별 공속 편차 완화 | `dot/fb-013-atb-charge-carry` | [FB-013.md](FB-013.md) |
