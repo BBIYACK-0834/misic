@@ -606,11 +606,15 @@ function partyAct(unit) {
   if (fermentStacks > 0 && hasPassive(unit, "antibody")) {
     effAtk = Math.round(effAtk * (1 + 0.1 * fermentStacks));
   }
+  // Lagoon water responds to cooking augments and inherited powers, not antibody alone.
+  const learnedPowerAtkMult = trait.passiveAtkMult && unit.passives?.some(
+    (p) => p.id.startsWith("aug_") || p.id.startsWith("leg_") || p.isPrismatic
+  ) ? trait.passiveAtkMult : 1;
   effAtk = Math.round(
     effAtk *
       (trait.allAtkMult || 1) *
       (trait.partyAtkMult || 1) *
-      (unit.passives && unit.passives.length > 0 ? (trait.passiveAtkMult || 1) : 1) *
+      learnedPowerAtkMult *
       (hasPassive(unit, "antibody") ? (trait.antibodyAtkMult || 1) : 1)
   );
 
