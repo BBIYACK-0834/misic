@@ -532,8 +532,10 @@ function checkMonsterDeath(monster) {
     const aliveLeft = state.enemies.filter((e) => e.hp > 0).length;
     const isLastOfStage = state.subWave >= state.maxSubWaves && aliveLeft === 0;
 
-    const primeBonus = dt.rarePrime ? (getBiomeTrait().primeBonus || 0) : 0;
-    const effRareP = Math.min(0.45, dt.rareP + primeBonus);
+    // The prime cap must not trim the separate rare drops in boss tables.
+    const effRareP = dt.rarePrime
+      ? Math.min(0.45, dt.rareP + (getBiomeTrait().primeBonus || 0))
+      : dt.rareP;
     const r = Math.random();
     if (r < effRareP) {
       state.dropsThisStage += 1;
