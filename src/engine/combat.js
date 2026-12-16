@@ -574,6 +574,7 @@ function triggerAttackVisual(attacker, target, isParty, color, projColor, isHeav
 
 function partyAct(unit) {
   const trait = getBiomeTrait();
+  const scaleHealing = (amount) => Math.round(amount * (trait.healMult || 1));
   const aliveEnemies = state.enemies.filter((e) => e.hp > 0);
   const aliveParty = state.party.filter((p) => p.hp > 0);
   if (aliveEnemies.length === 0) return;
@@ -581,7 +582,7 @@ function partyAct(unit) {
   if (unit.humanType === "serin") {
     const hurt = [...aliveParty].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
     if (hurt && hurt.hp / hurt.maxHp < 0.72) {
-      const heal = Math.round(unit.atk * 1.7 * (trait.healMult || 1));
+      const heal = scaleHealing(unit.atk * 1.7);
       hurt.hp = Math.min(hurt.maxHp, hurt.hp + heal);
       if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += heal;
       sfx.play("pickup");
@@ -656,8 +657,9 @@ function partyAct(unit) {
   const shockStacks = getPassiveStacks(unit, "aug_shock");
   if (shockStacks > 0 && unit.hitCount % 4 === 0) {
     const shockVal = Math.max(6, Math.round(unit.maxHp * 0.04 * shockStacks));
-    unit.hp = Math.min(unit.maxHp, unit.hp + shockVal);
-    if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += shockVal;
+    const shockHeal = scaleHealing(shockVal);
+    unit.hp = Math.min(unit.maxHp, unit.hp + shockHeal);
+    if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += shockHeal;
     aliveEnemies.forEach((o) => {
       o.hp = Math.max(0, o.hp - shockVal);
       o.hitFlash = 1;
@@ -665,13 +667,14 @@ function partyAct(unit) {
       state.floatTexts.push({ x: o.x, y: o.y - 62, text: `⚡-${shockVal}`, color: "#74c0fc", life: 0.9 });
       checkMonsterDeath(o);
     });
-    state.floatTexts.push({ x: unit.x, y: unit.y - 54, text: `🛡️+${shockVal}`, color: "#74c0fc", life: 0.9 });
+    state.floatTexts.push({ x: unit.x, y: unit.y - 54, text: `🛡️+${shockHeal}`, color: "#74c0fc", life: 0.9 });
   }
 
   if (target.hp <= 0) {
     if (hasPassive(unit, "res_tycoon")) {
       state.gold += 8;
-      state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 15); });
+      const tycoonHeal = scaleHealing(15);
+      state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + tycoonHeal); });
       state.floatTexts.push({ x: target.x, y: target.y - 70, text: "👑+8G & 힐!", color: "#ffe066", life: 0.9 });
       updateHud();
     } else if (hasPassive(unit, "leg_gold")) {
@@ -710,11 +713,13 @@ function partyAct(unit) {
   }
 
   if (hasPassive(unit, "leg_regen")) {
-    unit.hp = Math.min(unit.maxHp, unit.hp + 6);
-    if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += 6;
+    const regen = scaleHealing(6);
+    unit.hp = Math.min(unit.maxHp, unit.hp + regen);
+    if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += regen;
   }
   if (fermentStacks > 0) {
-    const vamp = Math.max(2, Math.round(dmg * Math.min(0.45, 0.08 * fermentStacks)));
+    const baseVamp = Math.max(2, Math.round(dmg * Math.min(0.45, 0.08 * fermentStacks)));
+    const vamp = scaleHealing(baseVamp);
     unit.hp = Math.min(unit.maxHp, unit.hp + vamp);
     if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += vamp;
   }
