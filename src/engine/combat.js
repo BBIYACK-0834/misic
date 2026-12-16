@@ -435,8 +435,9 @@ function stepCombat(dt) {
   // Regional environmental hazards (Magma heat / Sulfur poison)
   if (trait.hazardInterval) {
     state.biomeTickClock += dt * state.speed;
-    if (state.biomeTickClock >= trait.hazardInterval) {
-      state.biomeTickClock = 0;
+    if (state.biomeTickClock + 1e-9 >= trait.hazardInterval) {
+      // Keep the frame remainder; tolerate tiny float errors at exact boundaries.
+      state.biomeTickClock = Math.max(0, state.biomeTickClock - trait.hazardInterval);
       const isPoison = trait.hazardKind === "poison";
       const hIcon = isPoison ? "☣️" : "🔥";
       const hCol = isPoison ? "#94d82d" : "#ff6b6b";
