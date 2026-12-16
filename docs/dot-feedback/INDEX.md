@@ -15,3 +15,4 @@
 | FB-008 | OPEN | Balance | 야전 미식 전골의 후반 능력치 티어 중복 제거 | `dot/fb-008-stew-tier-scaling` | [FB-008.md](FB-008.md) |
 | FB-009 | OPEN | Balance | 상한 음식의 독항체 각성 능력치 보상 1회 제한 | `dot/fb-009-antibody-once` | [FB-009.md](FB-009.md) |
 | FB-010 | OPEN | Balance | 특상 식재료의 양수 공속·치명타 보너스 복구 | `dot/fb-010-prime-speed-crit` | [FB-010.md](FB-010.md) |
+| FB-011 | OPEN | Balance | 상하한 적용 후 실제 능력치 변화만 계승 | `dot/fb-011-applied-food-inheritance` | [FB-011.md](FB-011.md) |
