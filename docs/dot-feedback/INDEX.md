@@ -45,3 +45,4 @@
 | FB-038 | OPEN | Balance | 누적 계승 상한 제거와 최대 네 공명 비교 | `dot/fb-038-retain-inherited-lineage` | [FB-038.md](FB-038.md) |
 | FB-039 | OPEN | Balance | 석호 공격 보너스를 요리 증강과 계승에만 적용 | `dot/fb-039-lagoon-learned-power` | [FB-039.md](FB-039.md) |
 | FB-040 | OPEN | Balance | 영입 후보가 모두 보일 때 리롤 비용 차단 | `dot/fb-040-disable-empty-shop-rerolls` | [FB-040.md](FB-040.md) |
+| FB-041 | OPEN | Balance | 신규 헌터 영입을 준비 단계로 제한하는 비교안 | `dot/fb-041-prep-only-new-hires` | [FB-041.md](FB-041.md) |
