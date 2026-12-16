@@ -189,6 +189,7 @@ function startNewRun() {
   state.stage = 1;
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
+  state.clearGoldPaidForStage = null;
   state.fallenCount = 0;
   state.biomeTickClock = 0;
   state.cooksLeftThisStage = 1;
@@ -787,8 +788,13 @@ function onBattleVictory() {
   }
 
   const trait = getBiomeTrait();
+  const alreadyPaid = state.clearGoldPaidForStage === state.stage;
   const clearGold = Math.round((6 + Math.floor(state.stage / 4)) * getFloorTierMult() * (trait.goldMult || 1));
-  state.gold += clearGold;
+  if (!alreadyPaid) {
+    state.clearGoldPaidForStage = state.stage;
+    state.gold += clearGold;
+  }
+  const rewardNote = alreadyPaid ? "골드 이미 정산" : `+${clearGold}G`;
 
   if (state.party.some((p) => p.humanType === "luna" && p.hp > 0)) {
     const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
@@ -824,9 +830,9 @@ function onBattleVictory() {
     const fallenNote = fallen.length > 0 ? ` · 💀 영구 이탈: [${fallen.map((f) => f.name.split(" ").pop()).join(", ")}]` : "";
     if (isBossClear) {
       sfx.play("cook");
-      setLog(`🏆 ${state.stage}F 보스 격파! (+${clearGold}G) 생존자 HP 100% 완치!${fallenNote}`);
+      setLog(`🏆 ${state.stage}F 보스 격파! (${rewardNote}) 생존자 HP 100% 완치!${fallenNote}`);
     } else {
-      setLog(`🎉 ${state.stage}F 승리! (+${clearGold}G)${fallenNote}`);
+      setLog(`🎉 ${state.stage}F 승리! (${rewardNote})${fallenNote}`);
     }
     enterPrepStage(state.stage + 1);
   }, 750);
