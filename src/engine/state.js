@@ -370,10 +370,14 @@ function getFloorTierMult(floor = state.stage) {
   return 1 + Math.floor((floor - 1) / 10) * 0.35;
 }
 
+function hasLivingNavigator() {
+  return state.party.some((p) => p.humanType === "marco" && p.hp > 0);
+}
+
 function addIngredientToBag(ingId, isPrime = false) {
   const base = INGREDIENTS[ingId];
   if (!base) return;
-  const hasNav = state.party.some((p) => p.humanType === "marco");
+  const hasNav = hasLivingNavigator();
   const courseBonus = getCourseFilledCount() >= 6 ? 1 : 0;
   const fresh = base.shelfLife + (hasNav ? 1 : 0) + courseBonus + (isPrime ? 1 : 0) + (getBiomeTrait().bonusFresh || 0);
   const tierMult = getFloorTierMult();
@@ -435,7 +439,7 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
   const sellPrice = Math.round((recipe.basePrice || 34) * qualityMult * tierMult);
   const fullName = `${qualityLabel} ${recipe.name}`.trim();
   const isPermanent = recipe.shelfLife == null;
-  const hasNav = state.party.some((p) => p.humanType === "marco");
+  const hasNav = hasLivingNavigator();
   const freshness = isPermanent ? 99 : recipe.shelfLife + (hasNav ? 1 : 0);
   const isAgingDish = recipe.preserveType === "aging";
   const preserveType = recipe.preserveType || (isPermanent ? "permanent" : "warm");
