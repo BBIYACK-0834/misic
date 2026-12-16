@@ -473,7 +473,8 @@ function stepCombat(dt) {
   const globalSpdMult = trait.allSpdMult || 1;
 
   for (const p of aliveParty) {
-    const target = findClosestTarget(p, aliveEnemies);
+    // Earlier actions within this frame may have killed the closest target.
+    const target = findClosestTarget(p, aliveEnemies.filter((e) => e.hp > 0));
     if (!target) continue;
 
     let healingAlly = false;
@@ -508,7 +509,7 @@ function stepCombat(dt) {
   if (remEnemies.length === 0 || remParty.length === 0) return;
 
   for (const e of remEnemies) {
-    const target = findClosestTarget(e, remParty);
+    const target = findClosestTarget(e, remParty.filter((p) => p.hp > 0));
     if (!target) continue;
     const dist = Math.hypot(target.x - e.x, target.y - e.y);
     if (dist > e.attackRange) {
