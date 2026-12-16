@@ -21,3 +21,4 @@
 | FB-014 | OPEN | Balance | 만년 수액 대수해의 누락된 전투 회복 보너스 적용 | `dot/fb-014-sapforest-healing` | [FB-014.md](FB-014.md) |
 | FB-015 | OPEN | Balance | 보스 희귀 드랍 50% 복구와 미드랍 제거 | `dot/fb-015-boss-loot-probability` | [FB-015.md](FB-015.md) |
 | FB-016 | OPEN | Balance | 상점과 비경 후보의 데이터 순서 편향 제거 | `dot/fb-016-unbiased-candidate-draws` | [FB-016.md](FB-016.md) |
+| FB-017 | OPEN | Balance | 쓰러진 대상 때문에 사거리 밖 적을 공격하는 문제 수정 | `dot/fb-017-live-range-targets` | [FB-017.md](FB-017.md) |
