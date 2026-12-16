@@ -647,6 +647,7 @@ function partyAct(unit) {
   }
   dmg = Math.max(2, Math.round(dmg * (unit.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) * (trait.allDmgTakenMult || 1)));
 
+  const directHpDamage = Math.min(target.hp, dmg);
   target.hp = Math.max(0, target.hp - dmg);
   target.hitFlash = 1;
   if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += dmg;
@@ -714,7 +715,7 @@ function partyAct(unit) {
     if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += 6;
   }
   if (fermentStacks > 0) {
-    const vamp = Math.max(2, Math.round(dmg * Math.min(0.45, 0.08 * fermentStacks)));
+    const vamp = Math.max(2, Math.round(directHpDamage * Math.min(0.45, 0.08 * fermentStacks)));
     unit.hp = Math.min(unit.maxHp, unit.hp + vamp);
     if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += vamp;
   }
