@@ -500,10 +500,16 @@ function consumeOneFromStack(uid) {
 
 function removeRandomOneFromBag(rawOnly = false) {
   const cands = rawOnly ? state.bag.filter((x) => !x.isDish && !x.isSpoiled) : state.bag;
-  if (cands.length === 0) return null;
-  const pick = cands[Math.floor(Math.random() * cands.length)];
-  consumeOneFromStack(pick.uid);
-  return pick;
+  const total = cands.reduce((sum, item) => sum + item.qty, 0);
+  if (total === 0) return null;
+
+  // Each portion makes its stack more likely to be hit, without changing stack consumption order.
+  let offset = Math.floor(Math.random() * total);
+  for (const item of cands) {
+    if (offset < item.qty) return consumeOneFromStack(item.uid);
+    offset -= item.qty;
+  }
+  return null;
 }
 
 function decayIngredientFreshness() {
