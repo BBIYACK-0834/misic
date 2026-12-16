@@ -54,13 +54,24 @@ function getSubWaveCount(stageNum) {
   return stageNum % 10 === 0 ? 2 : 1;
 }
 
+function drawUniformCandidates(candidates, count) {
+  const pool = [...candidates];
+  const limit = Math.min(count, pool.length);
+  // Partial Fisher–Yates: each remaining candidate has the same chance at each pick.
+  for (let i = 0; i < limit; i++) {
+    const picked = i + Math.floor(Math.random() * (pool.length - i));
+    [pool[i], pool[picked]] = [pool[picked], pool[i]];
+  }
+  return pool.slice(0, limit);
+}
+
 function pickCandidateBiomes(count) {
   const recentSet = new Set(state.recentBiomes || []);
   let pool = Object.values(BIOMES).filter((b) => b.id !== state.biomeId && !recentSet.has(b.id));
   if (pool.length < count) {
     pool = Object.values(BIOMES).filter((b) => b.id !== state.biomeId);
   }
-  return [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+  return drawUniformCandidates(pool, count);
 }
 
 function recordBiomeHistory(prevBiomeId) {
@@ -181,7 +192,7 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
 function rollShopCandidates() {
   const owned = state.party.map((p) => p.id);
   const avail = Object.values(HUNTER_POOL).filter((h) => !owned.includes(h.id));
-  state.shopCandidates = [...avail].sort(() => Math.random() - 0.5).slice(0, 3).map((h) => h.id);
+  state.shopCandidates = drawUniformCandidates(avail, 3).map((h) => h.id);
 }
 
 function startNewRun() {
