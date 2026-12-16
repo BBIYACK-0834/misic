@@ -572,6 +572,11 @@ function triggerAttackVisual(attacker, target, isParty, color, projColor, isHeav
   if (isHeavy) state.shake = Math.max(state.shake, 7);
 }
 
+// Use this only for damage calculated independently of the triggering hit.
+function scaleDamageTaken(amount, trait) {
+  return Math.round(amount * (trait.allDmgTakenMult || 1));
+}
+
 function partyAct(unit) {
   const trait = getBiomeTrait();
   const aliveEnemies = state.enemies.filter((e) => e.hp > 0);
@@ -659,10 +664,11 @@ function partyAct(unit) {
     unit.hp = Math.min(unit.maxHp, unit.hp + shockVal);
     if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += shockVal;
     aliveEnemies.forEach((o) => {
-      o.hp = Math.max(0, o.hp - shockVal);
+      const shockDamage = scaleDamageTaken(shockVal, trait);
+      o.hp = Math.max(0, o.hp - shockDamage);
       o.hitFlash = 1;
-      if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += shockVal;
-      state.floatTexts.push({ x: o.x, y: o.y - 62, text: `⚡-${shockVal}`, color: "#74c0fc", life: 0.9 });
+      if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += shockDamage;
+      state.floatTexts.push({ x: o.x, y: o.y - 62, text: `⚡-${shockDamage}`, color: "#74c0fc", life: 0.9 });
       checkMonsterDeath(o);
     });
     state.floatTexts.push({ x: unit.x, y: unit.y - 54, text: `🛡️+${shockVal}`, color: "#74c0fc", life: 0.9 });
@@ -750,7 +756,7 @@ function enemyAct(enemy) {
   target.hitFlash = 1;
 
   if (hasPassive(target, "res_fortress") && enemy.hp > 0) {
-    const fRef = Math.max(10, Math.round(target.def * 2.8));
+    const fRef = scaleDamageTaken(Math.max(10, Math.round(target.def * 2.8)), trait);
     enemy.hp = Math.max(0, enemy.hp - fRef);
     enemy.hitFlash = 1;
     if (state.battleStats[target.id]) state.battleStats[target.id].dmg += fRef;
@@ -760,7 +766,7 @@ function enemyAct(enemy) {
 
   const fgStacks = getPassiveStacks(target, "aug_frostguard");
   if (fgStacks > 0 && enemy.hp > 0) {
-    const fgDmg = Math.max(3, Math.round(target.def * 0.6 * fgStacks));
+    const fgDmg = scaleDamageTaken(Math.max(3, Math.round(target.def * 0.6 * fgStacks)), trait);
     enemy.hp = Math.max(0, enemy.hp - fgDmg);
     enemy.hitFlash = 1;
     if (state.battleStats[target.id]) state.battleStats[target.id].dmg += fgDmg;
