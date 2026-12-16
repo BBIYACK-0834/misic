@@ -239,19 +239,17 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   let syn = isPeak ? ` [✨숙성완성 ×${peakMult}!]` : "";
   if (fermentEnvMult > 1) syn += ` [🍄포자발효+${Math.round((fermentEnvMult - 1) * 100)}%]`;
 
+  let statMult = 1;
   if (member.humanType === "bardo" && food.cat === "umami") {
-    hpGain = Math.round(hpGain * 1.35);
-    atkGain = Math.round(atkGain * 1.35);
+    statMult = 1.35;
     syn += " [🥩감칠맛×1.35]";
   } else if (member.humanType === "mina" && food.isDish) {
-    hpGain = Math.round(hpGain * 1.35);
-    atkGain = Math.round(atkGain * 1.35);
+    statMult = 1.35;
     const minaHeal = Math.round(25 * healMult);
     state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + minaHeal); });
     syn += ` [🍳셰프×1.35+파티힐+${minaHeal}]`;
   } else if (member.humanType === "serin" && food.cat === "ferment") {
-    hpGain = Math.round(hpGain * 1.4);
-    atkGain = Math.round(atkGain * 1.4);
+    statMult = 1.4;
     syn += " [🍄발효×1.4]";
   } else if (member.humanType === "kain" && food.cat === "pungent") {
     atkGain += 7;
@@ -259,6 +257,14 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   } else if (member.humanType === "arin" && food.cat === "rich") {
     defGain += 4;
     syn += " [🛡️DEF+4]";
+  }
+  if (statMult !== 1) {
+    // Apply the hunter's stat bonus after the existing quality and aging rounding.
+    hpGain = Math.round(hpGain * statMult);
+    atkGain = Math.round(atkGain * statMult);
+    defGain = Math.round(defGain * statMult);
+    spdGain = +(spdGain * statMult).toFixed(2);
+    critGain = +(critGain * statMult).toFixed(3);
   }
   if (member.humanType === "bram") {
     hpGain += 18;
