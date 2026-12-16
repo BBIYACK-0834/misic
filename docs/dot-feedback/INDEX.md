@@ -35,3 +35,4 @@
 | FB-028 | OPEN | Balance | 운석 대분화구 피해 배율을 충격파·반격에 한 번 적용 | `dot/fb-028-crater-secondary-damage` | [FB-028.md](FB-028.md) |
 | FB-029 | OPEN | Balance | 상한 요리의 포만감을 표시대로 1로 통일 | `dot/fb-029-spoiled-food-fullness` | [FB-029.md](FB-029.md) |
 | FB-030 | OPEN | Balance | 배속과 프레임에 따른 화상·독 주기 누적 지연 제거 | `dot/fb-030-hazard-clock-carry` | [FB-030.md](FB-030.md) |
+| FB-031 | OPEN | Balance | 마르코가 쓰러진 뒤 새 음식에 신선도 보너스 차단 | `dot/fb-031-living-navigator-freshness` | [FB-031.md](FB-031.md) |
