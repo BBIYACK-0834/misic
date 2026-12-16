@@ -1,5 +1,7 @@
 // Real-Time Auto-Battle Combat, Probabalistic Drops, 10F Biome Shifts & Events
 
+const BATTLE_X_MARGIN = 45;
+
 function spawnGroundDrop(ingId, x, y, isPrime = false) {
   sfx.play("drop");
   state.groundDrops.push({
@@ -92,12 +94,15 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
       : Math.round(AREA_BOSS_BASE.atk * (0.55 + stageNum * 0.025));
     const bossName = milestone ? milestone.name : `🔥 [${stageNum}F 구역보스] ${biome.name.split(" ").pop()} 수호수`;
 
+    const guardSpacing = 55;
+    // Fit the entire reinforcement formation inside the movement boundary.
+    const guardStartX = isReinforcement ? Math.min(1050, canvas.width - BATTLE_X_MARGIN - guardSpacing) : 900;
     const list = [
       {
         ...bossTpl,
         name: bossName,
         id: `boss-${stageNum}-${subWave}`,
-        x: isReinforcement ? 1040 : 840,
+        x: isReinforcement ? guardStartX - 10 : 840,
         y: 240,
         hp: bossHp,
         maxHp: bossHp,
@@ -121,7 +126,7 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
         ...tpl,
         id: `guard-${stageNum}-${i}`,
         name: `호위 ${tpl.name}`,
-        x: (isReinforcement ? 1050 : 900) + (i % 2) * 55,
+        x: guardStartX + (i % 2) * guardSpacing,
         y: 192 + i * 32,
         hp,
         maxHp: hp,
@@ -401,7 +406,7 @@ function moveUnitToward(unit, target, dt, allies) {
     if (od > 0 && od < 32) unit.y += ((unit.y - other.y) / od) * 35 * dt;
   });
 
-  unit.x = Math.max(45, Math.min(canvas.width - 45, unit.x));
+  unit.x = Math.max(BATTLE_X_MARGIN, Math.min(canvas.width - BATTLE_X_MARGIN, unit.x));
   unit.y = Math.max(185, Math.min(295, unit.y));
   unit.isWalking = true;
   unit.walkPhase += dt * 13 * state.speed;
