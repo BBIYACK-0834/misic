@@ -43,3 +43,4 @@
 | FB-036 | OPEN | Balance | 생존 이벤트 선택 결과를 즉시 저장하고 복원 | `dot/fb-036-save-resolved-survival-events` | [FB-036.md](FB-036.md) |
 | FB-037 | OPEN | Balance | 같은 층 재시작 때 회수한 적 전리품 중복 방지 | `dot/fb-037-once-per-floor-enemy-loot` | [FB-037.md](FB-037.md) |
 | FB-038 | OPEN | Balance | 누적 계승 상한 제거와 최대 네 공명 비교 | `dot/fb-038-retain-inherited-lineage` | [FB-038.md](FB-038.md) |
+| FB-039 | OPEN | Balance | 석호 공격 보너스를 요리 증강과 계승에만 적용 | `dot/fb-039-lagoon-learned-power` | [FB-039.md](FB-039.md) |
