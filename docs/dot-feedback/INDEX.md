@@ -24,3 +24,4 @@
 | FB-017 | OPEN | Balance | 쓰러진 대상 때문에 사거리 밖 적을 공격하는 문제 수정 | `dot/fb-017-live-range-targets` | [FB-017.md](FB-017.md) |
 | FB-018 | OPEN | Balance | 같은 층 불러오기에서 요리·포만감·리롤 소모 유지 | `dot/fb-018-preserve-camp-budget` | [FB-018.md](FB-018.md) |
 | FB-019 | OPEN | Balance | 추가타·광역·반사 처치에도 골드와 회복 보상 적용 | `dot/fb-019-credit-all-hunter-kills` | [FB-019.md](FB-019.md) |
+| FB-020 | OPEN | Balance | 바르도·미나·세린 음식 배율을 방어·공속·치명타에 적용 | `dot/fb-020-complete-food-stat-synergies` | [FB-020.md](FB-020.md) |
