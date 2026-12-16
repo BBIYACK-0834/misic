@@ -71,12 +71,24 @@ function recordBiomeHistory(prevBiomeId) {
   state.recentBiomes = next;
 }
 
+function getEnemyStageScale(stageNum) {
+  const introScale = (floor) => 0.65 + (floor - 1) * 0.14;
+  const regularScale = (floor) => 1 + (floor - 1) * 0.12;
+  const introEnd = 3;
+  const thirdEnemyFloor = 6;
+  if (stageNum <= introEnd) return introScale(stageNum);
+  if (stageNum < thirdEnemyFloor) {
+    // Bridge the two-enemy floors without changing the 6F third-enemy threshold.
+    const start = introScale(introEnd);
+    const progress = (stageNum - introEnd) / (thirdEnemyFloor - introEnd);
+    return start + (regularScale(thirdEnemyFloor) - start) * progress;
+  }
+  return regularScale(stageNum) * Math.pow(1.012, Math.max(0, stageNum - 10));
+}
+
 function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
-  const scale =
-    stageNum <= 3
-      ? 0.65 + (stageNum - 1) * 0.14
-      : (1 + (stageNum - 1) * 0.12) * Math.pow(1.012, Math.max(0, stageNum - 10));
+  const scale = getEnemyStageScale(stageNum);
 
   const isBossFloor = stageNum % 10 === 0;
   const isMajorBoss = stageNum % 50 === 0;
