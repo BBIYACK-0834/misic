@@ -178,6 +178,23 @@ function sellItem(uid) {
   setLog(`💰 [${item.icon} ${item.name}]을(를) ${price}G에 판매했습니다!`);
 }
 
+function applyFoodStatGains(member, { hp, atk, def, spd, crit }) {
+  const critBefore = member.crit || 0.05;
+  const maxHp = Math.max(40, member.maxHp + hp);
+  const nextAtk = Math.max(6, member.atk + atk);
+  const nextDef = Math.max(0, member.def + def);
+  const nextSpd = +Math.max(0.55, Math.min(2.4, member.spd + spd)).toFixed(2);
+  const nextCrit = +Math.max(0, Math.min(0.85, critBefore + crit)).toFixed(3);
+
+  // Half of the realized changes carry forward, not bonuses or penalties discarded by bounds.
+  member.foodHp = (member.foodHp || 0) + (maxHp - member.maxHp);
+  member.foodAtk = (member.foodAtk || 0) + (nextAtk - member.atk);
+  member.foodDef = (member.foodDef || 0) + (nextDef - member.def);
+  member.foodSpd = +((member.foodSpd || 0) + (nextSpd - member.spd)).toFixed(2);
+  member.foodCrit = +((member.foodCrit || 0) + (nextCrit - critBefore)).toFixed(3);
+  Object.assign(member, { maxHp, atk: nextAtk, def: nextDef, spd: nextSpd, crit: nextCrit });
+}
+
 function feedMember(memberId, foodUid = state.selectedBagUid) {
   if (!foodUid) return;
   const food = state.bag.find((x) => x.uid === foodUid);
@@ -265,7 +282,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     syn += " [💥HP+18]";
   }
 
-  member.maxHp = Math.max(40, member.maxHp + hpGain);
+  applyFoodStatGains(member, { hp: hpGain, atk: atkGain, def: defGain, spd: spdGain, crit: critGain });
   member.hp = Math.max(1, Math.min(member.maxHp, member.hp));
 
   let healLog = "";
@@ -286,16 +303,6 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     healLog = ` [💚+${healAmt} 회복]`;
   }
 
-  member.atk = Math.max(6, member.atk + atkGain);
-  member.def = Math.max(0, member.def + defGain);
-  member.spd = +Math.max(0.55, Math.min(2.4, member.spd + spdGain)).toFixed(2);
-  member.crit = +Math.max(0, Math.min(0.85, (member.crit || 0.05) + critGain)).toFixed(3);
-
-  member.foodHp = (member.foodHp || 0) + hpGain;
-  member.foodAtk = (member.foodAtk || 0) + atkGain;
-  member.foodDef = (member.foodDef || 0) + defGain;
-  member.foodSpd = +((member.foodSpd || 0) + spdGain).toFixed(2);
-  member.foodCrit = +((member.foodCrit || 0) + critGain).toFixed(3);
   member.eaten += 1;
 
   if (food.augment) {
@@ -382,17 +389,8 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
 
   state.gold -= cost;
   const freshNew = instantiateHunter(newHunterId, oldH.gridCol, oldH.gridRow, cost);
-  freshNew.maxHp = Math.max(40, freshNew.maxHp + inhHp);
+  applyFoodStatGains(freshNew, { hp: inhHp, atk: inhAtk, def: inhDef, spd: inhSpd, crit: inhCrit });
   freshNew.hp = freshNew.maxHp;
-  freshNew.atk = Math.max(6, freshNew.atk + inhAtk);
-  freshNew.def = Math.max(0, freshNew.def + inhDef);
-  freshNew.spd = +Math.max(0.55, Math.min(2.4, freshNew.spd + inhSpd)).toFixed(2);
-  freshNew.crit = +Math.max(0, Math.min(0.85, freshNew.crit + inhCrit)).toFixed(3);
-  freshNew.foodHp = inhHp;
-  freshNew.foodAtk = inhAtk;
-  freshNew.foodDef = inhDef;
-  freshNew.foodSpd = inhSpd;
-  freshNew.foodCrit = inhCrit;
 
   const carried = (oldH.passives || []).filter((p) => p.id.startsWith("leg_") || p.isPrismatic).slice(0, 3);
   carried.forEach((p) => freshNew.passives.push({ ...p }));
