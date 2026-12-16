@@ -28,3 +28,4 @@
 | FB-021 | OPEN | Balance | 포자 습지 발효 보너스를 숙성 요리 회복에 적용 | `dot/fb-021-sporemire-aged-recovery` | [FB-021.md](FB-021.md) |
 | FB-022 | OPEN | Balance | 가방 초과 자동 처분에도 지역 판매 보너스 적용 | `dot/fb-022-regional-overflow-sales` | [FB-022.md](FB-022.md) |
 | FB-023 | OPEN | Balance | 4·5층 적 능력치 급등 완화와 6층 시험 유지 | `dot/fb-023-smooth-early-enemy-ramp` | [FB-023.md](FB-023.md) |
+| FB-024 | OPEN | Balance | 충격파 뒤 브람 추가타를 살아 있는 적으로 전환 | `dot/fb-024-bram-live-secondary-strike` | [FB-024.md](FB-024.md) |
