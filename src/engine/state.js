@@ -63,6 +63,7 @@ const state = {
   battleStats: {},
   uidCounter: 1,
   fallenCount: 0,
+  fallenHunterIds: new Set(),
   biomeTickClock: 0,
   shake: 0,
   lastTime: 0,
@@ -143,6 +144,14 @@ function getCourseFilledCount() {
   return Object.keys(state.fullCourse).filter((k) => !!state.fullCourse[k]).length;
 }
 
+function canRecruitHunter(id) {
+  return typeof id === "string" && HUNTER_POOL[id]?.id === id && !state.fallenHunterIds.has(id) && !state.party.some((p) => p.id === id);
+}
+
+function getRecruitableHunters() {
+  return Object.values(HUNTER_POOL).filter((h) => canRecruitHunter(h.id));
+}
+
 function getNextRecruitCost() {
   if (state.party.length >= MAX_PARTY_SIZE) return null;
   return RECRUIT_COSTS[state.party.length] || 100;
@@ -200,6 +209,7 @@ function saveRunState() {
         bag: state.bag,
         uidCounter: state.uidCounter,
         fallenCount: state.fallenCount,
+        fallenHunterIds: [...state.fallenHunterIds],
       })
     );
   } catch (_) {}
@@ -230,6 +240,9 @@ function loadRunState() {
   });
   state.uidCounter = s.uidCounter || 100;
   state.fallenCount = s.fallenCount || 0;
+  state.fallenHunterIds = new Set(
+    Array.isArray(s.fallenHunterIds) ? s.fallenHunterIds.filter((id) => HUNTER_POOL[id]?.id === id) : []
+  );
   return true;
 }
 

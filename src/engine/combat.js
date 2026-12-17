@@ -179,8 +179,7 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
 }
 
 function rollShopCandidates() {
-  const owned = state.party.map((p) => p.id);
-  const avail = Object.values(HUNTER_POOL).filter((h) => !owned.includes(h.id));
+  const avail = getRecruitableHunters();
   state.shopCandidates = [...avail].sort(() => Math.random() - 0.5).slice(0, 3).map((h) => h.id);
 }
 
@@ -190,6 +189,7 @@ function startNewRun() {
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
   state.fallenCount = 0;
+  state.fallenHunterIds = new Set();
   state.biomeTickClock = 0;
   state.cooksLeftThisStage = 1;
   state.freeRerollAvailable = getCourseFilledCount() >= 4;
@@ -797,6 +797,8 @@ function onBattleVictory() {
   }
 
   const isBossClear = state.stage % 10 === 0;
+  // A stale settlement should never retire a hunter in a restarted expedition.
+  const retiringInThisRun = state.fallenHunterIds;
   state.phase = "transition";
   setTimeout(() => {
     state.groundDrops.forEach((d) => {
@@ -805,6 +807,7 @@ function onBattleVictory() {
     const fallen = state.party.filter((p) => p.hp <= 0);
     if (fallen.length > 0) {
       state.fallenCount += fallen.length;
+      if (retiringInThisRun === state.fallenHunterIds) fallen.forEach((hunter) => retiringInThisRun.add(hunter.id));
       state.party = state.party.filter((p) => p.hp > 0);
       if (state.selectedHunterId && !state.party.some((p) => p.id === state.selectedHunterId)) {
         state.selectedHunterId = state.party[0]?.id || null;

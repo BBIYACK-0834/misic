@@ -315,7 +315,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
 
 function buyHunter(hunterId) {
   const cost = getNextRecruitCost();
-  if (cost === null || state.gold < cost) return;
+  if (cost === null || state.gold < cost || !canRecruitHunter(hunterId)) return;
   state.gold -= cost;
   const tpl = HUNTER_POOL[hunterId];
   const cell = findEmptyGridCell(tpl.rangeType === "melee");
@@ -329,6 +329,7 @@ function buyHunter(hunterId) {
 }
 
 function openInheritModal(newHunterId) {
+  if (!canRecruitHunter(newHunterId)) return;
   const newTpl = HUNTER_POOL[newHunterId];
   const inheritCost = 20;
   if (state.gold < inheritCost) {
@@ -370,7 +371,7 @@ function openInheritModal(newHunterId) {
 
 function executeInheritance(oldHunterId, newHunterId, cost) {
   const idx = state.party.findIndex((p) => p.id === oldHunterId);
-  if (idx === -1 || state.gold < cost) return;
+  if (idx === -1 || state.gold < cost || !canRecruitHunter(newHunterId)) return;
 
   const oldH = state.party[idx];
   const inhHp = Math.round((oldH.foodHp || 0) * 0.5);
@@ -423,6 +424,7 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
 }
 
 function rerollShop() {
+  if (getRecruitableHunters().length === 0) return;
   if (state.freeRerollAvailable) {
     state.freeRerollAvailable = false;
   } else {
@@ -748,10 +750,11 @@ function renderShopTab() {
   const cost = getNextRecruitCost();
   const hasInheritDonor = state.party.some((p) => p.eaten >= MIN_EATEN_FOR_INHERIT);
   el.btnShopReroll.textContent = state.freeRerollAvailable ? "🎲 무료 리롤 (4세트!)" : "🎲 리롤 (10G)";
-  el.btnShopReroll.disabled = !state.freeRerollAvailable && state.gold < 10;
+  const noRecruits = getRecruitableHunters().length === 0;
+  el.btnShopReroll.disabled = noRecruits || (!state.freeRerollAvailable && state.gold < 10);
 
-  el.shopCards.innerHTML = "";
-  state.shopCandidates.forEach((id) => {
+  el.shopCards.innerHTML = noRecruits ? '<div class="muted">이번 원정에서 새로 영입할 수 있는 헌터가 없습니다.</div>' : "";
+  state.shopCandidates.filter(canRecruitHunter).forEach((id) => {
     const h = HUNTER_POOL[id];
     if (!h) return;
     const rLabel = h.rangeType === "melee" ? "근거리" : "원거리";
