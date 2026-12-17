@@ -429,7 +429,7 @@ function rerollShop() {
     if (state.gold < 10) return;
     state.gold -= 10;
   }
-  rollShopCandidates();
+  rollShopCandidates(state.shopCandidates);
   sfx.play("pickup");
   saveRunState();
   updateHud();

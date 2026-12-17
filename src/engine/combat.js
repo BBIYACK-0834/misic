@@ -178,10 +178,18 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
   return list;
 }
 
-function rollShopCandidates() {
+function rollShopCandidates(previous = null) {
   const owned = state.party.map((p) => p.id);
   const avail = Object.values(HUNTER_POOL).filter((h) => !owned.includes(h.id));
-  state.shopCandidates = [...avail].sort(() => Math.random() - 0.5).slice(0, 3).map((h) => h.id);
+  const drawn = [...avail].sort(() => Math.random() - 0.5).slice(0, 3).map((h) => h.id);
+
+  // With exactly one unseen hunter, a paid/free reroll always shows that hunter.
+  // Keep the original draw (and its RNG use); only replace the last repeated card.
+  if (avail.length === 4 && previous?.length === 3 && drawn.every(id => previous.includes(id))) {
+    const unseen = avail.find(hunter => !previous.includes(hunter.id));
+    if (unseen) drawn[drawn.length - 1] = unseen.id;
+  }
+  state.shopCandidates = drawn;
 }
 
 function startNewRun() {
