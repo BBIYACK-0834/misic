@@ -75,3 +75,4 @@
 | FB-068 | OPEN | Balance | 루나 승리 보너스 층별 중복 수령 차단 | `dot/fb-068-once-per-floor-luna-bonus` | [FB-068.md](FB-068.md) |
 | FB-069 | OPEN | Balance | 독항체의 무덤 독가스 면역 비교 | `dot/fb-069-tomb-gas-antibody` | [FB-069.md](FB-069.md) |
 | FB-070 | OPEN | Balance | 일반층 대형 무리의 근접 원거리 극단 완화 비교 | `dot/fb-070-ordinary-pack-variety` | [FB-070.md](FB-070.md) |
+| FB-071 | OPEN | Balance | 발효 찜 완숙 시 전투 흡혈 강화 비교 | `dot/fb-071-aged-stew-lifesteal` | [FB-071.md](FB-071.md) |
