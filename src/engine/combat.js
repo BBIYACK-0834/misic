@@ -287,6 +287,8 @@ function beginBattle() {
 
   snapPartyToGrid();
   state.battleStats = {};
+  state.serinSoloHealStreak = 0;
+  state.serinSoloHealLastHp = null;
   state.biomeTickClock = 0;
   const trait = getBiomeTrait();
   if (trait.battleStartGold) {
@@ -498,7 +500,7 @@ function stepCombat(dt) {
       p.atb += rate * p.spd * swift * stormSpd * hasteMult * globalSpdMult * rangedSpd * slow;
       if (p.atb >= 100) {
         p.atb = 0;
-        partyAct(p);
+        partyAct(p, rate);
       }
     }
   }
@@ -572,7 +574,27 @@ function triggerAttackVisual(attacker, target, isParty, color, projColor, isHeav
   if (isHeavy) state.shake = Math.max(state.shake, 7);
 }
 
-function partyAct(unit) {
+function canTradeSoloHealForAttack(unit, enemy, trait, frameCharge, heal) {
+  if (trait.hazardInterval || frameCharge <= 0) return false;
+  const range = unit.attackRange + (trait.rangedRangeBonus || 0);
+  if (Math.hypot(unit.x - enemy.x, unit.y - enemy.y) > range) return false;
+
+  const fieldSpeed = trait.allSpdMult || 1;
+  // Ignore positive haste/legacies and allow the enemy to charge as if stationary.
+  const allyMinSpeed = unit.spd * fieldSpeed * (trait.rangedSpdMult || 1) * (unit.upsetStomach ? 0.72 : 1);
+  if (allyMinSpeed <= 0) return false;
+  const enemySpeed = enemy.spd * fieldSpeed;
+  const enemyChargeThisFrame = enemy.atb + frameCharge * enemySpeed;
+  const enemyChargePerAllyTurn = (100 / allyMinSpeed) * enemySpeed;
+  const maxFirst = Math.floor((enemyChargeThisFrame + enemyChargePerAllyTurn) / 100);
+  const maxThroughHeal = Math.floor((enemyChargeThisFrame + 2 * enemyChargePerAllyTurn) / 100);
+  const worstHit = enemyDirectHitDamage(enemy, unit, trait, 1);
+  // Keep room to attack once, then recover once. This is not a guarantee for the rest of the fight.
+  const healedHp = Math.min(unit.maxHp, unit.hp + heal);
+  return unit.hp > maxFirst * worstHit && healedHp > maxThroughHeal * worstHit;
+}
+
+function partyAct(unit, frameCharge = 0) {
   const trait = getBiomeTrait();
   const aliveEnemies = state.enemies.filter((e) => e.hp > 0);
   const aliveParty = state.party.filter((p) => p.hp > 0);
@@ -582,18 +604,29 @@ function partyAct(unit) {
     const hurt = [...aliveParty].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
     if (hurt && hurt.hp / hurt.maxHp < 0.72) {
       const heal = Math.round(unit.atk * 1.7 * (trait.healMult || 1));
-      hurt.hp = Math.min(hurt.maxHp, hurt.hp + heal);
-      if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += heal;
-      sfx.play("pickup");
-      unit.recoil = 1;
-      state.projectiles.push({ x: unit.x, y: unit.y - 20, tx: hurt.x, ty: hurt.y - 20, color: "#51cf66", t: 0 });
-      state.floatTexts.push({ x: hurt.x, y: hurt.y - 50, text: `+${heal}`, color: "#51cf66", life: 0.9 });
-      renderPartyTab();
-      renderDpsMeter();
-      return;
+      const soloDuel = aliveParty.length === 1 && aliveEnemies.length === 1 && state.subWave === state.maxSubWaves;
+      const foeHp = soloDuel ? aliveEnemies[0].hp : null;
+      const stillStuck = soloDuel && foeHp === state.serinSoloHealLastHp;
+      const act = stillStuck && state.serinSoloHealStreak >= 2 &&
+        canTradeSoloHealForAttack(unit, aliveEnemies[0], trait, frameCharge, heal);
+      if (!act) {
+        state.serinSoloHealStreak = soloDuel ? (stillStuck ? Math.min(2, state.serinSoloHealStreak + 1) : 1) : 0;
+        state.serinSoloHealLastHp = foeHp;
+        hurt.hp = Math.min(hurt.maxHp, hurt.hp + heal);
+        if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += heal;
+        sfx.play("pickup");
+        unit.recoil = 1;
+        state.projectiles.push({ x: unit.x, y: unit.y - 20, tx: hurt.x, ty: hurt.y - 20, color: "#51cf66", t: 0 });
+        state.floatTexts.push({ x: hurt.x, y: hurt.y - 50, text: `+${heal}`, color: "#51cf66", life: 0.9 });
+        renderPartyTab();
+        renderDpsMeter();
+        return;
+      }
     }
   }
 
+  state.serinSoloHealStreak = 0;
+  state.serinSoloHealLastHp = null;
   unit.hitCount = (unit.hitCount || 0) + 1;
   const target = findClosestTarget(unit, aliveEnemies);
 
@@ -723,15 +756,10 @@ function partyAct(unit) {
   renderDpsMeter();
 }
 
-function enemyAct(enemy) {
-  const trait = getBiomeTrait();
-  const aliveParty = state.party.filter((p) => p.hp > 0);
-  if (aliveParty.length === 0) return;
-
-  const target = findClosestTarget(enemy, aliveParty);
+function enemyDirectHitDamage(enemy, target, trait, jitter) {
   const effEnemyAtk = Math.round(enemy.atk * (trait.allAtkMult || 1));
   const effDef = Math.max(0, target.def + (trait.allDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0));
-  let dmg = Math.max(3, effEnemyAtk - effDef + Math.floor(Math.random() * 4 - 2));
+  let dmg = Math.max(3, effEnemyAtk - effDef + jitter);
   const fortifyStacks = getPassiveStacks(target, "aug_fortify");
   if (fortifyStacks > 0) dmg = Math.max(2, dmg - 2 * fortifyStacks);
   if (hasPassive(target, "res_fortress")) dmg = Math.max(2, Math.round(dmg * 0.65));
@@ -746,6 +774,16 @@ function enemyAct(enemy) {
     )
   );
 
+  return dmg;
+}
+
+function enemyAct(enemy) {
+  const trait = getBiomeTrait();
+  const aliveParty = state.party.filter((p) => p.hp > 0);
+  if (aliveParty.length === 0) return;
+
+  const target = findClosestTarget(enemy, aliveParty);
+  const dmg = enemyDirectHitDamage(enemy, target, trait, Math.floor(Math.random() * 4 - 2));
   target.hp = Math.max(0, target.hp - dmg);
   target.hitFlash = 1;
 
