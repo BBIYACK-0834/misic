@@ -64,6 +64,7 @@ const state = {
   uidCounter: 1,
   fallenCount: 0,
   biomeTickClock: 0,
+  combatStepCarry: 0,
   shake: 0,
   lastTime: 0,
   animClock: 0,

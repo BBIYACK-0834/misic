@@ -288,6 +288,7 @@ function beginBattle() {
   snapPartyToGrid();
   state.battleStats = {};
   state.biomeTickClock = 0;
+  state.combatStepCarry = 0;
   const trait = getBiomeTrait();
   if (trait.battleStartGold) {
     state.gold += trait.battleStartGold;
@@ -385,13 +386,13 @@ function findClosestTarget(attacker, targets) {
   return [...targets].sort((a, b) => Math.hypot(attacker.x - a.x, attacker.y - a.y) - Math.hypot(attacker.x - b.x, attacker.y - b.y))[0];
 }
 
-function moveUnitToward(unit, target, dt, allies) {
+function moveUnitToward(unit, target, dt, allies, combatSpeed = state.speed) {
   const trait = getBiomeTrait();
   const moveMult = (trait.allMoveMult || 1) * (unit.rangeType === "melee" ? (trait.meleeMoveMult || 1) : 1);
   const dx = target.x - unit.x;
   const dy = target.y - unit.y;
   const dist = Math.hypot(dx, dy) || 1;
-  const step = unit.moveSpeed * moveMult * state.speed * dt;
+  const step = unit.moveSpeed * moveMult * combatSpeed * dt;
   unit.x += (dx / dist) * step;
   unit.y += (dy / dist) * step;
 
@@ -404,10 +405,22 @@ function moveUnitToward(unit, target, dt, allies) {
   unit.x = Math.max(45, Math.min(canvas.width - 45, unit.x));
   unit.y = Math.max(185, Math.min(295, unit.y));
   unit.isWalking = true;
-  unit.walkPhase += dt * 13 * state.speed;
+  unit.walkPhase += dt * 13 * combatSpeed;
 }
 
-function stepCombat(dt) {
+const COMBAT_TICK_SECONDS = 1 / 60;
+
+function advanceCombatFrame(frameSeconds) {
+  // Speed controls how many fixed game-time ticks happen, not their simulation order.
+  state.combatStepCarry += frameSeconds * state.speed;
+  while (state.phase === "battle" && state.combatStepCarry + 1e-9 >= COMBAT_TICK_SECONDS) {
+    state.combatStepCarry = Math.max(0, state.combatStepCarry - COMBAT_TICK_SECONDS);
+    stepCombat(COMBAT_TICK_SECONDS, 1);
+  }
+  if (state.phase !== "battle") state.combatStepCarry = 0;
+}
+
+function stepCombat(dt, combatSpeed = state.speed) {
   const trait = getBiomeTrait();
   let aliveParty = state.party.filter((p) => p.hp > 0);
   let aliveEnemies = state.enemies.filter((e) => e.hp > 0);
@@ -434,7 +447,7 @@ function stepCombat(dt) {
 
   // Regional environmental hazards (Magma heat / Sulfur poison)
   if (trait.hazardInterval) {
-    state.biomeTickClock += dt * state.speed;
+    state.biomeTickClock += dt * combatSpeed;
     if (state.biomeTickClock >= trait.hazardInterval) {
       state.biomeTickClock = 0;
       const isPoison = trait.hazardKind === "poison";
@@ -469,7 +482,7 @@ function stepCombat(dt) {
     }
   }
 
-  const rate = 56 * state.speed * dt;
+  const rate = 56 * combatSpeed * dt;
   const globalSpdMult = trait.allSpdMult || 1;
 
   for (const p of aliveParty) {
@@ -485,7 +498,7 @@ function stepCombat(dt) {
     const effRange = p.attackRange + (p.rangeType === "ranged" ? (trait.rangedRangeBonus || 0) : 0);
     const dist = Math.hypot(target.x - p.x, target.y - p.y);
     if (!healingAlly && dist > effRange) {
-      moveUnitToward(p, target, dt, aliveParty);
+      moveUnitToward(p, target, dt, aliveParty, combatSpeed);
       p.atb = Math.min(92, p.atb + rate * 0.5);
     } else {
       p.isWalking = false;
@@ -512,7 +525,7 @@ function stepCombat(dt) {
     if (!target) continue;
     const dist = Math.hypot(target.x - e.x, target.y - e.y);
     if (dist > e.attackRange) {
-      moveUnitToward(e, target, dt, remEnemies);
+      moveUnitToward(e, target, dt, remEnemies, combatSpeed);
       e.atb = Math.min(92, e.atb + rate * 0.5);
     } else {
       e.isWalking = false;
