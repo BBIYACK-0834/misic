@@ -95,3 +95,4 @@
 | FB-088 | OPEN | Balance | 발광 심해 스튜 파장의 명중점 반경 비교 | `dot/fb-088-local-deep-sea-splash` | [FB-088.md](FB-088.md) |
 | FB-089 | OPEN | Balance | 생재료 판매 후에도 풀코스 등록 자격 유지 | `dot/fb-089-remember-course-ingredients` | [FB-089.md](FB-089.md) |
 | FB-090 | OPEN | Balance | 첫 사냥터 두 곳 선택과 솔로 초반 난도 비교 | `dot/fb-090-opening-biome-choice` | [FB-090.md](FB-090.md) |
+| FB-091 | OPEN | Balance | 무한 200층 이후 일반전 성장 완화 비교 | `dot/fb-091-endless-ordinary-growth` | [FB-091.md](FB-091.md) |
