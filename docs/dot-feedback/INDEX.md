@@ -65,3 +65,4 @@
 | FB-058 | OPEN | Balance | 상한 생재료 한 칸 통합으로 부패 압박 완화 비교 | `dot/fb-058-single-raw-curse-pile` | [FB-058.md](FB-058.md) |
 | FB-059 | OPEN | Balance | 상시 지형 공격력 보너스를 세린 회복에 반영 | `dot/fb-059-terrain-attack-serin-heal` | [FB-059.md](FB-059.md) |
 | FB-060 | OPEN | Balance | 무덤 성공 보상 일반과 특상 비교 | `dot/fb-060-tomb-prime-rewards` | [FB-060.md](FB-060.md) |
+| FB-061 | OPEN | Balance | 계승 완전회복과 잃은 체력 비율 절반 회복 비교 | `dot/fb-061-limit-inheritance-refill` | [FB-061.md](FB-061.md) |
