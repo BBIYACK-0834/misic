@@ -845,10 +845,16 @@ function renderFullCourseTab() {
       const label = INGREDIENTS[match] ? `${INGREDIENTS[match].icon} ${INGREDIENTS[match].name}` : `🍳 ${match}`;
       div.innerHTML = `<div class="cs-label">${slot.label}</div><div class="cs-val" style="color:#69db7c">클릭해 등록!</div><div class="cs-hint">${label}</div>`;
       div.addEventListener("click", () => {
+        const unlockedNow = getCourseFilledCount() === 3 && !state.fullCourse[slot.id];
         state.fullCourse[slot.id] = label;
         localStorage.setItem(STORAGE_COURSE_KEY, JSON.stringify(state.fullCourse));
+        const grantAtCamp = unlockedNow && state.phase === "prep";
+        if (grantAtCamp) {
+          state.freeRerollAvailable = true;
+          saveRunState();
+        }
         sfx.play("cook");
-        setLog(`🍽️ 풀코스 [${slot.label}]에 ${label} 영구 등록!`);
+        setLog(`🍽️ 풀코스 [${slot.label}]에 ${label} 영구 등록!${grantAtCamp ? " · 현재 층 무료 리롤 1회" : ""}`);
         renderDeck();
       });
     } else {
