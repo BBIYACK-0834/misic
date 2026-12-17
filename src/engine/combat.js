@@ -294,11 +294,11 @@ function beginBattle() {
     state.floatTexts.push({ x: 530, y: 120, text: `🌀 +${trait.battleStartGold}G`, color: "#ffe066", life: 1.1 });
   }
   const healMult = trait.healMult || 1;
-  const hasAura = state.party.some((p) => hasPassive(p, "leg_aura") || hasPassive(p, "res_tycoon"));
+  const auraSources = state.party.filter((p) => p.hp > 0 && (hasPassive(p, "leg_aura") || hasPassive(p, "res_tycoon"))).length;
+  const aHeal = Math.round(35 * healMult) * auraSources;
   state.party.forEach((p) => {
     state.battleStats[p.id] = { dmg: 0, heal: 0 };
-    if (hasAura && p.hp > 0) {
-      const aHeal = Math.round(35 * healMult);
+    if (aHeal > 0 && p.hp > 0) {
       p.hp = Math.min(p.maxHp, p.hp + aHeal);
       state.battleStats[p.id].heal += aHeal;
     }
