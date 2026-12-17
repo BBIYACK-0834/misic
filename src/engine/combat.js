@@ -572,6 +572,14 @@ function triggerAttackVisual(attacker, target, isParty, color, projColor, isHeav
   if (isHeavy) state.shake = Math.max(state.shake, 7);
 }
 
+function dealTrackedDamage(unit, target, amount) {
+  const before = target.hp;
+  target.hp = Math.max(0, before - amount);
+  const applied = before - target.hp;
+  if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += applied;
+  return applied;
+}
+
 function partyAct(unit) {
   const trait = getBiomeTrait();
   const aliveEnemies = state.enemies.filter((e) => e.hp > 0);
@@ -647,9 +655,8 @@ function partyAct(unit) {
   }
   dmg = Math.max(2, Math.round(dmg * (unit.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) * (trait.allDmgTakenMult || 1)));
 
-  target.hp = Math.max(0, target.hp - dmg);
+  dealTrackedDamage(unit, target, dmg);
   target.hitFlash = 1;
-  if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += dmg;
   triggerAttackVisual(unit, target, true, isCrit ? "#ff922b" : "#ffd43b", unit.humanType === "kain" ? "#ff6b6b" : "#74c0fc", isCrit);
   state.floatTexts.push({ x: target.x, y: target.y - 52, text: `${prefix}-${dmg}`, color: isCrit ? "#ff922b" : "#ffd43b", life: 0.9 });
 
@@ -659,9 +666,8 @@ function partyAct(unit) {
     unit.hp = Math.min(unit.maxHp, unit.hp + shockVal);
     if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += shockVal;
     aliveEnemies.forEach((o) => {
-      o.hp = Math.max(0, o.hp - shockVal);
+      dealTrackedDamage(unit, o, shockVal);
       o.hitFlash = 1;
-      if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += shockVal;
       state.floatTexts.push({ x: o.x, y: o.y - 62, text: `⚡-${shockVal}`, color: "#74c0fc", life: 0.9 });
       checkMonsterDeath(o);
     });
@@ -686,9 +692,8 @@ function partyAct(unit) {
     const second = findClosestTarget(unit, aliveEnemies.filter((e) => e.id !== target.id));
     if (second) {
       const sdmg = Math.max(4, Math.round(dmg * 0.75));
-      second.hp = Math.max(0, second.hp - sdmg);
+      dealTrackedDamage(unit, second, sdmg);
       second.hitFlash = 1;
-      if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += sdmg;
       state.slashEffects.push({ x: second.x - 8, y: second.y - 6, dir: 1, color: "#fcc419", life: 1 });
       spawnHitSparks(second.x, second.y - 10, "#fcc419", 5);
       state.floatTexts.push({ x: second.x, y: second.y - 48, text: `💥-${sdmg}`, color: "#fcc419", life: 0.9 });
@@ -701,9 +706,8 @@ function partyAct(unit) {
     const ratio = hasPassive(unit, "res_nova") ? 0.75 : Math.min(0.65, 0.12 * splashStacks);
     const aoeDmg = Math.max(3, Math.round(dmg * ratio));
     aliveEnemies.filter((e) => e.id !== target.id).forEach((o) => {
-      o.hp = Math.max(0, o.hp - aoeDmg);
+      dealTrackedDamage(unit, o, aoeDmg);
       o.hitFlash = 1;
-      if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += aoeDmg;
       state.floatTexts.push({ x: o.x, y: o.y - 48, text: `✨-${aoeDmg}`, color: "#a5d8ff", life: 0.85 });
       checkMonsterDeath(o);
     });
@@ -749,11 +753,11 @@ function enemyAct(enemy) {
   target.hp = Math.max(0, target.hp - dmg);
   target.hitFlash = 1;
 
+  let reflectedDamage = 0;
   if (hasPassive(target, "res_fortress") && enemy.hp > 0) {
     const fRef = Math.max(10, Math.round(target.def * 2.8));
-    enemy.hp = Math.max(0, enemy.hp - fRef);
+    reflectedDamage += dealTrackedDamage(target, enemy, fRef);
     enemy.hitFlash = 1;
-    if (state.battleStats[target.id]) state.battleStats[target.id].dmg += fRef;
     state.floatTexts.push({ x: enemy.x, y: enemy.y - 50, text: `🛡️-${fRef}`, color: "#ffd43b", life: 0.9 });
     checkMonsterDeath(enemy);
   }
@@ -761,9 +765,8 @@ function enemyAct(enemy) {
   const fgStacks = getPassiveStacks(target, "aug_frostguard");
   if (fgStacks > 0 && enemy.hp > 0) {
     const fgDmg = Math.max(3, Math.round(target.def * 0.6 * fgStacks));
-    enemy.hp = Math.max(0, enemy.hp - fgDmg);
+    reflectedDamage += dealTrackedDamage(target, enemy, fgDmg);
     enemy.hitFlash = 1;
-    if (state.battleStats[target.id]) state.battleStats[target.id].dmg += fgDmg;
     state.floatTexts.push({ x: enemy.x, y: enemy.y - 44, text: `❄️-${fgDmg}`, color: "#74c0fc", life: 0.85 });
     checkMonsterDeath(enemy);
   }
@@ -774,6 +777,7 @@ function enemyAct(enemy) {
 
   state.floatTexts.push({ x: target.x, y: target.y - 50, text: `-${dmg}`, color: "#ff6b6b", life: 0.9 });
   renderPartyTab();
+  if (reflectedDamage > 0) renderDpsMeter();
 }
 
 function onBattleVictory() {
