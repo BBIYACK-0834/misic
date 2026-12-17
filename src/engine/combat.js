@@ -19,6 +19,7 @@ function spawnGroundDrop(ingId, x, y, isPrime = false) {
 
 function collectDrop(drop) {
   if (drop.collected) return;
+  if (drop.lunaBonusStage === state.stage) state.claimedLunaBonusStage = state.stage;
   drop.collected = true;
   drop.flyT = 0.01;
   sfx.play("pickup");
@@ -203,6 +204,7 @@ function startNewRun() {
 
   state.party = [instantiateHunter("bardo", 1, 1, 20)];
   state.bag = [];
+  state.claimedLunaBonusStage = null;
   state.groundDrops = [];
   state.projectiles = [];
   state.slashEffects = [];
@@ -790,10 +792,11 @@ function onBattleVictory() {
   const clearGold = Math.round((6 + Math.floor(state.stage / 4)) * getFloorTierMult() * (trait.goldMult || 1));
   state.gold += clearGold;
 
-  if (state.party.some((p) => p.humanType === "luna" && p.hp > 0)) {
+  if (state.claimedLunaBonusStage !== state.stage && state.party.some((p) => p.humanType === "luna" && p.hp > 0)) {
     const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
     const m = biome.monsters[Math.floor(Math.random() * biome.monsters.length)];
     spawnGroundDrop(m.dropTable.common, 620, 235);
+    state.groundDrops[state.groundDrops.length - 1].lunaBonusStage = state.stage;
   }
 
   const isBossClear = state.stage % 10 === 0;

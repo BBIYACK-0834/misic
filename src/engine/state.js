@@ -49,6 +49,7 @@ const state = {
   selectedHunterId: null,
   party: [],
   enemies: [],
+  claimedLunaBonusStage: null,
   groundDrops: [],
   projectiles: [],
   slashEffects: [],
@@ -198,6 +199,7 @@ function saveRunState() {
         biomeId: state.biomeId,
         party: state.party,
         bag: state.bag,
+        claimedLunaBonusStage: state.claimedLunaBonusStage,
         uidCounter: state.uidCounter,
         fallenCount: state.fallenCount,
       })
@@ -228,6 +230,9 @@ function loadRunState() {
     }
     return item;
   });
+  state.claimedLunaBonusStage =
+    Number.isInteger(s.claimedLunaBonusStage) && s.claimedLunaBonusStage === state.stage
+      ? s.claimedLunaBonusStage : null;
   state.uidCounter = s.uidCounter || 100;
   state.fallenCount = s.fallenCount || 0;
   return true;
