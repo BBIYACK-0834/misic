@@ -633,6 +633,8 @@ const INGREDIENTS = {
 };
 
 // Tag-Based Modest Stackable Dish Augments (Unlimited eating, stacks cleanly!)
+const DEEP_SEA_SPLASH_RADIUS = 152; // Twice the ordinary melee reach.
+
 const TAG_RECIPES = [
   {
     pair: ["crisp", "umami"],
@@ -723,8 +725,8 @@ const TAG_RECIPES = [
     shelfLife: 5,
     preserveType: "warm",
     basePrice: 48,
-    augment: { id: "aug_splash", label: "✨ 심해 파장(주변 12%×중첩)" },
-    desc: "🍲 장기 국물(⏳5 · 포만2): 공격 +5, 치명 +3%, 주변 적에게 12% 확산피해 (중첩 가능)",
+    augment: { id: "aug_splash", label: `✨ 심해 파장(명중점 ${DEEP_SEA_SPLASH_RADIUS}px 안 12%×중첩)` },
+    desc: `🍲 장기 국물(⏳5 · 포만2): 공격 +5, 치명 +3%, 명중점 ${DEEP_SEA_SPLASH_RADIUS}px 안 확산피해 12% (중첩 가능)`,
   },
   {
     pair: ["crisp", "rich"],
