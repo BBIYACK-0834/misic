@@ -334,7 +334,9 @@ function pulseBagTab() {
 }
 
 function getStackKey(item) {
-  if (item.isSpoiled) return `spoiled|${item.baseId || item.baseDishName || item.name}`;
+  if (item.isSpoiled) {
+    return item.isDish ? `spoiled|${item.baseId || item.baseDishName || item.name}` : "spoiled|raw#pool";
+  }
   return item.isDish
     ? `dish|${item.name}|${item.qualityLabel || ""}|${item.isPermanent ? "INF" : item.freshness}|${item.tierLv || 1}`
     : `raw|${item.baseId}|${item.freshness}|${item.tierLv || 1}|${item.isPrime ? "P" : "N"}`;
@@ -353,6 +355,8 @@ function normalizeBagStacks() {
   const merged = [];
   for (const item of state.bag) {
     if (item.qty <= 0) continue;
+    // Raw spoiled portions have identical disposal rules; cooked curses keep their own groups.
+    if (item.isSpoiled && !item.isDish) item.name = "상한 생재료";
     const key = getStackKey(item);
     if (map.has(key)) map.get(key).qty += item.qty;
     else {
