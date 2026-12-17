@@ -632,6 +632,9 @@ const INGREDIENTS = {
   },
 };
 
+const FROSTGUARD_FULL_STACKS = 4;
+const FROSTGUARD_LABEL = `❄️ 냉각 반격(중첩당 방어×0.6 · ${FROSTGUARD_FULL_STACKS} 초과 절반)`;
+
 // Tag-Based Modest Stackable Dish Augments (Unlimited eating, stacks cleanly!)
 const TAG_RECIPES = [
   {
@@ -738,8 +741,8 @@ const TAG_RECIPES = [
     shelfLife: 3,
     preserveType: "fresh",
     basePrice: 45,
-    augment: { id: "aug_frostguard", label: "❄️ 냉각 반격(피격 시 방어×0.6×중첩 반사)" },
-    desc: "🔥 단기 냉채(⏳3 · 포만2): HP +28, 방어 +4, 피격 시 적에게 방어 비례 냉각 반사 (중첩 가능)",
+    augment: { id: "aug_frostguard", label: FROSTGUARD_LABEL },
+    desc: "🔥 단기 냉채(⏳3 · 포만2): HP +28, 방어 +4, 피격 시 방어 비례 냉각 반사 (4중첩 초과부터 중첩당 효과 절반)",
   },
   {
     pair: ["crisp", "ferment"],

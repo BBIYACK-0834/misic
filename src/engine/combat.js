@@ -760,7 +760,9 @@ function enemyAct(enemy) {
 
   const fgStacks = getPassiveStacks(target, "aug_frostguard");
   if (fgStacks > 0 && enemy.hp > 0) {
-    const fgDmg = Math.max(3, Math.round(target.def * 0.6 * fgStacks));
+    const effectiveStacks = Math.min(FROSTGUARD_FULL_STACKS, fgStacks) +
+      Math.max(0, fgStacks - FROSTGUARD_FULL_STACKS) * 0.5;
+    const fgDmg = Math.max(3, Math.round(target.def * 0.6 * effectiveStacks));
     enemy.hp = Math.max(0, enemy.hp - fgDmg);
     enemy.hitFlash = 1;
     if (state.battleStats[target.id]) state.battleStats[target.id].dmg += fgDmg;

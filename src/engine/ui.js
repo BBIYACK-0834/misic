@@ -556,7 +556,9 @@ function renderPartyTab() {
               .map((ps) => {
                 const cls = ps.isPrismatic ? " prismatic" : ps.id.startsWith("aug_") ? " augment" : "";
                 const st = ps.stacks && ps.stacks > 1 ? ` ×${ps.stacks}` : "";
-                return `<span class="p-chip${cls}">${ps.label}${st}</span>`;
+                // Old saves keep their old chip text; display the current balance rule.
+                const label = ps.id === "aug_frostguard" ? FROSTGUARD_LABEL : ps.label;
+                return `<span class="p-chip${cls}">${label}${st}</span>`;
               })
               .join("")
           : ""
