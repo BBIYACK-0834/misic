@@ -61,15 +61,15 @@ const SURVIVAL_EVENTS = [
     tag: "☀️ 재난 이벤트",
     icon: "☀️",
     title: "이상 폭염 경보! (3일치 부패 위기)",
-    desc: "갑작스러운 열파가 덮쳤습니다! 영구 보존이 아닌 재료·요리가 한꺼번에 3일치나 상합니다!",
+    desc: "갑작스러운 열파가 덮쳤습니다! 생재료 유통기한이 3일 줄어듭니다. 완성 요리는 이번 폭염의 영향을 받지 않습니다.",
     choices: [
       {
         title: "그냥 버티기 (유통기한 -3!)",
-        sub: "유한 음식 유통기한 -3 (영구 요리는 안전 · 상한 음식은 저주 칸!)",
+        sub: "생재료 유통기한 -3 (완성 요리는 안전 · 상한 재료는 저주 칸!)",
         run: () => {
           const spoiled = [];
           state.bag.forEach((item) => {
-            if (item.isPermanent || item.isSpoiled) return;
+            if (item.isDish || item.isPermanent || item.isSpoiled) return;
             item.freshness -= 3;
             if (item.freshness <= 0) {
               convertToSpoiled(item);
@@ -83,16 +83,16 @@ const SURVIVAL_EVENTS = [
       },
       {
         title: "얼음 협곡까지 강행군 (HP -18%)",
-        sub: "파티 체력 소모로 유통기한 감소 -1로 방어",
+        sub: "파티 체력 소모로 생재료 유통기한 감소를 -1로 줄임",
         run: () => {
           state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.18))));
           state.bag.forEach((item) => {
-            if (item.isPermanent || item.isSpoiled) return;
+            if (item.isDish || item.isPermanent || item.isSpoiled) return;
             item.freshness -= 1;
             if (item.freshness <= 0) convertToSpoiled(item);
           });
           normalizeBagStacks();
-          return "🧊 강행군으로 폭염 피해를 최소화했습니다! (HP -18%, 유통기한 -1)";
+          return "🧊 강행군으로 폭염 피해를 최소화했습니다! (HP -18%, 생재료 유통기한 -1)";
         },
       },
     ],
