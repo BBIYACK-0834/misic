@@ -313,11 +313,19 @@ function getPassiveStacks(u, id) {
   return p ? p.stacks || 1 : 0;
 }
 
+function getPassivePower(u, id) {
+  const p = getPassive(u, id);
+  return p ? (p.stacks || 1) + (p.bonusStacks || 0) : 0;
+}
+
 function addOrStackPassive(u, passiveObj) {
   if (!u.passives) u.passives = [];
   const existing = u.passives.find((p) => p.id === passiveObj.id);
   if (existing) {
     existing.stacks = (existing.stacks || 1) + (passiveObj.stacks || 1);
+    if (passiveObj.bonusStacks) {
+      existing.bonusStacks = +((existing.bonusStacks || 0) + passiveObj.bonusStacks).toFixed(2);
+    }
   } else {
     u.passives.push({ ...passiveObj, stacks: passiveObj.stacks || 1 });
   }

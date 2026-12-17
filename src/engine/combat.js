@@ -491,8 +491,8 @@ function stepCombat(dt) {
       p.isWalking = false;
       const swift = hasPassive(p, "leg_swift") ? 1.25 : 1;
       const stormSpd = hasPassive(p, "res_storm") ? 1.35 : 1;
-      const hasteStacks = getPassiveStacks(p, "aug_haste");
-      const hasteMult = hasteStacks > 0 ? 1 + Math.min(5, p.hitCount || 0) * 0.03 * hasteStacks : 1;
+      const hastePower = getPassivePower(p, "aug_haste");
+      const hasteMult = 1 + Math.min(5, p.hitCount || 0) * 0.03 * hastePower;
       const rangedSpd = p.rangeType === "ranged" ? (trait.rangedSpdMult || 1) : 1;
       const slow = p.upsetStomach ? 0.72 : 1;
       p.atb += rate * p.spd * swift * stormSpd * hasteMult * globalSpdMult * rangedSpd * slow;

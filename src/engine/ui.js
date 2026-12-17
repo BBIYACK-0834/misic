@@ -299,7 +299,9 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   member.eaten += 1;
 
   if (food.augment) {
-    addOrStackPassive(member, food.augment);
+    // Only soda's haste potency scales; keep portions and all other augment rules intact.
+    const bonusStacks = food.augment.id === "aug_haste" ? +(foodMult - 1).toFixed(2) : 0;
+    addOrStackPassive(member, bonusStacks > 0 ? { ...food.augment, bonusStacks } : food.augment);
   }
 
   consumeOneFromStack(foodUid);
@@ -555,6 +557,10 @@ function renderPartyTab() {
           ? p.passives
               .map((ps) => {
                 const cls = ps.isPrismatic ? " prismatic" : ps.id.startsWith("aug_") ? " augment" : "";
+                if (ps.id === "aug_haste" && ps.bonusStacks > 0) {
+                  const perHit = Math.round(getPassivePower(p, ps.id) * 300) / 100;
+                  return `<span class="p-chip${cls}">💨 질풍 가속 (공격당 +${perHit}% · 최대 5회 · ${ps.stacks}접시)</span>`;
+                }
                 const st = ps.stacks && ps.stacks > 1 ? ` ×${ps.stacks}` : "";
                 return `<span class="p-chip${cls}">${ps.label}${st}</span>`;
               })
