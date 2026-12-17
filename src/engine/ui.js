@@ -336,7 +336,7 @@ function openInheritModal(newHunterId) {
     return;
   }
 
-  el.inheritTitle.textContent = `[${newTpl.name}]에게 누구의 미식을 계승할까요? (${inheritCost}G)`;
+  el.inheritTitle.textContent = `[${newTpl.name}]에게 누구의 미식을 계승할까요? (${inheritCost}G · 잃은 체력 비율의 절반 회복)`;
   el.inheritList.innerHTML = "";
 
   state.party.forEach((oldH) => {
@@ -384,6 +384,11 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
   const freshNew = instantiateHunter(newHunterId, oldH.gridCol, oldH.gridRow, cost);
   freshNew.maxHp = Math.max(40, freshNew.maxHp + inhHp);
   freshNew.hp = freshNew.maxHp;
+  // A living heir takes on half of the donor's missing-HP percentage.
+  if (oldH.hp > 0) {
+    const remaining = Math.min(1, oldH.hp / oldH.maxHp);
+    freshNew.hp = Math.max(1, Math.floor(freshNew.maxHp * (0.5 + remaining * 0.5)));
+  }
   freshNew.atk = Math.max(6, freshNew.atk + inhAtk);
   freshNew.def = Math.max(0, freshNew.def + inhDef);
   freshNew.spd = +Math.max(0.55, Math.min(2.4, freshNew.spd + inhSpd)).toFixed(2);
