@@ -4,6 +4,7 @@ const STORAGE_CODEX_KEY = "gourmet_rogue_codex_v5";
 const STORAGE_RESONANCE_KEY = "gourmet_rogue_resonance_v5";
 const STORAGE_COURSE_KEY = "gourmet_rogue_course_v5";
 const STORAGE_RUN_KEY = "gourmet_rogue_run_v6";
+const STORAGE_ENDLESS_CLEAR_KEY = "gourmet_rogue_endless_best_clear_v1";
 
 const MAX_BAG_SLOTS = 8;
 const MAX_FULLNESS = 2;
@@ -27,8 +28,25 @@ function loadJSON(key, fallback) {
   return fallback;
 }
 
+function loadEndlessBestClear() {
+  const floor = loadJSON(STORAGE_ENDLESS_CLEAR_KEY, 0);
+  return Number.isSafeInteger(floor) && floor > 0 ? floor : 0;
+}
+
+function recordEndlessClear(floor) {
+  if (state.mode !== "endless" || !Number.isSafeInteger(floor) || floor < 1) return;
+  const stored = loadEndlessBestClear();
+  state.endlessBestClear = Math.max(state.endlessBestClear, stored, floor);
+  if (state.endlessBestClear > stored) {
+    try {
+      localStorage.setItem(STORAGE_ENDLESS_CLEAR_KEY, JSON.stringify(state.endlessBestClear));
+    } catch (_) {}
+  }
+}
+
 const state = {
   mode: "classic",
+  endlessBestClear: loadEndlessBestClear(),
   stage: 1,
   maxStages: CLASSIC_MAX_FLOOR,
   autoAdvance: false,
