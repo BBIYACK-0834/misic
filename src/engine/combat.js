@@ -733,7 +733,6 @@ function enemyAct(enemy) {
   const effDef = Math.max(0, target.def + (trait.allDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0));
   let dmg = Math.max(3, effEnemyAtk - effDef + Math.floor(Math.random() * 4 - 2));
   const fortifyStacks = getPassiveStacks(target, "aug_fortify");
-  if (fortifyStacks > 0) dmg = Math.max(2, dmg - 2 * fortifyStacks);
   if (hasPassive(target, "res_fortress")) dmg = Math.max(2, Math.round(dmg * 0.65));
   else if (hasPassive(target, "leg_armor")) dmg = Math.max(2, Math.round(dmg * 0.75));
   dmg = Math.max(
@@ -746,6 +745,8 @@ function enemyAct(enemy) {
     )
   );
 
+  // Fortify is a flat reduction after percentage modifiers, before any absorption.
+  if (fortifyStacks > 0) dmg = Math.max(2, dmg - 2 * fortifyStacks);
   target.hp = Math.max(0, target.hp - dmg);
   target.hitFlash = 1;
 
