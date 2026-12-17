@@ -50,3 +50,4 @@
 | FB-043 | OPEN | Balance | 약탈단의 무작위 손실 확률을 재료 수량에 비례 | `dot/fb-043-quantity-weighted-raider-loss` | [FB-043.md](FB-043.md) |
 | FB-044 | OPEN | Balance | 브람의 기본 추가타를 첫 대상 주변으로 제한하는 비교안 | `dot/fb-044-bram-group-cleave` | [FB-044.md](FB-044.md) |
 | FB-045 | OPEN | Balance | 같은 층 재전투에서 클리어 골드 중복 지급 방지 | `dot/fb-045-once-per-floor-clear-gold` | [FB-045.md](FB-045.md) |
+| FB-046 | OPEN | Balance | 승리 정산 동안 상한 음식 섭취를 보류 | `dot/fb-046-spoiled-feed-after-settlement` | [FB-046.md](FB-046.md) |
