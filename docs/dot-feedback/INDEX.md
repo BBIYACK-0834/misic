@@ -67,3 +67,4 @@
 | FB-060 | OPEN | Balance | 무덤 성공 보상 일반과 특상 비교 | `dot/fb-060-tomb-prime-rewards` | [FB-060.md](FB-060.md) |
 | FB-061 | OPEN | Balance | 계승 완전회복과 잃은 체력 비율 절반 회복 비교 | `dot/fb-061-limit-inheritance-refill` | [FB-061.md](FB-061.md) |
 | FB-062 | OPEN | Balance | 흔들림 난수 분리로 전투 비교 재현성 개선 | `dot/fb-062-isolate-camera-shake-rng` | [FB-062.md](FB-062.md) |
+| FB-063 | OPEN | Balance | 세린 단독 회복 정체 시 제한 공격 허용 | `dot/fb-063-serin-solo-stall` | [FB-063.md](FB-063.md) |
