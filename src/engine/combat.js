@@ -83,14 +83,22 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
 
   if (isBossFloor && subWave === getSubWaveCount(stageNum)) {
     const milestone = MILESTONE_BOSSES[stageNum];
-    const bossTpl = milestone || AREA_BOSS_BASE;
+    // Reuse the authored encounter kits without resetting the Endless HP or ATK curve.
+    const repeatedMilestone = state.mode === "endless" && isMajorBoss && stageNum > CLASSIC_MAX_FLOOR
+      ? MILESTONE_BOSSES[((stageNum - 1) % CLASSIC_MAX_FLOOR) + 1]
+      : null;
+    const bossTpl = milestone || repeatedMilestone || AREA_BOSS_BASE;
     const bossHp = milestone
       ? milestone.hp
       : Math.round(AREA_BOSS_BASE.hp * (0.45 + stageNum * 0.045));
     const bossAtk = milestone
       ? milestone.atk
       : Math.round(AREA_BOSS_BASE.atk * (0.55 + stageNum * 0.025));
-    const bossName = milestone ? milestone.name : `🔥 [${stageNum}F 구역보스] ${biome.name.split(" ").pop()} 수호수`;
+    const bossName = milestone
+      ? milestone.name
+      : repeatedMilestone
+        ? repeatedMilestone.name.replace(/\[\d+F (?:최종|대)보스\]/, `[${stageNum}F 대보스]`)
+        : `🔥 [${stageNum}F 구역보스] ${biome.name.split(" ").pop()} 수호수`;
 
     const list = [
       {
