@@ -73,3 +73,4 @@
 | FB-066 | OPEN | Balance | 브람 추가타에 두 번째 적 방어력 적용 | `dot/fb-066-bram-secondary-armor` | [FB-066.md](FB-066.md) |
 | FB-067 | OPEN | Balance | 상점 후보 4명일 때 같은 갱신 결과 방지 | `dot/fb-067-single-unseen-reroll` | [FB-067.md](FB-067.md) |
 | FB-068 | OPEN | Balance | 루나 승리 보너스 층별 중복 수령 차단 | `dot/fb-068-once-per-floor-luna-bonus` | [FB-068.md](FB-068.md) |
+| FB-069 | OPEN | Balance | 독항체의 무덤 독가스 면역 비교 | `dot/fb-069-tomb-gas-antibody` | [FB-069.md](FB-069.md) |
