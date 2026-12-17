@@ -91,3 +91,4 @@
 | FB-084 | OPEN | Balance | 이상 폭염의 부패를 생재료에만 적용 비교 | `dot/fb-084-heatwave-raw-only` | [FB-084.md](FB-084.md) |
 | FB-085 | OPEN | Balance | 클래식 최종 반격 동시 전멸의 클리어 인정 비교 | `dot/fb-085-final-retaliation-clear` | [FB-085.md](FB-085.md) |
 | FB-086 | OPEN | Balance | 냉각 반격 4중첩 초과 효율 감소 비교 | `dot/fb-086-frostguard-diminishing-stacks` | [FB-086.md](FB-086.md) |
+| FB-087 | OPEN | Balance | 전투 중 계승의 현재 위치 유지와 후퇴 효과 비교 | `dot/fb-087-midbattle-inheritance-position` | [FB-087.md](FB-087.md) |
