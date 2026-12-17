@@ -581,7 +581,9 @@ function partyAct(unit) {
   if (unit.humanType === "serin") {
     const hurt = [...aliveParty].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
     if (hurt && hurt.hp / hurt.maxHp < 0.72) {
-      const heal = Math.round(unit.atk * 1.7 * (trait.healMult || 1));
+      // Apply unconditional terrain ATK, not damage-only or conditional attack modifiers.
+      const healAtk = Math.round(unit.atk * (trait.allAtkMult || 1) * (trait.partyAtkMult || 1));
+      const heal = Math.round(healAtk * 1.7 * (trait.healMult || 1));
       hurt.hp = Math.min(hurt.maxHp, hurt.hp + heal);
       if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += heal;
       sfx.play("pickup");
