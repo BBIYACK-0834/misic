@@ -52,3 +52,4 @@
 | FB-045 | OPEN | Balance | 같은 층 재전투에서 클리어 골드 중복 지급 방지 | `dot/fb-045-once-per-floor-clear-gold` | [FB-045.md](FB-045.md) |
 | FB-046 | OPEN | Balance | 승리 정산 동안 상한 음식 섭취를 보류 | `dot/fb-046-spoiled-feed-after-settlement` | [FB-046.md](FB-046.md) |
 | FB-047 | OPEN | Balance | 전투 미터는 실제 회복된 HP만 집계 | `dot/fb-047-effective-healing-meter` | [FB-047.md](FB-047.md) |
+| FB-048 | OPEN | Balance | 미나의 파티 회복을 최대 HP 증가 뒤 적용 | `dot/fb-048-mina-heal-after-max-hp` | [FB-048.md](FB-048.md) |
