@@ -55,3 +55,4 @@
 | FB-048 | OPEN | Balance | 미나의 파티 회복을 최대 HP 증가 뒤 적용 | `dot/fb-048-mina-heal-after-max-hp` | [FB-048.md](FB-048.md) |
 | FB-049 | OPEN | Balance | 폭풍 연격의 치명타와 공속 중첩 제거 비교 | `dot/fb-049-storm-upgrades-own-legacies` | [FB-049.md](FB-049.md) |
 | FB-050 | OPEN | Balance | 클래식 200F 결과에 클리어 골드와 전사자 반영 | `dot/fb-050-classic-finale-settlement` | [FB-050.md](FB-050.md) |
+| FB-051 | OPEN | Balance | 새 풀코스 등록은 음식 종류당 한 칸으로 제한 | `dot/fb-051-unique-full-course-food` | [FB-051.md](FB-051.md) |
