@@ -618,34 +618,31 @@ function partyAct(unit) {
     0,
     target.def + (trait.allDefDelta || 0) + (trait.enemyDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0)
   );
-  let dmg = Math.max(4, effAtk - effEnemyDef + Math.floor(Math.random() * 5 - 2));
+  const baseDmg = Math.max(4, effAtk - effEnemyDef + Math.floor(Math.random() * 5 - 2));
   const execStacks = getPassiveStacks(unit, "aug_execute");
-  if (execStacks > 0 && target.hp / target.maxHp <= 0.4) {
-    dmg = Math.round(dmg * (1 + 0.18 * execStacks));
-  }
-  let prefix = "";
+  const canExecute = (victim) => execStacks > 0 && victim.hp / victim.maxHp <= 0.4;
+  const primaryExecute = canExecute(target);
 
   let critChance = (unit.crit || 0.05) + (trait.partyCrit || 0) + (unit.rangeType === "ranged" ? (trait.rangedCrit || 0) : 0);
   if (hasPassive(unit, "leg_crit")) critChance += 0.18;
-  if (hasPassive(unit, "res_storm")) critChance += 0.25;
+  const storm = hasPassive(unit, "res_storm");
+  if (storm) critChance += 0.25;
 
-  let isCrit = false;
-  if (Math.random() < Math.min(0.9, critChance)) {
-    isCrit = true;
-    const critMult = (hasPassive(unit, "res_storm") ? 2.4 : 1.8) + (trait.critMultBonus || 0);
-    dmg = Math.round(dmg * critMult);
-    const pierceStacks = getPassiveStacks(unit, "aug_pierce");
-    if (pierceStacks > 0) dmg += 6 * pierceStacks;
-    prefix = hasPassive(unit, "res_storm") ? "⚡" : "💥";
-  }
-
-  if (hasPassive(unit, "res_nova")) {
-    dmg += 24;
-    prefix = prefix || "🌋";
-  } else if (hasPassive(unit, "leg_burn")) {
-    dmg += 12;
-  }
-  dmg = Math.max(2, Math.round(dmg * (unit.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) * (trait.allDmgTakenMult || 1)));
+  const isCrit = Math.random() < Math.min(0.9, critChance);
+  const critMult = (storm ? 2.4 : 1.8) + (trait.critMultBonus || 0);
+  const pierceStacks = getPassiveStacks(unit, "aug_pierce");
+  const nova = hasPassive(unit, "res_nova");
+  const fixedDmg = nova ? 24 : (hasPassive(unit, "leg_burn") ? 12 : 0);
+  const prefix = isCrit ? (storm ? "⚡" : "💥") : (nova ? "🌋" : "");
+  const damageWithExecution = (execute) => {
+    let hit = execute ? Math.round(baseDmg * (1 + 0.18 * execStacks)) : baseDmg;
+    if (isCrit) {
+      hit = Math.round(hit * critMult);
+      if (pierceStacks > 0) hit += 6 * pierceStacks;
+    }
+    return Math.max(2, Math.round((hit + fixedDmg) * (unit.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) * (trait.allDmgTakenMult || 1)));
+  };
+  const dmg = damageWithExecution(primaryExecute);
 
   target.hp = Math.max(0, target.hp - dmg);
   target.hitFlash = 1;
@@ -685,7 +682,10 @@ function partyAct(unit) {
   if (unit.humanType === "bram" && aliveEnemies.length > 1) {
     const second = findClosestTarget(unit, aliveEnemies.filter((e) => e.id !== target.id));
     if (second) {
-      const sdmg = Math.max(4, Math.round(dmg * 0.75));
+      // Do not transfer the first victim's execution threshold to the innate cleave.
+      const secondaryExecute = second.hp > 0 ? canExecute(second) : primaryExecute;
+      const secondHitBase = secondaryExecute === primaryExecute ? dmg : damageWithExecution(secondaryExecute);
+      const sdmg = Math.max(4, Math.round(secondHitBase * 0.75));
       second.hp = Math.max(0, second.hp - sdmg);
       second.hitFlash = 1;
       if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += sdmg;
