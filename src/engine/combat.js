@@ -577,11 +577,15 @@ function partyAct(unit) {
   const aliveEnemies = state.enemies.filter((e) => e.hp > 0);
   const aliveParty = state.party.filter((p) => p.hp > 0);
   if (aliveEnemies.length === 0) return;
+  const fermentStacks = getPassiveStacks(unit, "aug_ferment");
+  const fermentAtkMult = fermentStacks > 0 && hasPassive(unit, "antibody") ? 1 + 0.1 * fermentStacks : 1;
 
   if (unit.humanType === "serin") {
     const hurt = [...aliveParty].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
     if (hurt && hurt.hp / hurt.maxHp < 0.72) {
-      const heal = Math.round(unit.atk * 1.7 * (trait.healMult || 1));
+      // The stew/antibody synergy raises Serin's healing ATK before the skill multiplier.
+      const healAtk = fermentAtkMult > 1 ? Math.round(unit.atk * fermentAtkMult) : unit.atk;
+      const heal = Math.round(healAtk * 1.7 * (trait.healMult || 1));
       hurt.hp = Math.min(hurt.maxHp, hurt.hp + heal);
       if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += heal;
       sfx.play("pickup");
@@ -602,10 +606,7 @@ function partyAct(unit) {
   if (pressureStacks > 0 && unit.hp / unit.maxHp >= 0.8) {
     effAtk = Math.round(effAtk * (1 + 0.12 * pressureStacks));
   }
-  const fermentStacks = getPassiveStacks(unit, "aug_ferment");
-  if (fermentStacks > 0 && hasPassive(unit, "antibody")) {
-    effAtk = Math.round(effAtk * (1 + 0.1 * fermentStacks));
-  }
+  if (fermentAtkMult > 1) effAtk = Math.round(effAtk * fermentAtkMult);
   effAtk = Math.round(
     effAtk *
       (trait.allAtkMult || 1) *
