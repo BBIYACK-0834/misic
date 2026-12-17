@@ -776,18 +776,33 @@ function enemyAct(enemy) {
   renderPartyTab();
 }
 
+function removeFallenHunters() {
+  const fallen = state.party.filter((p) => p.hp <= 0);
+  if (fallen.length > 0) {
+    state.fallenCount += fallen.length;
+    state.party = state.party.filter((p) => p.hp > 0);
+    if (state.selectedHunterId && !state.party.some((p) => p.id === state.selectedHunterId)) {
+      state.selectedHunterId = state.party[0]?.id || null;
+    }
+  }
+  return fallen;
+}
+
 function onBattleVictory() {
+  const trait = getBiomeTrait();
+  const clearGold = Math.round((6 + Math.floor(state.stage / 4)) * getFloorTierMult() * (trait.goldMult || 1));
   if (state.mode === "classic" && state.stage >= CLASSIC_MAX_FLOOR) {
+    // Include the last payout in the final score without creating a post-game purse.
+    const finalGold = state.gold + clearGold;
+    removeFallenHunters();
     state.phase = "ended";
     state.discoveredDishes.add("결정수 보석육");
     localStorage.setItem(STORAGE_CODEX_KEY, JSON.stringify([...state.discoveredDishes]));
     sfx.play("cook");
-    showEndModal(true);
+    showEndModal(true, finalGold);
     return;
   }
 
-  const trait = getBiomeTrait();
-  const clearGold = Math.round((6 + Math.floor(state.stage / 4)) * getFloorTierMult() * (trait.goldMult || 1));
   state.gold += clearGold;
 
   if (state.party.some((p) => p.humanType === "luna" && p.hp > 0)) {
@@ -802,14 +817,7 @@ function onBattleVictory() {
     state.groundDrops.forEach((d) => {
       if (!d.collected) collectDrop(d);
     });
-    const fallen = state.party.filter((p) => p.hp <= 0);
-    if (fallen.length > 0) {
-      state.fallenCount += fallen.length;
-      state.party = state.party.filter((p) => p.hp > 0);
-      if (state.selectedHunterId && !state.party.some((p) => p.id === state.selectedHunterId)) {
-        state.selectedHunterId = state.party[0]?.id || null;
-      }
-    }
+    const fallen = removeFallenHunters();
     if (state.party.length === 0) {
       state.phase = "ended";
       showEndModal(false);
