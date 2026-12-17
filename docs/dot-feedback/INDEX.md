@@ -71,3 +71,4 @@
 | FB-064 | OPEN | Balance | 불러오기 전사 정산으로 영입 비용 정상화 | `dot/fb-064-settle-reloaded-casualties` | [FB-064.md](FB-064.md) |
 | FB-065 | OPEN | Balance | 일반 층 보장 재료의 마지막 적 편중 완화 | `dot/fb-065-ordinary-guaranteed-loot-mix` | [FB-065.md](FB-065.md) |
 | FB-066 | OPEN | Balance | 브람 추가타에 두 번째 적 방어력 적용 | `dot/fb-066-bram-secondary-armor` | [FB-066.md](FB-066.md) |
+| FB-067 | OPEN | Balance | 상점 후보 4명일 때 같은 갱신 결과 방지 | `dot/fb-067-single-unseen-reroll` | [FB-067.md](FB-067.md) |
