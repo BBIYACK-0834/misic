@@ -236,6 +236,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   let defGain = Math.round((food.def || 0) * foodMult);
   let spdGain = +((food.spdDelta || 0) * foodMult).toFixed(2);
   let critGain = +((food.critDelta || 0) * foodMult).toFixed(3);
+  let minaHeal = 0;
   let syn = isPeak ? ` [✨숙성완성 ×${peakMult}!]` : "";
   if (fermentEnvMult > 1) syn += ` [🍄포자발효+${Math.round((fermentEnvMult - 1) * 100)}%]`;
 
@@ -246,8 +247,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   } else if (member.humanType === "mina" && food.isDish) {
     hpGain = Math.round(hpGain * 1.35);
     atkGain = Math.round(atkGain * 1.35);
-    const minaHeal = Math.round(25 * healMult);
-    state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + minaHeal); });
+    minaHeal = Math.round(25 * healMult);
     syn += ` [🍳셰프×1.35+파티힐+${minaHeal}]`;
   } else if (member.humanType === "serin" && food.cat === "ferment") {
     hpGain = Math.round(hpGain * 1.4);
@@ -267,6 +267,10 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
 
   member.maxHp = Math.max(40, member.maxHp + hpGain);
   member.hp = Math.max(1, Math.min(member.maxHp, member.hp));
+  if (minaHeal > 0) {
+    // Let the diner benefit from the party heal against the new maximum HP.
+    state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + minaHeal); });
+  }
 
   let healLog = "";
   if (food.partyHealPct > 0) {
