@@ -53,3 +53,4 @@
 | FB-046 | OPEN | Balance | 승리 정산 동안 상한 음식 섭취를 보류 | `dot/fb-046-spoiled-feed-after-settlement` | [FB-046.md](FB-046.md) |
 | FB-047 | OPEN | Balance | 전투 미터는 실제 회복된 HP만 집계 | `dot/fb-047-effective-healing-meter` | [FB-047.md](FB-047.md) |
 | FB-048 | OPEN | Balance | 미나의 파티 회복을 최대 HP 증가 뒤 적용 | `dot/fb-048-mina-heal-after-max-hp` | [FB-048.md](FB-048.md) |
+| FB-049 | OPEN | Balance | 폭풍 연격의 치명타와 공속 중첩 제거 비교 | `dot/fb-049-storm-upgrades-own-legacies` | [FB-049.md](FB-049.md) |
