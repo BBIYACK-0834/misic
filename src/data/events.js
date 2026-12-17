@@ -20,7 +20,7 @@ const SURVIVAL_EVENTS = [
     choices: [
       {
         title: "식재료 1개 던져주고 도망치기",
-        sub: "상한 음식이 있으면 우선 던짐! (없으면 식재료 1개 상실)",
+        sub: "상한 음식 우선. 없으면 지금 판매가가 가장 낮은 음식 1개를 던짐.",
         run: () => {
           const spoiled = state.bag.find((x) => x.isSpoiled);
           if (spoiled) {
@@ -28,7 +28,7 @@ const SURVIVAL_EVENTS = [
             sfx.play("cook");
             return `🤣 [${spoiled.icon} ${spoiled.name}]을(를) 던져주자 도굴단이 배탈이 나 도망쳤습니다!!`;
           }
-          const lost = removeRandomOneFromBag();
+          const lost = removeRandomOneFromBag(false, { cheapest: true });
           if (lost) {
             sfx.play("rot");
             return `😢 [${lost.icon} ${lost.name}] 1개를 던져주고 무사히 빠져나왔습니다.`;

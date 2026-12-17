@@ -498,9 +498,14 @@ function consumeOneFromStack(uid) {
   return item;
 }
 
-function removeRandomOneFromBag(rawOnly = false) {
-  const cands = rawOnly ? state.bag.filter((x) => !x.isDish && !x.isSpoiled) : state.bag;
+function removeRandomOneFromBag(rawOnly = false, { cheapest = false } = {}) {
+  let cands = rawOnly ? state.bag.filter((x) => !x.isDish && !x.isSpoiled) : state.bag;
   if (cands.length === 0) return null;
+  if (cheapest) {
+    const prices = cands.map(getSellPrice);
+    const low = Math.min(...prices);
+    cands = cands.filter((_, i) => prices[i] === low);
+  }
   const pick = cands[Math.floor(Math.random() * cands.length)];
   consumeOneFromStack(pick.uid);
   return pick;
