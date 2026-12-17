@@ -922,10 +922,28 @@ el.btnReset.addEventListener("click", () => {
 });
 el.btnModalReset.addEventListener("click", startNewRun);
 
+function resumeSavedCamp() {
+  const fallen = state.party.filter((hunter) => hunter.hp <= 0);
+  state.fallenCount += fallen.length;
+  if (fallen.length === state.party.length) {
+    // An in-battle save can catch the last knockout before the next combat tick.
+    // Keep the defeated roster visible in the normal end screen.
+    state.phase = "ended";
+    showEndModal(false);
+    return;
+  }
+  if (fallen.length > 0) {
+    state.party = state.party.filter((hunter) => hunter.hp > 0);
+    saveRunState(); // Persist the count with the removed slots, even before a camp modal.
+  }
+  enterPrepStage(state.stage);
+  const note = fallen.length ? ` · 💀 전사 ${fallen.length}명 정산` : "";
+  setLog(`💾 저장된 ${state.stage}F부터 이어서 시작합니다!${note}`);
+}
+
 // Boot
 if (loadRunState()) {
-  enterPrepStage(state.stage);
-  setLog(`💾 저장된 ${state.stage}F부터 이어서 시작합니다!`);
+  resumeSavedCamp();
 } else {
   startNewRun();
 }
