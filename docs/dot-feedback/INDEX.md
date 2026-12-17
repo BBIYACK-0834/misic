@@ -88,3 +88,4 @@
 | FB-081 | OPEN | Balance | 독항체 발효 찜의 공격력 보너스를 세린 회복에도 적용 비교 | `dot/fb-081-antibody-stew-serin-heal` | [FB-081.md](FB-081.md) |
 | FB-082 | OPEN | Balance | 배속과 화면 프레임이 전투 결과에 미치는 영향 제거 | `dot/fb-082-fixed-combat-ticks` | [FB-082.md](FB-082.md) |
 | FB-083 | OPEN | Balance | 전투 중 배탈의 공속 페널티를 다음 층에 적용 | `dot/fb-083-next-floor-spoiled-slow` | [FB-083.md](FB-083.md) |
+| FB-084 | OPEN | Balance | 이상 폭염의 부패를 생재료에만 적용 비교 | `dot/fb-084-heatwave-raw-only` | [FB-084.md](FB-084.md) |
