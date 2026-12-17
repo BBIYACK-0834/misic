@@ -34,6 +34,16 @@ function collectDrop(drop) {
   addIngredientToBag(drop.ingId, !!drop.isPrime);
 }
 
+function collectRemainingStageDrops() {
+  const pending = state.groundDrops.filter((drop) => !drop.collected);
+  const slots = MAX_BAG_SLOTS - state.bag.length;
+  if (slots > 0 && pending.length > slots) {
+    // Favor premium drops only when they might compete for a last free slot.
+    pending.sort((a, b) => Number(!!b.isPrime) - Number(!!a.isPrime));
+  }
+  pending.forEach(collectDrop);
+}
+
 function spawnHitSparks(x, y, color, count = 6) {
   for (let i = 0; i < count; i++) {
     const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
@@ -799,9 +809,7 @@ function onBattleVictory() {
   const isBossClear = state.stage % 10 === 0;
   state.phase = "transition";
   setTimeout(() => {
-    state.groundDrops.forEach((d) => {
-      if (!d.collected) collectDrop(d);
-    });
+    collectRemainingStageDrops();
     const fallen = state.party.filter((p) => p.hp <= 0);
     if (fallen.length > 0) {
       state.fallenCount += fallen.length;
