@@ -93,3 +93,4 @@
 | FB-086 | OPEN | Balance | 냉각 반격 4중첩 초과 효율 감소 비교 | `dot/fb-086-frostguard-diminishing-stacks` | [FB-086.md](FB-086.md) |
 | FB-087 | OPEN | Balance | 전투 중 계승의 현재 위치 유지와 후퇴 효과 비교 | `dot/fb-087-midbattle-inheritance-position` | [FB-087.md](FB-087.md) |
 | FB-088 | OPEN | Balance | 발광 심해 스튜 파장의 명중점 반경 비교 | `dot/fb-088-local-deep-sea-splash` | [FB-088.md](FB-088.md) |
+| FB-089 | OPEN | Balance | 생재료 판매 후에도 풀코스 등록 자격 유지 | `dot/fb-089-remember-course-ingredients` | [FB-089.md](FB-089.md) |
