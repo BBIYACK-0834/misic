@@ -191,6 +191,11 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     return;
   }
 
+  if (food.isSpoiled && state.phase === "transition") {
+    setLog("🤢 승리 정산이 끝나면 상한 음식을 먹일 수 있습니다.");
+    return;
+  }
+
   const costFullness = food.isDish ? 2 : 1;
   if (member.fullness + costFullness > MAX_FULLNESS) {
     sfx.play("rot");
