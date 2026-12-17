@@ -82,3 +82,4 @@
 | FB-075 | OPEN | Balance | 풀코스 4세트 완성 층에 무료 리롤 지급 | `dot/fb-075-current-prep-course-reroll` | [FB-075.md](FB-075.md) |
 | FB-076 | OPEN | Balance | 브람 추가타의 처형을 두 번째 적 체력으로 판정 | `dot/fb-076-bram-secondary-execution` | [FB-076.md](FB-076.md) |
 | FB-077 | OPEN | Balance | 도굴단 도망 선택의 최저가 식재료 소모 비교 | `dot/fb-077-cheap-raider-surrender` | [FB-077.md](FB-077.md) |
+| FB-078 | OPEN | Balance | 무한 모드 최고 클리어 층 별도 보존 | `dot/fb-078-endless-cleared-floor-record` | [FB-078.md](FB-078.md) |
