@@ -77,3 +77,4 @@
 | FB-070 | OPEN | Balance | 일반층 대형 무리의 근접 원거리 극단 완화 비교 | `dot/fb-070-ordinary-pack-variety` | [FB-070.md](FB-070.md) |
 | FB-071 | OPEN | Balance | 발효 찜 완숙 시 전투 흡혈 강화 비교 | `dot/fb-071-aged-stew-lifesteal` | [FB-071.md](FB-071.md) |
 | FB-072 | OPEN | Balance | 50층 첫 대보스 공격력 28과 52 비교 | `dot/fb-072-first-milestone-attack` | [FB-072.md](FB-072.md) |
+| FB-073 | OPEN | Balance | 같은 요리를 만드는 자동 선택에서 비싼 재료 보존 | `dot/fb-073-recipe-autofill-resource-choice` | [FB-073.md](FB-073.md) |
