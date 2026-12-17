@@ -614,39 +614,44 @@ function partyAct(unit) {
       (hasPassive(unit, "antibody") ? (trait.antibodyAtkMult || 1) : 1)
   );
 
-  const effEnemyDef = Math.max(
-    0,
-    target.def + (trait.allDefDelta || 0) + (trait.enemyDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0)
-  );
-  let dmg = Math.max(4, effAtk - effEnemyDef + Math.floor(Math.random() * 5 - 2));
+  const jitter = Math.floor(Math.random() * 5 - 2);
   const execStacks = getPassiveStacks(unit, "aug_execute");
-  if (execStacks > 0 && target.hp / target.maxHp <= 0.4) {
-    dmg = Math.round(dmg * (1 + 0.18 * execStacks));
-  }
+  const execute = execStacks > 0 && target.hp / target.maxHp <= 0.4;
   let prefix = "";
 
   let critChance = (unit.crit || 0.05) + (trait.partyCrit || 0) + (unit.rangeType === "ranged" ? (trait.rangedCrit || 0) : 0);
   if (hasPassive(unit, "leg_crit")) critChance += 0.18;
   if (hasPassive(unit, "res_storm")) critChance += 0.25;
 
-  let isCrit = false;
-  if (Math.random() < Math.min(0.9, critChance)) {
-    isCrit = true;
-    const critMult = (hasPassive(unit, "res_storm") ? 2.4 : 1.8) + (trait.critMultBonus || 0);
-    dmg = Math.round(dmg * critMult);
-    const pierceStacks = getPassiveStacks(unit, "aug_pierce");
-    if (pierceStacks > 0) dmg += 6 * pierceStacks;
-    prefix = hasPassive(unit, "res_storm") ? "⚡" : "💥";
-  }
+  const isCrit = Math.random() < Math.min(0.9, critChance);
+  const critMult = isCrit ? (hasPassive(unit, "res_storm") ? 2.4 : 1.8) + (trait.critMultBonus || 0) : 1;
+  const pierceStacks = isCrit ? getPassiveStacks(unit, "aug_pierce") : 0;
+  const pierce = pierceStacks > 0 ? 6 * pierceStacks : 0;
+  if (isCrit) prefix = hasPassive(unit, "res_storm") ? "⚡" : "💥";
 
+  let bonus = 0;
   if (hasPassive(unit, "res_nova")) {
-    dmg += 24;
+    bonus = 24;
     prefix = prefix || "🌋";
   } else if (hasPassive(unit, "leg_burn")) {
-    dmg += 12;
+    bonus = 12;
   }
-  dmg = Math.max(2, Math.round(dmg * (unit.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) * (trait.allDmgTakenMult || 1)));
 
+  // The swing rolls and its triggered bonuses are shared, not the target's armor.
+  function damageAgainst(defender) {
+    const armor = Math.max(
+      0,
+      defender.def + (trait.allDefDelta || 0) + (trait.enemyDefDelta || 0) +
+        (defender.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0)
+    );
+    let result = Math.max(4, effAtk - armor + jitter);
+    if (execute) result = Math.round(result * (1 + 0.18 * execStacks));
+    if (isCrit) result = Math.round(result * critMult) + pierce;
+    result += bonus;
+    return Math.max(2, Math.round(result * (unit.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) * (trait.allDmgTakenMult || 1)));
+  }
+
+  const dmg = damageAgainst(target);
   target.hp = Math.max(0, target.hp - dmg);
   target.hitFlash = 1;
   if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += dmg;
@@ -685,7 +690,7 @@ function partyAct(unit) {
   if (unit.humanType === "bram" && aliveEnemies.length > 1) {
     const second = findClosestTarget(unit, aliveEnemies.filter((e) => e.id !== target.id));
     if (second) {
-      const sdmg = Math.max(4, Math.round(dmg * 0.75));
+      const sdmg = Math.max(4, Math.round(damageAgainst(second) * 0.75));
       second.hp = Math.max(0, second.hp - sdmg);
       second.hitFlash = 1;
       if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += sdmg;
