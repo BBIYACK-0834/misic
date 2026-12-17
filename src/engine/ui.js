@@ -824,27 +824,38 @@ function renderCodexTab() {
   });
 }
 
+function getFullCourseKnownKeys() {
+  return new Set([
+    ...state.discoveredDishes,
+    ...state.bag.filter((x) => !x.isSpoiled).map((x) => (x.isDish ? x.baseDishName || x.name : x.baseId)),
+  ]);
+}
+
+function getFullCourseFoodLabel(key) {
+  const ingredient = INGREDIENTS[key];
+  return ingredient ? `${ingredient.icon} ${ingredient.name}` : `🍳 ${key}`;
+}
+
 function renderFullCourseTab() {
   const filled = getCourseFilledCount();
   el.setBonuses.innerHTML = SET_TIERS.map((t) => `<span class="set-chip${filled >= t.count ? " active" : ""}">${t.label}</span>`).join("");
 
-  const knownKeys = new Set([
-    ...state.discoveredDishes,
-    ...state.bag.filter((x) => !x.isSpoiled).map((x) => (x.isDish ? x.baseDishName || x.name : x.baseId)),
-  ]);
-
+  const knownKeys = getFullCourseKnownKeys();
+  // Preserve existing registrations, including older duplicates, at their original set tier.
+  const registered = new Set(Object.values(state.fullCourse));
   el.courseGrid.innerHTML = "";
   FULL_COURSE_SLOTS.forEach((slot) => {
     const current = state.fullCourse[slot.id];
-    const match = slot.accept.find((k) => knownKeys.has(k));
+    const match = slot.accept.find((k) => knownKeys.has(k) && !registered.has(getFullCourseFoodLabel(k)));
     const div = document.createElement("div");
     div.className = `course-slot${current ? " filled" : ""}`;
     if (current) {
       div.innerHTML = `<div class="cs-label">${slot.label}</div><div class="cs-val">${current}</div><div class="cs-hint">✅ 영구 등록</div>`;
     } else if (match) {
-      const label = INGREDIENTS[match] ? `${INGREDIENTS[match].icon} ${INGREDIENTS[match].name}` : `🍳 ${match}`;
+      const label = getFullCourseFoodLabel(match);
       div.innerHTML = `<div class="cs-label">${slot.label}</div><div class="cs-val" style="color:#69db7c">클릭해 등록!</div><div class="cs-hint">${label}</div>`;
       div.addEventListener("click", () => {
+        if (state.fullCourse[slot.id] || !getFullCourseKnownKeys().has(match) || Object.values(state.fullCourse).includes(label)) return;
         state.fullCourse[slot.id] = label;
         localStorage.setItem(STORAGE_COURSE_KEY, JSON.stringify(state.fullCourse));
         sfx.play("cook");
@@ -852,7 +863,8 @@ function renderFullCourseTab() {
         renderDeck();
       });
     } else {
-      div.innerHTML = `<div class="cs-label">${slot.label}</div><div class="cs-val" style="color:#6c757d">비어 있음</div><div class="cs-hint">관련 음식 획득 필요</div>`;
+      const hint = slot.accept.some((k) => knownKeys.has(k)) ? "이미 다른 코스에 등록됨" : "관련 음식 획득 필요";
+      div.innerHTML = `<div class="cs-label">${slot.label}</div><div class="cs-val" style="color:#6c757d">비어 있음</div><div class="cs-hint">${hint}</div>`;
     }
     el.courseGrid.appendChild(div);
   });
