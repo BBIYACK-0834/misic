@@ -106,17 +106,17 @@ const SURVIVAL_EVENTS = [
     choices: [
       {
         title: "깊숙이 도굴하기! (성공 60%)",
-        sub: "성공: +30G & 희귀 식재료 2개 / 실패: 독가스 (HP -25%)",
+        sub: "성공: +30G & ✨특상 식재료 2개 / 실패: 독가스 (HP -25%)",
         run: () => {
           if (Math.random() < 0.6) {
             state.gold += 30;
             const keys = Object.keys(INGREDIENTS);
             const k1 = pickCurrentBiomeIngredientId();
             const k2 = keys[Math.floor(Math.random() * keys.length)];
-            addIngredientToBag(k1);
-            addIngredientToBag(k2);
+            addIngredientToBag(k1, true);
+            addIngredientToBag(k2, true);
             sfx.play("cook");
-            return `💎 도굴 대성공! +30G & [${INGREDIENTS[k1].name}], [${INGREDIENTS[k2].name}] 획득!`;
+            return `💎 도굴 대성공! +30G & 보상 [✨특상 ${INGREDIENTS[k1].name}], [✨특상 ${INGREDIENTS[k2].name}]`;
           }
           state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.25))));
           sfx.play("rot");
