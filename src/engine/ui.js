@@ -836,7 +836,8 @@ function renderFullCourseTab() {
   el.courseGrid.innerHTML = "";
   FULL_COURSE_SLOTS.forEach((slot) => {
     const current = state.fullCourse[slot.id];
-    const match = slot.accept.find((k) => knownKeys.has(k));
+    const match = slot.accept.find((k) => knownKeys.has(k)) ||
+      slot.accept.find((k) => state.courseIngredients.has(k));
     const div = document.createElement("div");
     div.className = `course-slot${current ? " filled" : ""}`;
     if (current) {

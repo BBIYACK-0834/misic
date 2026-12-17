@@ -3,6 +3,7 @@
 const STORAGE_CODEX_KEY = "gourmet_rogue_codex_v5";
 const STORAGE_RESONANCE_KEY = "gourmet_rogue_resonance_v5";
 const STORAGE_COURSE_KEY = "gourmet_rogue_course_v5";
+const STORAGE_COURSE_INGREDIENTS_KEY = "gourmet_rogue_course_ingredients_v1";
 const STORAGE_RUN_KEY = "gourmet_rogue_run_v6";
 
 const MAX_BAG_SLOTS = 8;
@@ -60,6 +61,7 @@ const state = {
   discoveredDishes: new Set(loadJSON(STORAGE_CODEX_KEY, [])),
   discoveredResonances: new Set(loadJSON(STORAGE_RESONANCE_KEY, [])),
   fullCourse: loadJSON(STORAGE_COURSE_KEY, {}),
+  courseIngredients: new Set(loadJSON(STORAGE_COURSE_INGREDIENTS_KEY, [])),
   battleStats: {},
   uidCounter: 1,
   fallenCount: 0,
@@ -228,6 +230,9 @@ function loadRunState() {
     }
     return item;
   });
+  // Seed only raw ingredients still present in an older run snapshot.
+  state.bag.filter((item) => !item.isDish && !item.isSpoiled)
+    .forEach((item) => rememberCourseIngredient(item.baseId));
   state.uidCounter = s.uidCounter || 100;
   state.fallenCount = s.fallenCount || 0;
   return true;
@@ -370,6 +375,14 @@ function getFloorTierMult(floor = state.stage) {
   return 1 + Math.floor((floor - 1) / 10) * 0.35;
 }
 
+function rememberCourseIngredient(ingId) {
+  if (!INGREDIENTS[ingId] || state.courseIngredients.has(ingId)) return;
+  state.courseIngredients.add(ingId);
+  try {
+    localStorage.setItem(STORAGE_COURSE_INGREDIENTS_KEY, JSON.stringify([...state.courseIngredients]));
+  } catch (_) {}
+}
+
 function addIngredientToBag(ingId, isPrime = false) {
   const base = INGREDIENTS[ingId];
   if (!base) return;
@@ -427,6 +440,7 @@ function addIngredientToBag(ingId, isPrime = false) {
       desc: isPrime ? `${base.desc} [✨특상: 스탯·판매가 ×1.35, 유통기한+1]` : base.desc,
     });
   }
+  rememberCourseIngredient(ingId);
   pulseBagTab();
   renderDeck();
 }
