@@ -69,3 +69,4 @@
 | FB-062 | OPEN | Balance | 흔들림 난수 분리로 전투 비교 재현성 개선 | `dot/fb-062-isolate-camera-shake-rng` | [FB-062.md](FB-062.md) |
 | FB-063 | OPEN | Balance | 세린 단독 회복 정체 시 제한 공격 허용 | `dot/fb-063-serin-solo-stall` | [FB-063.md](FB-063.md) |
 | FB-064 | OPEN | Balance | 불러오기 전사 정산으로 영입 비용 정상화 | `dot/fb-064-settle-reloaded-casualties` | [FB-064.md](FB-064.md) |
+| FB-065 | OPEN | Balance | 일반 층 보장 재료의 마지막 적 편중 완화 | `dot/fb-065-ordinary-guaranteed-loot-mix` | [FB-065.md](FB-065.md) |
