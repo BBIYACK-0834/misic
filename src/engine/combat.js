@@ -277,6 +277,13 @@ function enterPrepStage(stageNum) {
   }
 }
 
+function applyTrackedHeal(target, amount, credit = target) {
+  const before = target.hp;
+  target.hp = Math.min(target.maxHp, target.hp + amount);
+  const stats = state.battleStats[credit.id];
+  if (stats) stats.heal += Math.max(0, target.hp - before);
+}
+
 function beginBattle() {
   if (state.phase !== "prep") return;
   state.phase = "battle";
@@ -299,14 +306,12 @@ function beginBattle() {
     state.battleStats[p.id] = { dmg: 0, heal: 0 };
     if (hasAura && p.hp > 0) {
       const aHeal = Math.round(35 * healMult);
-      p.hp = Math.min(p.maxHp, p.hp + aHeal);
-      state.battleStats[p.id].heal += aHeal;
+      applyTrackedHeal(p, aHeal);
     }
     const feastStacks = getPassiveStacks(p, "aug_feast");
     if (feastStacks > 0 && p.hp > 0) {
       const fHeal = Math.max(8, Math.round(p.maxHp * 0.06 * feastStacks * healMult));
-      p.hp = Math.min(p.maxHp, p.hp + fHeal);
-      state.battleStats[p.id].heal += fHeal;
+      applyTrackedHeal(p, fHeal);
       state.floatTexts.push({ x: p.x, y: p.y - 52, text: `🍲+${fHeal}`, color: "#69db7c", life: 1.0 });
     }
     p.hitCount = 0;
@@ -582,8 +587,7 @@ function partyAct(unit) {
     const hurt = [...aliveParty].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
     if (hurt && hurt.hp / hurt.maxHp < 0.72) {
       const heal = Math.round(unit.atk * 1.7 * (trait.healMult || 1));
-      hurt.hp = Math.min(hurt.maxHp, hurt.hp + heal);
-      if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += heal;
+      applyTrackedHeal(hurt, heal, unit);
       sfx.play("pickup");
       unit.recoil = 1;
       state.projectiles.push({ x: unit.x, y: unit.y - 20, tx: hurt.x, ty: hurt.y - 20, color: "#51cf66", t: 0 });
@@ -656,8 +660,7 @@ function partyAct(unit) {
   const shockStacks = getPassiveStacks(unit, "aug_shock");
   if (shockStacks > 0 && unit.hitCount % 4 === 0) {
     const shockVal = Math.max(6, Math.round(unit.maxHp * 0.04 * shockStacks));
-    unit.hp = Math.min(unit.maxHp, unit.hp + shockVal);
-    if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += shockVal;
+    applyTrackedHeal(unit, shockVal);
     aliveEnemies.forEach((o) => {
       o.hp = Math.max(0, o.hp - shockVal);
       o.hitFlash = 1;
@@ -710,13 +713,11 @@ function partyAct(unit) {
   }
 
   if (hasPassive(unit, "leg_regen")) {
-    unit.hp = Math.min(unit.maxHp, unit.hp + 6);
-    if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += 6;
+    applyTrackedHeal(unit, 6);
   }
   if (fermentStacks > 0) {
     const vamp = Math.max(2, Math.round(dmg * Math.min(0.45, 0.08 * fermentStacks)));
-    unit.hp = Math.min(unit.maxHp, unit.hp + vamp);
-    if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += vamp;
+    applyTrackedHeal(unit, vamp);
   }
 
   renderPartyTab();
