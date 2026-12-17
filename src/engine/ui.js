@@ -313,6 +313,13 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   renderDeck();
 }
 
+function registerActiveBattleHunter(hunterId) {
+  if (state.phase !== "battle") return;
+  // An identity that returns during the same battle keeps its earlier contribution.
+  state.battleStats[hunterId] ??= { dmg: 0, heal: 0 };
+  renderDpsMeter();
+}
+
 function buyHunter(hunterId) {
   const cost = getNextRecruitCost();
   if (cost === null || state.gold < cost) return;
@@ -320,6 +327,7 @@ function buyHunter(hunterId) {
   const tpl = HUNTER_POOL[hunterId];
   const cell = findEmptyGridCell(tpl.rangeType === "melee");
   state.party.push(instantiateHunter(hunterId, cell.col, cell.row, cost));
+  registerActiveBattleHunter(hunterId);
   state.shopCandidates = state.shopCandidates.filter((id) => id !== hunterId);
   sfx.play("cook");
   saveRunState();
@@ -413,6 +421,7 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
   });
 
   state.party[idx] = freshNew;
+  registerActiveBattleHunter(freshNew.id);
   state.shopCandidates = state.shopCandidates.filter((id) => id !== newHunterId);
   el.inheritModal.classList.add("hidden");
   sfx.play("cook");
