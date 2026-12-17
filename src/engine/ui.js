@@ -674,6 +674,38 @@ function renderBagTab() {
   }
 }
 
+function getAutofillIngredients(recipe) {
+  // Known recipes have two distinct tastes. Keep manual selections unrestricted.
+  const candidates = recipe.pair.map((taste) =>
+    state.bag.filter((item) => !item.isDish && !item.isSpoiled && item.cat === taste)
+  );
+  const initial = candidates.map((items) => items[0]);
+  if (initial.some((item) => !item)) return null;
+
+  const grade = getFreshnessQuality(...initial).label;
+  const slotsFreed = (pair) => pair.filter((item) => item.qty === 1).length;
+  const baselinePrices = initial.map(getSellPrice);
+  let best = initial;
+  let bestCost = baselinePrices[0] + baselinePrices[1];
+  for (const a of candidates[0]) {
+    for (const b of candidates[1]) {
+      const pair = [a, b];
+      const prices = pair.map(getSellPrice);
+      const cost = prices[0] + prices[1];
+      if (cost >= bestCost || slotsFreed(pair) < slotsFreed(initial)) continue;
+      if (pair.some((item, i) =>
+        item.freshness > initial[i].freshness ||
+        (item.tierLv || 1) !== (initial[i].tierLv || 1) ||
+        prices[i] > baselinePrices[i]
+      )) continue;
+      if (getFreshnessQuality(a, b).label !== grade) continue;
+      best = pair;
+      bestCost = cost;
+    }
+  }
+  return best;
+}
+
 function renderCookTab() {
   el.potTitle.textContent = `🔥 구르메 냄비 (이번 스테이지 남은 요리: ${state.cooksLeftThisStage}회)`;
   const raws = state.bag.filter((x) => !x.isDish && !x.isSpoiled);
@@ -732,10 +764,9 @@ function renderCookTab() {
       row.innerHTML = `<div class="r-top">${r.icon} ${r.name}</div><div class="r-need">[${TASTE_LABELS[r.pair[0]]}] + [${TASTE_LABELS[r.pair[1]]}]</div>`;
       row.addEventListener("click", () => {
         if (state.cooksLeftThisStage <= 0) return;
-        const m0 = state.bag.find((x) => !x.isDish && !x.isSpoiled && x.cat === r.pair[0]);
-        const m1 = state.bag.find((x) => !x.isDish && !x.isSpoiled && x.cat === r.pair[1] && (x.uid !== (m0 && m0.uid) || x.qty >= 2));
-        if (m0 && m1) {
-          state.potUids = [m0.uid, m1.uid];
+        const pair = getAutofillIngredients(r);
+        if (pair) {
+          state.potUids = pair.map((item) => item.uid);
           renderCookTab();
         }
       });
