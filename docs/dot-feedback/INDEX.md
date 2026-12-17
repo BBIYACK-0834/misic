@@ -51,3 +51,4 @@
 | FB-044 | OPEN | Balance | 브람의 기본 추가타를 첫 대상 주변으로 제한하는 비교안 | `dot/fb-044-bram-group-cleave` | [FB-044.md](FB-044.md) |
 | FB-045 | OPEN | Balance | 같은 층 재전투에서 클리어 골드 중복 지급 방지 | `dot/fb-045-once-per-floor-clear-gold` | [FB-045.md](FB-045.md) |
 | FB-046 | OPEN | Balance | 승리 정산 동안 상한 음식 섭취를 보류 | `dot/fb-046-spoiled-feed-after-settlement` | [FB-046.md](FB-046.md) |
+| FB-047 | OPEN | Balance | 전투 미터는 실제 회복된 HP만 집계 | `dot/fb-047-effective-healing-meter` | [FB-047.md](FB-047.md) |
