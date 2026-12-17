@@ -744,10 +744,19 @@ function drawMonster(e) {
   ctx.restore();
 }
 
+// Repainting the camera must not consume the rolls used for combat and rewards.
+let cameraShakeSeed = 0x7f4a7c15;
+function nextCameraShakeOffset(magnitude) {
+  cameraShakeSeed ^= cameraShakeSeed << 13;
+  cameraShakeSeed ^= cameraShakeSeed >>> 17;
+  cameraShakeSeed ^= cameraShakeSeed << 5;
+  return ((cameraShakeSeed >>> 0) / 0x100000000 - 0.5) * magnitude;
+}
+
 function drawCanvas() {
   const b = BIOMES[state.biomeId] || BIOMES.saltflats;
   ctx.save();
-  if (state.shake > 0) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+  if (state.shake > 0) ctx.translate(nextCameraShakeOffset(state.shake), nextCameraShakeOffset(state.shake));
 
   drawBiomeScenery(b);
   drawPlacementGrid();
