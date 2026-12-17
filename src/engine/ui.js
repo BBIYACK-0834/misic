@@ -382,6 +382,10 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
 
   state.gold -= cost;
   const freshNew = instantiateHunter(newHunterId, oldH.gridCol, oldH.gridRow, cost);
+  if (state.phase === "battle") {
+    freshNew.x = oldH.x;
+    freshNew.y = oldH.y;
+  }
   freshNew.maxHp = Math.max(40, freshNew.maxHp + inhHp);
   freshNew.hp = freshNew.maxHp;
   freshNew.atk = Math.max(6, freshNew.atk + inhAtk);
