@@ -142,13 +142,19 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
 
   const count = Math.min(6, 2 + Math.floor(stageNum / 6) + (subWave > 1 ? 1 : 0));
   const list = [];
+  // Preserve the first two roles, and avoid all bonus slots repeating one role in large ordinary packs.
+  const protectRoleMix = !isBossFloor && count >= 5 && biome.monsters.length === 2 &&
+    biome.monsters[0].rangeType !== biome.monsters[1].rangeType;
   for (let i = 0; i < count; i++) {
-    const tpl =
+    let tpl =
       i === 0
         ? biome.monsters[0]
         : i === 1 && biome.monsters.length > 1
         ? biome.monsters[1]
         : biome.monsters[Math.floor(Math.random() * biome.monsters.length)];
+    if (protectRoleMix && i === count - 1 && list.slice(2).every((e) => e.rangeType === tpl.rangeType)) {
+      tpl = biome.monsters.find((m) => m.rangeType !== tpl.rangeType);
+    }
     const hp = Math.round(tpl.hp * scale);
     const baseX = isReinforcement
       ? 1010 + (i % 3) * 32
