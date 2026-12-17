@@ -550,6 +550,19 @@ function checkMonsterDeath(monster) {
       spawnGroundDrop(dt.common, monster.x, monster.y, false);
     } else if (isLastOfStage && state.dropsThisStage === 0) {
       state.dropsThisStage += 1;
+      if (state.stage % 10 !== 0 && state.maxSubWaves === 1) {
+        // Ordinary floors have one wave. Reuse the remaining interval of the
+        // failed roll so the guarantee is uniform without changing the RNG stream.
+        const candidates = state.enemies.filter(e => e.hp <= 0 && e.dropTable?.common);
+        const cutoff = effRareP + dt.commonP;
+        if (cutoff < 1 && candidates.length > 1) {
+          const missFraction = (r - cutoff) / (1 - cutoff);
+          const index = Math.min(candidates.length - 1, Math.floor(missFraction * candidates.length));
+          const awarded = candidates[index];
+          spawnGroundDrop(awarded.dropTable.common, monster.x, monster.y, false);
+          return;
+        }
+      }
       spawnGroundDrop(dt.common, monster.x, monster.y, false);
     } else {
       state.floatTexts.push({ x: monster.x, y: monster.y - 26, text: "드랍 없음", color: "#868e96", life: 0.7 });
