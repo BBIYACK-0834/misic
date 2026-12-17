@@ -328,6 +328,13 @@ function buyHunter(hunterId) {
   setLog(`🤝 [${tpl.name}]을(를) ${cost}G에 영입했습니다! (${state.party.length}/${MAX_PARTY_SIZE}명)`);
 }
 
+let activeInheritanceOffer = null;
+
+function closeInheritanceOffer() {
+  activeInheritanceOffer = null;
+  el.inheritModal.classList.add("hidden");
+}
+
 function openInheritModal(newHunterId) {
   const newTpl = HUNTER_POOL[newHunterId];
   const inheritCost = 20;
@@ -336,6 +343,8 @@ function openInheritModal(newHunterId) {
     return;
   }
 
+  const offer = Symbol();
+  activeInheritanceOffer = offer;
   el.inheritTitle.textContent = `[${newTpl.name}]에게 누구의 미식을 계승할까요? (${inheritCost}G)`;
   el.inheritList.innerHTML = "";
 
@@ -360,7 +369,15 @@ function openInheritModal(newHunterId) {
       <div class="inh-legacy">${legacy ? legacy.label : "🧬 계승 능력"}</div>
     `;
     if (eligible) {
-      card.addEventListener("click", () => executeInheritance(oldH.id, newHunterId, inheritCost));
+      card.addEventListener("click", () => {
+        if (activeInheritanceOffer !== offer) return;
+        if (!state.shopCandidates.includes(newHunterId)) {
+          closeInheritanceOffer();
+          setLog("⚠️ 영입 후보가 바뀌었습니다. 상점에서 다시 선택하세요.");
+          return;
+        }
+        executeInheritance(oldH.id, newHunterId, inheritCost);
+      });
     }
     el.inheritList.appendChild(card);
   });
@@ -414,7 +431,7 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
 
   state.party[idx] = freshNew;
   state.shopCandidates = state.shopCandidates.filter((id) => id !== newHunterId);
-  el.inheritModal.classList.add("hidden");
+  closeInheritanceOffer();
   sfx.play("cook");
   saveRunState();
   updateHud();
@@ -859,6 +876,7 @@ function renderFullCourseTab() {
 }
 
 function showEndModal(isWin) {
+  closeInheritanceOffer();
   localStorage.removeItem(STORAGE_RUN_KEY);
   el.endIcon.textContent = isWin ? "💎" : "💀";
   el.endTitle.textContent = isWin ? "200F 정복! 결정수 보석육 획득!" : `${state.stage}F에서 파티 전멸...`;
@@ -897,7 +915,7 @@ el.btnAuto.addEventListener("click", () => {
 el.btnStartBattle.addEventListener("click", beginBattle);
 el.btnCookNow.addEventListener("click", cookNow);
 el.btnShopReroll.addEventListener("click", rerollShop);
-el.btnCancelInherit.addEventListener("click", () => el.inheritModal.classList.add("hidden"));
+el.btnCancelInherit.addEventListener("click", closeInheritanceOffer);
 el.potSlot0.addEventListener("click", () => { state.potUids[0] = null; renderCookTab(); });
 el.potSlot1.addEventListener("click", () => { state.potUids[1] = null; renderCookTab(); });
 

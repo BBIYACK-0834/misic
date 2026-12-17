@@ -185,6 +185,7 @@ function rollShopCandidates() {
 }
 
 function startNewRun() {
+  closeInheritanceOffer();
   localStorage.removeItem(STORAGE_RUN_KEY);
   state.stage = 1;
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
@@ -222,6 +223,7 @@ function startNewRun() {
 }
 
 function enterPrepStage(stageNum) {
+  if (stageNum !== state.stage) closeInheritanceOffer();
   state.stage = stageNum;
 
   const isBiomeShift = stageNum > 1 && (stageNum - 1) % BIOME_SHIFT_INTERVAL === 0;
