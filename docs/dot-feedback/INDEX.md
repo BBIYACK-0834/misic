@@ -86,3 +86,4 @@
 | FB-079 | OPEN | Balance | 층 이동 후 이전 상점 계승 제안 만료 | `dot/fb-079-current-inheritance-offer` | [FB-079.md](FB-079.md) |
 | FB-080 | OPEN | Balance | 수란 탕의 고정 피해 감소를 방어 배율 뒤에 적용 비교 | `dot/fb-080-final-flat-fortify` | [FB-080.md](FB-080.md) |
 | FB-081 | OPEN | Balance | 독항체 발효 찜의 공격력 보너스를 세린 회복에도 적용 비교 | `dot/fb-081-antibody-stew-serin-heal` | [FB-081.md](FB-081.md) |
+| FB-082 | OPEN | Balance | 배속과 화면 프레임이 전투 결과에 미치는 영향 제거 | `dot/fb-082-fixed-combat-ticks` | [FB-082.md](FB-082.md) |
