@@ -87,9 +87,10 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
     const bossHp = milestone
       ? milestone.hp
       : Math.round(AREA_BOSS_BASE.hp * (0.45 + stageNum * 0.045));
-    const bossAtk = milestone
-      ? milestone.atk
-      : Math.round(AREA_BOSS_BASE.atk * (0.55 + stageNum * 0.025));
+    const areaBossAtk = Math.round(AREA_BOSS_BASE.atk * (0.55 + stageNum * 0.025));
+    let bossAtk = milestone?.atk ?? areaBossAtk;
+    // Compare a stronger first milestone without retuning the later authored bosses.
+    if (stageNum === 50 && milestone) bossAtk = Math.max(bossAtk, areaBossAtk);
     const bossName = milestone ? milestone.name : `🔥 [${stageNum}F 구역보스] ${biome.name.split(" ").pop()} 수호수`;
 
     const list = [
