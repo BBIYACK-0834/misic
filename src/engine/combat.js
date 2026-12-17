@@ -73,10 +73,15 @@ function recordBiomeHistory(prevBiomeId) {
 
 function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
+  // Normal Endless packs keep their exponential step after the Classic endpoint.
+  // Leave every boss encounter (normal first wave and reinforcement guards) on the existing curve.
+  const linearFloor = state.mode === "endless" && stageNum % 10 !== 0
+    ? Math.min(stageNum, CLASSIC_MAX_FLOOR)
+    : stageNum;
   const scale =
     stageNum <= 3
       ? 0.65 + (stageNum - 1) * 0.14
-      : (1 + (stageNum - 1) * 0.12) * Math.pow(1.012, Math.max(0, stageNum - 10));
+      : (1 + (linearFloor - 1) * 0.12) * Math.pow(1.012, Math.max(0, stageNum - 10));
 
   const isBossFloor = stageNum % 10 === 0;
   const isMajorBoss = stageNum % 50 === 0;
