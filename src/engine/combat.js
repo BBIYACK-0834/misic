@@ -489,13 +489,13 @@ function stepCombat(dt) {
       p.atb = Math.min(92, p.atb + rate * 0.5);
     } else {
       p.isWalking = false;
-      const swift = hasPassive(p, "leg_swift") ? 1.25 : 1;
-      const stormSpd = hasPassive(p, "res_storm") ? 1.35 : 1;
+      // Storm upgrades its inherited speed bonus rather than multiplying both tiers.
+      const legacySpd = hasPassive(p, "res_storm") ? 1.35 : (hasPassive(p, "leg_swift") ? 1.25 : 1);
       const hasteStacks = getPassiveStacks(p, "aug_haste");
       const hasteMult = hasteStacks > 0 ? 1 + Math.min(5, p.hitCount || 0) * 0.03 * hasteStacks : 1;
       const rangedSpd = p.rangeType === "ranged" ? (trait.rangedSpdMult || 1) : 1;
       const slow = p.upsetStomach ? 0.72 : 1;
-      p.atb += rate * p.spd * swift * stormSpd * hasteMult * globalSpdMult * rangedSpd * slow;
+      p.atb += rate * p.spd * legacySpd * hasteMult * globalSpdMult * rangedSpd * slow;
       if (p.atb >= 100) {
         p.atb = 0;
         partyAct(p);
@@ -626,17 +626,18 @@ function partyAct(unit) {
   let prefix = "";
 
   let critChance = (unit.crit || 0.05) + (trait.partyCrit || 0) + (unit.rangeType === "ranged" ? (trait.rangedCrit || 0) : 0);
-  if (hasPassive(unit, "leg_crit")) critChance += 0.18;
-  if (hasPassive(unit, "res_storm")) critChance += 0.25;
+  const hasStorm = hasPassive(unit, "res_storm");
+  if (hasStorm) critChance += 0.25;
+  else if (hasPassive(unit, "leg_crit")) critChance += 0.18;
 
   let isCrit = false;
   if (Math.random() < Math.min(0.9, critChance)) {
     isCrit = true;
-    const critMult = (hasPassive(unit, "res_storm") ? 2.4 : 1.8) + (trait.critMultBonus || 0);
+    const critMult = (hasStorm ? 2.4 : 1.8) + (trait.critMultBonus || 0);
     dmg = Math.round(dmg * critMult);
     const pierceStacks = getPassiveStacks(unit, "aug_pierce");
     if (pierceStacks > 0) dmg += 6 * pierceStacks;
-    prefix = hasPassive(unit, "res_storm") ? "⚡" : "💥";
+    prefix = hasStorm ? "⚡" : "💥";
   }
 
   if (hasPassive(unit, "res_nova")) {
