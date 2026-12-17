@@ -818,7 +818,8 @@ function onBattleVictory() {
 
     decayIngredientFreshness();
     state.party.forEach((p) => {
-      p.upsetStomach = false;
+      p.upsetStomach = p.upsetStomachNextFloor === true;
+      delete p.upsetStomachNextFloor;
       if (isBossClear) p.hp = p.maxHp;
     });
     const fallenNote = fallen.length > 0 ? ` · 💀 영구 이탈: [${fallen.map((f) => f.name.split(" ").pop()).join(", ")}]` : "";

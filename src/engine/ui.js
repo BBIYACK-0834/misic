@@ -213,10 +213,12 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     } else {
       const loss = Math.round(member.maxHp * 0.2);
       member.hp = Math.max(8, member.hp - loss);
-      member.upsetStomach = true;
+      const battleUnderway = state.phase === "battle" || state.phase === "transition";
+      if (battleUnderway) member.upsetStomachNextFloor = true;
+      else member.upsetStomach = true;
       sfx.play("rot");
       state.floatTexts.push({ x: member.x, y: member.y - 54, text: `🤢 배탈! -${loss}`, color: "#ff6b6b", life: 1.2 });
-      setLog(`🤢 ${member.name} 배탈! (HP -${loss}, 다음 전투 공속 저하)`);
+      setLog(`🤢 ${member.name} 배탈! (HP -${loss}, ${battleUnderway ? "다음 층" : "다음"} 전투 공속 저하)`);
     }
     if (!state.bag.some((x) => x.uid === state.selectedBagUid)) state.selectedBagUid = state.bag.length ? state.bag[0].uid : null;
     saveRunState();
