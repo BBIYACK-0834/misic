@@ -72,3 +72,4 @@
 | FB-065 | OPEN | Balance | 일반 층 보장 재료의 마지막 적 편중 완화 | `dot/fb-065-ordinary-guaranteed-loot-mix` | [FB-065.md](FB-065.md) |
 | FB-066 | OPEN | Balance | 브람 추가타에 두 번째 적 방어력 적용 | `dot/fb-066-bram-secondary-armor` | [FB-066.md](FB-066.md) |
 | FB-067 | OPEN | Balance | 상점 후보 4명일 때 같은 갱신 결과 방지 | `dot/fb-067-single-unseen-reroll` | [FB-067.md](FB-067.md) |
+| FB-068 | OPEN | Balance | 루나 승리 보너스 층별 중복 수령 차단 | `dot/fb-068-once-per-floor-luna-bonus` | [FB-068.md](FB-068.md) |
