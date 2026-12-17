@@ -750,7 +750,7 @@ function enemyAct(enemy) {
   target.hitFlash = 1;
 
   if (hasPassive(target, "res_fortress") && enemy.hp > 0) {
-    const fRef = Math.max(10, Math.round(target.def * 2.8));
+    const fRef = Math.max(10, Math.round(effDef * 2.8));
     enemy.hp = Math.max(0, enemy.hp - fRef);
     enemy.hitFlash = 1;
     if (state.battleStats[target.id]) state.battleStats[target.id].dmg += fRef;
@@ -760,7 +760,7 @@ function enemyAct(enemy) {
 
   const fgStacks = getPassiveStacks(target, "aug_frostguard");
   if (fgStacks > 0 && enemy.hp > 0) {
-    const fgDmg = Math.max(3, Math.round(target.def * 0.6 * fgStacks));
+    const fgDmg = Math.max(3, Math.round(effDef * 0.6 * fgStacks));
     enemy.hp = Math.max(0, enemy.hp - fgDmg);
     enemy.hitFlash = 1;
     if (state.battleStats[target.id]) state.battleStats[target.id].dmg += fgDmg;
