@@ -60,3 +60,4 @@
 | FB-053 | OPEN | Balance | 발효 탄산 절임 질풍 가속에 숙성·지역 보너스 적용 | `dot/fb-053-aged-soda-haste-potency` | [FB-053.md](FB-053.md) |
 | FB-054 | OPEN | Balance | 전사 헌터의 같은 원정 재영입 금지 비교 | `dot/fb-054-run-unique-permadeath` | [FB-054.md](FB-054.md) |
 | FB-055 | OPEN | Balance | 방어력 기반 반격에 지형 방어 보정 적용 | `dot/fb-055-terrain-defense-reflection` | [FB-055.md](FB-055.md) |
+| FB-056 | OPEN | Balance | 전투 통계에 적의 실제 HP 손실만 집계 | `dot/fb-056-effective-damage-meter` | [FB-056.md](FB-056.md) |
