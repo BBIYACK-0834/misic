@@ -520,6 +520,16 @@ function stepCombat(dt) {
       if (e.atb >= 100) {
         e.atb = 0;
         enemyAct(e);
+        // A last-hunter retaliation may finish the Classic finale on its lethal hit.
+        if (
+          e.hp <= 0 && state.mode === "classic" && state.stage === CLASSIC_MAX_FLOOR &&
+          state.subWave === state.maxSubWaves &&
+          state.party.every((p) => p.hp <= 0) && state.enemies.every((m) => m.hp <= 0)
+        ) {
+          state.party.forEach((p) => (p.isWalking = false));
+          onBattleVictory();
+          return;
+        }
       }
     }
   }
