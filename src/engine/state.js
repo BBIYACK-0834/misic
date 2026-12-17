@@ -116,6 +116,8 @@ const el = {
   setBonuses: document.getElementById("set-bonuses"),
   courseGrid: document.getElementById("course-grid"),
   biomeModal: document.getElementById("biome-modal"),
+  biomeChoiceBadge: document.getElementById("biome-choice-badge"),
+  biomeChoiceTitle: document.getElementById("biome-choice-title"),
   biomeChoiceCards: document.getElementById("biome-choice-cards"),
   inheritModal: document.getElementById("inherit-modal"),
   inheritTitle: document.getElementById("inherit-title"),

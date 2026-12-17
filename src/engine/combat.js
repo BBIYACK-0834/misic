@@ -184,6 +184,18 @@ function rollShopCandidates() {
   state.shopCandidates = [...avail].sort(() => Math.random() - 0.5).slice(0, 3).map((h) => h.id);
 }
 
+function drawOpeningBiomes() {
+  const allBiomes = Object.values(BIOMES);
+  const scaledRoll = Math.random() * allBiomes.length;
+  const firstIndex = Math.floor(scaledRoll);
+  const first = allBiomes[firstIndex];
+  if (allBiomes.length < 2) return [first];
+  // The fractional remainder is uniform conditional on firstIndex, with no extra RNG draw.
+  const secondSlot = Math.floor((scaledRoll - firstIndex) * (allBiomes.length - 1));
+  const secondIndex = secondSlot >= firstIndex ? secondSlot + 1 : secondSlot;
+  return [first, allBiomes[secondIndex]];
+}
+
 function startNewRun() {
   localStorage.removeItem(STORAGE_RUN_KEY);
   state.stage = 1;
@@ -198,12 +210,16 @@ function startNewRun() {
   state.biomeTransitionDone.clear();
   state.recentBiomes = [];
 
-  const allBiomes = Object.keys(BIOMES);
-  state.biomeId = allBiomes[Math.floor(Math.random() * allBiomes.length)];
+  const openers = drawOpeningBiomes();
+  state.biomeId = openers[0].id;
 
   state.party = [instantiateHunter("bardo", 1, 1, 20)];
   state.bag = [];
   state.groundDrops = [];
+  state.enemies = [];
+  state.subWave = 1;
+  state.maxSubWaves = 1;
+  state.dropsThisStage = 0;
   state.projectiles = [];
   state.slashEffects = [];
   state.hitSparks = [];
@@ -218,7 +234,12 @@ function startNewRun() {
   el.eventModal.classList.add("hidden");
   el.biomeModal.classList.add("hidden");
 
-  enterPrepStage(1);
+  if (openers.length > 1) {
+    el.btnStartBattle.disabled = true;
+    openBiomeChoiceModal(openers, true);
+  } else {
+    enterPrepStage(1);
+  }
 }
 
 function enterPrepStage(stageNum) {
@@ -320,8 +341,11 @@ function beginBattle() {
   setLog(`⚔️ ${state.stage}F 전투 개시!`);
 }
 
-function openBiomeChoiceModal(options) {
+function openBiomeChoiceModal(options, opening = false) {
   state.phase = "biomeChoice";
+  const offeredAt = state.stage;
+  el.biomeChoiceBadge.textContent = opening ? "🗺️ 첫 원정" : "🧭 지도사 [마르코] 특성 발동!";
+  el.biomeChoiceTitle.textContent = opening ? "첫 사냥터를 선택하세요!" : "다음 사냥터(10스테이지 구역)를 선택하세요!";
   el.biomeChoiceCards.innerHTML = "";
   options.forEach((b) => {
     const card = document.createElement("div");
@@ -334,6 +358,7 @@ function openBiomeChoiceModal(options) {
       <div class="bc-btn">이 사냥터로 출발 ▶</div>
     `;
     card.addEventListener("click", () => {
+      if (state.phase !== "biomeChoice" || state.stage !== offeredAt || !Array.from(el.biomeChoiceCards.children).includes(card)) return;
       state.biomeId = b.id;
       el.biomeModal.classList.add("hidden");
       sfx.play("pickup");
