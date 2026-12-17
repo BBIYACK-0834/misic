@@ -74,3 +74,4 @@
 | FB-067 | OPEN | Balance | 상점 후보 4명일 때 같은 갱신 결과 방지 | `dot/fb-067-single-unseen-reroll` | [FB-067.md](FB-067.md) |
 | FB-068 | OPEN | Balance | 루나 승리 보너스 층별 중복 수령 차단 | `dot/fb-068-once-per-floor-luna-bonus` | [FB-068.md](FB-068.md) |
 | FB-069 | OPEN | Balance | 독항체의 무덤 독가스 면역 비교 | `dot/fb-069-tomb-gas-antibody` | [FB-069.md](FB-069.md) |
+| FB-070 | OPEN | Balance | 일반층 대형 무리의 근접 원거리 극단 완화 비교 | `dot/fb-070-ordinary-pack-variety` | [FB-070.md](FB-070.md) |
