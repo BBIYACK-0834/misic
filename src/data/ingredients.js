@@ -709,7 +709,7 @@ const TAG_RECIPES = [
     preserveType: "aging",
     basePrice: 44,
     augment: { id: "aug_ferment", label: "🧬 숙성 흡혈(8%×중첩 · 독항체 시 ATK+)" },
-    desc: "✨ 숙성 회복(⏳4 · 포만2): ⏳1일 때 스탯·회복·가격 ×1.6! 먹은 헌터 HP 30% 회복 · 흡혈 +8% (중첩)",
+    desc: "✨ 숙성 회복(⏳4 · 포만2): ⏳1일 때 스탯·회복·흡혈·가격 ×1.6! 기본 즉시 HP 30% 회복 · 기본 흡혈 +8% (중첩, 총 45% 상한)",
   },
   {
     pair: ["ferment", "pungent"],

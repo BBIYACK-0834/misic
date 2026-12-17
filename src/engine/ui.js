@@ -299,7 +299,9 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   member.eaten += 1;
 
   if (food.augment) {
-    addOrStackPassive(member, food.augment);
+    // The bonus scales lifesteal only; count actual dishes for the antibody ATK perk.
+    const bonusStacks = food.augment.id === "aug_ferment" ? +(peakMult - 1).toFixed(2) : 0;
+    addOrStackPassive(member, bonusStacks > 0 ? { ...food.augment, bonusStacks } : food.augment);
   }
 
   consumeOneFromStack(foodUid);
@@ -555,6 +557,10 @@ function renderPartyTab() {
           ? p.passives
               .map((ps) => {
                 const cls = ps.isPrismatic ? " prismatic" : ps.id.startsWith("aug_") ? " augment" : "";
+                if (ps.id === "aug_ferment" && ps.bonusStacks > 0) {
+                  const leech = Math.min(45, Math.round(getPassivePower(p, ps.id) * 800) / 100);
+                  return `<span class="p-chip${cls}">🧬 숙성 흡혈 (${leech}% · ${ps.stacks}접시 · 독항체 시 ATK+)</span>`;
+                }
                 const st = ps.stacks && ps.stacks > 1 ? ` ×${ps.stacks}` : "";
                 return `<span class="p-chip${cls}">${ps.label}${st}</span>`;
               })
