@@ -84,3 +84,4 @@
 | FB-077 | OPEN | Balance | 도굴단 도망 선택의 최저가 식재료 소모 비교 | `dot/fb-077-cheap-raider-surrender` | [FB-077.md](FB-077.md) |
 | FB-078 | OPEN | Balance | 무한 모드 최고 클리어 층 별도 보존 | `dot/fb-078-endless-cleared-floor-record` | [FB-078.md](FB-078.md) |
 | FB-079 | OPEN | Balance | 층 이동 후 이전 상점 계승 제안 만료 | `dot/fb-079-current-inheritance-offer` | [FB-079.md](FB-079.md) |
+| FB-080 | OPEN | Balance | 수란 탕의 고정 피해 감소를 방어 배율 뒤에 적용 비교 | `dot/fb-080-final-flat-fortify` | [FB-080.md](FB-080.md) |
