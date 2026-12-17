@@ -58,3 +58,4 @@
 | FB-051 | OPEN | Balance | 새 풀코스 등록은 음식 종류당 한 칸으로 제한 | `dot/fb-051-unique-full-course-food` | [FB-051.md](FB-051.md) |
 | FB-052 | OPEN | Balance | 무한 250층부터 기존 대보스 4종 순환 | `dot/fb-052-endless-milestone-cycle` | [FB-052.md](FB-052.md) |
 | FB-053 | OPEN | Balance | 발효 탄산 절임 질풍 가속에 숙성·지역 보너스 적용 | `dot/fb-053-aged-soda-haste-potency` | [FB-053.md](FB-053.md) |
+| FB-054 | OPEN | Balance | 전사 헌터의 같은 원정 재영입 금지 비교 | `dot/fb-054-run-unique-permadeath` | [FB-054.md](FB-054.md) |
