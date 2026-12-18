@@ -69,9 +69,17 @@ function checkCanvasPickup(evt) {
   const rect = canvas.getBoundingClientRect();
   const mx = ((evt.clientX - rect.left) / rect.width) * canvas.width;
   const my = ((evt.clientY - rect.top) / rect.height) * canvas.height;
-  state.groundDrops.forEach((d) => {
-    if (!d.collected && Math.hypot(mx - d.x, my - d.y) < 38) collectDrop(d);
-  });
+  let nearest = null;
+  let nearestDistance = 38;
+  for (const drop of state.groundDrops) {
+    if (drop.collected) continue;
+    const distance = Math.hypot(mx - drop.x, my - drop.y);
+    if (distance < nearestDistance) {
+      nearest = drop;
+      nearestDistance = distance;
+    }
+  }
+  if (nearest) collectDrop(nearest);
 }
 
 canvas.addEventListener("mousemove", checkCanvasPickup);
