@@ -366,6 +366,12 @@ function openInheritModal(newHunterId) {
   });
 
   el.inheritModal.classList.remove("hidden");
+  setAutoCampInheritanceOpen(true);
+}
+
+function closeInheritModal() {
+  el.inheritModal.classList.add("hidden");
+  setAutoCampInheritanceOpen(false);
 }
 
 function executeInheritance(oldHunterId, newHunterId, cost) {
@@ -414,7 +420,7 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
 
   state.party[idx] = freshNew;
   state.shopCandidates = state.shopCandidates.filter((id) => id !== newHunterId);
-  el.inheritModal.classList.add("hidden");
+  closeInheritModal();
   sfx.play("cook");
   saveRunState();
   updateHud();
@@ -897,7 +903,7 @@ el.btnAuto.addEventListener("click", () => {
 el.btnStartBattle.addEventListener("click", beginBattle);
 el.btnCookNow.addEventListener("click", cookNow);
 el.btnShopReroll.addEventListener("click", rerollShop);
-el.btnCancelInherit.addEventListener("click", () => el.inheritModal.classList.add("hidden"));
+el.btnCancelInherit.addEventListener("click", closeInheritModal);
 el.potSlot0.addEventListener("click", () => { state.potUids[0] = null; renderCookTab(); });
 el.potSlot1.addEventListener("click", () => { state.potUids[1] = null; renderCookTab(); });
 

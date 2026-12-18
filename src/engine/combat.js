@@ -184,7 +184,38 @@ function rollShopCandidates() {
   state.shopCandidates = [...avail].sort(() => Math.random() - 0.5).slice(0, 3).map((h) => h.id);
 }
 
+let pendingAutoCamp = null;
+
+function cancelAutoCamp() {
+  if (pendingAutoCamp?.timer != null) clearTimeout(pendingAutoCamp.timer);
+  pendingAutoCamp = null;
+}
+
+function resumeAutoCamp() {
+  const pending = pendingAutoCamp;
+  if (!pending || pending.timer != null || !state.autoAdvance || state.phase !== "prep") return;
+  pending.timer = setTimeout(() => {
+    if (pending !== pendingAutoCamp) return;
+    pending.timer = null;
+    if (!state.autoAdvance || state.phase !== "prep" || state.stage !== pending.floor) {
+      cancelAutoCamp();
+      return;
+    }
+    // Don't start the fight behind a still-open prep decision.
+    if (pending.inheritDecisionOpen) return;
+    beginBattle();
+  }, 350);
+}
+
+function setAutoCampInheritanceOpen(open) {
+  const pending = pendingAutoCamp;
+  if (!pending || state.phase !== "prep" || pending.floor !== state.stage) return;
+  pending.inheritDecisionOpen = open;
+  if (!open) resumeAutoCamp();
+}
+
 function startNewRun() {
+  cancelAutoCamp();
   localStorage.removeItem(STORAGE_RUN_KEY);
   state.stage = 1;
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
@@ -217,11 +248,13 @@ function startNewRun() {
   el.endModal.classList.add("hidden");
   el.eventModal.classList.add("hidden");
   el.biomeModal.classList.add("hidden");
+  el.inheritModal.classList.add("hidden");
 
   enterPrepStage(1);
 }
 
 function enterPrepStage(stageNum) {
+  cancelAutoCamp();
   state.stage = stageNum;
 
   const isBiomeShift = stageNum > 1 && (stageNum - 1) % BIOME_SHIFT_INTERVAL === 0;
@@ -271,14 +304,14 @@ function enterPrepStage(stageNum) {
   renderDeck();
 
   if (state.autoAdvance && !isBossFloor && !isBiomeShift && state.bag.length < MAX_BAG_SLOTS) {
-    setTimeout(() => {
-      if (state.phase === "prep" && state.autoAdvance) beginBattle();
-    }, 350);
+    pendingAutoCamp = { floor: stageNum, timer: null };
+    resumeAutoCamp();
   }
 }
 
 function beginBattle() {
   if (state.phase !== "prep") return;
+  cancelAutoCamp();
   state.phase = "battle";
   state.selectedHunterId = null;
   el.prepMsg.textContent = `⚔️ ${state.stage}F 실시간 자동전투 진행 중! 바닥 드랍 식재료를 클릭/마우스오버로 회수하세요.`;
