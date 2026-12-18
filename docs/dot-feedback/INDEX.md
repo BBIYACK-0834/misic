@@ -103,3 +103,4 @@
 | FB-096 | OPEN | Balance | 같은 층 재개 시 첫 몬스터 조합 보존 | `dot/fb-096-preserve-opening-pack` | [FB-096.md](FB-096.md) |
 | FB-097 | OPEN | Balance | 숙성 절정과 부패 직전 재료의 요리 품질 비교 | `dot/fb-097-ripened-cooking-quality` | [FB-097.md](FB-097.md) |
 | FB-098 | OPEN | Balance | 초신성 파동과 심해 스튜 광역 중첩 비교 | `dot/fb-098-nova-stew-synergy` | [FB-098.md](FB-098.md) |
+| FB-099 | OPEN | Balance | 자동 회수 전후 노화 순서의 지역별 효과 비교 | `dot/fb-099-fresh-auto-haul` | [FB-099.md](FB-099.md) |
