@@ -488,7 +488,7 @@ function renderDpsMeter() {
       const val = isH ? st.heal : st.dmg;
       return `
         <div class="dps-row">
-          <div class="dps-row-head"><span>${p.name.split(" ").pop()}</span><span>${isH ? `💚${st.heal}` : `⚔️${st.dmg}`}</span></div>
+          <div class="dps-row-head"><span>${p.name.split(" ").pop()}</span><span>⚔️${st.dmg} · 💚${st.heal}</span></div>
           <div class="dps-bar-track"><div class="dps-bar-fill${isH ? " heal" : ""}" style="width:${Math.round((val / maxVal) * 100)}%"></div></div>
         </div>
       `;

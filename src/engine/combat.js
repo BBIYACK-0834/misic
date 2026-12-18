@@ -671,7 +671,14 @@ function partyAct(unit) {
   if (target.hp <= 0) {
     if (hasPassive(unit, "res_tycoon")) {
       state.gold += 8;
-      state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 15); });
+      let healed = 0;
+      state.party.forEach((p) => {
+        if (p.hp <= 0) return;
+        const before = p.hp;
+        p.hp = Math.min(p.maxHp, p.hp + 15);
+        healed += Math.max(0, p.hp - before);
+      });
+      if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += healed;
       state.floatTexts.push({ x: target.x, y: target.y - 70, text: "👑+8G & 힐!", color: "#ffe066", life: 0.9 });
       updateHud();
     } else if (hasPassive(unit, "leg_gold")) {
