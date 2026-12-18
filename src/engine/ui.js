@@ -178,6 +178,31 @@ function sellItem(uid) {
   setLog(`💰 [${item.icon} ${item.name}]을(를) ${price}G에 판매했습니다!`);
 }
 
+function getFoodStatVector(food, trait = getBiomeTrait()) {
+  const isPeak = isFermentPeak(food);
+  const peakMult = isPeak ? (food.isDish ? 1.6 : 1.8) : 1;
+  const fermentEnvMult = food.cat === "ferment" || food.isAgingDish ? 1 + (trait.fermentBonus || 0) : 1;
+  const foodMult = peakMult * fermentEnvMult;
+  return {
+    isPeak, peakMult, fermentEnvMult,
+    hp: Math.round((food.hp || 0) * foodMult),
+    atk: Math.round((food.atk || 0) * foodMult),
+    def: Math.round((food.def || 0) * foodMult),
+    spd: +((food.spdDelta || 0) * foodMult).toFixed(2),
+    crit: +((food.critDelta || 0) * foodMult).toFixed(3),
+  };
+}
+
+function renderRawFoodEffect(food) {
+  const v = getFoodStatVector(food);
+  const entries = [
+    ["최대 HP", v.hp, ""], ["공격", v.atk, ""], ["방어", v.def, ""],
+    ["공속", v.spd, ""], ["치명", +(v.crit * 100).toFixed(1), "%p"],
+  ].filter(([, n]) => n !== 0)
+    .map(([label, n, unit]) => `<span>${label} ${n > 0 ? "+" : ""}${n}${unit}</span>`);
+  return `${TASTE_LABELS[food.cat]} · 생식(포만1): <span class="raw-food-stats">${entries.join(" · ") || "능력치 변화 없음"}</span><br><small>식재료 효과 · 헌터 시너지와 상한·하한 적용 전</small>`;
+}
+
 function feedMember(memberId, foodUid = state.selectedBagUid) {
   if (!foodUid) return;
   const food = state.bag.find((x) => x.uid === foodUid);
@@ -225,17 +250,14 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   }
 
   const trait = getBiomeTrait();
-  const isPeak = isFermentPeak(food);
-  const peakMult = isPeak ? (food.isDish ? 1.6 : 1.8) : 1;
-  const fermentEnvMult = food.cat === "ferment" || food.isAgingDish ? 1 + (trait.fermentBonus || 0) : 1;
-  const foodMult = peakMult * fermentEnvMult;
+  const { isPeak, peakMult, fermentEnvMult, hp, atk, def, spd, crit } = getFoodStatVector(food, trait);
   const healMult = trait.healMult || 1;
 
-  let hpGain = Math.round((food.hp || 0) * foodMult);
-  let atkGain = Math.round((food.atk || 0) * foodMult);
-  let defGain = Math.round((food.def || 0) * foodMult);
-  let spdGain = +((food.spdDelta || 0) * foodMult).toFixed(2);
-  let critGain = +((food.critDelta || 0) * foodMult).toFixed(3);
+  let hpGain = hp;
+  let atkGain = atk;
+  let defGain = def;
+  const spdGain = spd;
+  const critGain = crit;
   let syn = isPeak ? ` [✨숙성완성 ×${peakMult}!]` : "";
   if (fermentEnvMult > 1) syn += ` [🍄포자발효+${Math.round((fermentEnvMult - 1) * 100)}%]`;
 
@@ -654,7 +676,7 @@ function renderBagTab() {
     el.bagDetailPanel.innerHTML = `
       <div class="detail-title">${sel.icon} ${sel.name}</div>
       ${expInfo}
-      <div class="detail-desc">${sel.desc}</div>
+      <div class="detail-desc">${sel.isDish || sel.isSpoiled ? sel.desc : renderRawFoodEffect(sel)}</div>
       <button id="btn-sell-sel" class="sell-btn-sm" ${sel.isSpoiled ? "disabled" : ""}>
         ${sel.isSpoiled ? "🚫 상한 음식은 판매 불가 (0G)" : `💰 상점에 1개 팔기 (+${price}G)`}
       </button>
