@@ -111,8 +111,9 @@ function getRecipeResult(a, b) {
 }
 
 function getFreshnessQuality(a, b) {
-  const scoreA = isFermentPeak(a) ? 4 : a.freshness;
-  const scoreB = isFermentPeak(b) ? 4 : b.freshness;
+  // A peak ingredient plus the least-fresh usable partner (1) reaches ★★★ (average 3).
+  const scoreA = isFermentPeak(a) ? 5 : a.freshness;
+  const scoreB = isFermentPeak(b) ? 5 : b.freshness;
   const avg = (scoreA + scoreB) / 2 + (getBiomeTrait().cookQualityBonus || 0);
   if (avg >= 3) return { mult: 1.25, label: "★★★" };
   if (avg >= 2) return { mult: 1.0, label: "★★" };
