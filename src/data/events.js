@@ -22,7 +22,9 @@ const SURVIVAL_EVENTS = [
         title: "식재료 1개 던져주고 도망치기",
         sub: "상한 음식이 있으면 우선 던짐! (없으면 식재료 1개 상실)",
         run: () => {
-          const spoiled = state.bag.find((x) => x.isSpoiled);
+          // Prefer a spoiled portion that actually releases a bag slot.
+          const spoiled = state.bag.find((x) => x.isSpoiled && x.qty === 1)
+            || state.bag.find((x) => x.isSpoiled);
           if (spoiled) {
             consumeOneFromStack(spoiled.uid);
             sfx.play("cook");
