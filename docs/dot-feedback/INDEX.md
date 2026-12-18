@@ -128,3 +128,4 @@
 | FB-121 | OPEN | Balance | 카인의 신랄 생식 공격력 보너스를 재료 레벨에 연동 | `dot/fb-121-kain-spicy-tier` | [FB-121.md](FB-121.md) |
 | FB-122 | OPEN | Balance | 구름바다 원거리 행동 속도 보너스에 치유 포함 명시 | `dot/fb-122-cloudsea-heal-tempo-label` | [FB-122.md](FB-122.md) |
 | FB-123 | OPEN | Balance | 가방이 차면 만료 직전 생재료를 같은 새 전리품으로 교체 | `dot/fb-123-expiring-match-overflow` | [FB-123.md](FB-123.md) |
+| FB-124 | OPEN | Balance | 조리 전에 품질과 지역을 반영한 즉시 회복률 표시 | `dot/fb-124-cook-recovery-quote` | [FB-124.md](FB-124.md) |
