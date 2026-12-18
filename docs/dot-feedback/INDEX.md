@@ -116,3 +116,4 @@
 | FB-109 | OPEN | Balance | 마르코 지역 선택 중 새로고침해도 클리어 보상 보존 | `dot/fb-109-biome-choice-checkpoint` | [FB-109.md](FB-109.md) |
 | FB-110 | OPEN | Balance | 전투 타격이 겹쳐도 급여 클릭이 취소되지 않도록 수정 | `dot/fb-110-stable-combat-feeding` | [FB-110.md](FB-110.md) |
 | FB-111 | OPEN | Balance | 카르파초 급여 전 체력과 저격 보너스 미리보기 | `dot/fb-111-preview-pressure-meal` | [FB-111.md](FB-111.md) |
+| FB-112 | OPEN | Balance | 방어 재료 없는 지역의 일반 전골 방어 하한 비교 | `dot/fb-112-dry-biome-stew-armor` | [FB-112.md](FB-112.md) |
