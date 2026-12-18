@@ -269,18 +269,17 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   member.hp = Math.max(1, Math.min(member.maxHp, member.hp));
 
   let healLog = "";
+  const recoveryPct = getImmediateFoodRecoveryPct(food, trait);
   if (food.partyHealPct > 0) {
-    const effPct = food.partyHealPct * healMult * (food.isAgingDish && isPeak ? 1.6 : 1);
     state.party.forEach((p) => {
       if (p.hp <= 0) return;
-      const healAmt = Math.max(10, Math.round(p.maxHp * effPct));
+      const healAmt = Math.max(getFoodRecoveryMinimum(true), Math.round(p.maxHp * recoveryPct));
       p.hp = Math.min(p.maxHp, p.hp + healAmt);
       state.floatTexts.push({ x: p.x, y: p.y - 54, text: `💚+${healAmt}`, color: "#69db7c", life: 1.0 });
     });
-    healLog = ` [💚파티 회복 +${Math.round(effPct * 100)}%]`;
+    healLog = ` [💚파티 회복 +${Math.round(recoveryPct * 100)}%]`;
   } else if (food.healPct > 0) {
-    const effPct = food.healPct * healMult * (food.isAgingDish && isPeak ? 1.6 : 1);
-    const healAmt = Math.max(12, Math.round(member.maxHp * effPct));
+    const healAmt = Math.max(getFoodRecoveryMinimum(false), Math.round(member.maxHp * recoveryPct));
     member.hp = Math.min(member.maxHp, member.hp + healAmt);
     state.floatTexts.push({ x: member.x, y: member.y - 68, text: `💚+${healAmt}`, color: "#69db7c", life: 1.0 });
     healLog = ` [💚+${healAmt} 회복]`;
@@ -674,6 +673,17 @@ function renderBagTab() {
   }
 }
 
+function getCookRecoveryQuote(recipe, qualityMult) {
+  // The recipe is judged as cooked now, not after an aging dish reaches its peak.
+  const projected = getDishRecoverySpec(recipe, qualityMult);
+  const pct = getImmediateFoodRecoveryPct(projected) * 100;
+  if (!(pct > 0)) return "";
+  const percent = Number(pct.toFixed(2));
+  const partyHeal = projected.partyHealPct > 0;
+  const target = partyHeal ? "생존 파티원 각각" : "먹는 헌터";
+  return `<br><strong>💚 지금 조리·급여: ${target} 최대 HP의 ${percent}% 회복</strong><br><span class="muted">최소 ${getFoodRecoveryMinimum(partyHeal)} HP · 최대 HP 한도 · 품질·현재 지역 반영</span>`;
+}
+
 function renderCookTab() {
   el.potTitle.textContent = `🔥 구르메 냄비 (이번 스테이지 남은 요리: ${state.cooksLeftThisStage}회)`;
   const raws = state.bag.filter((x) => !x.isDish && !x.isSpoiled);
@@ -711,7 +721,8 @@ function renderCookTab() {
     const res = getRecipeResult(a, b);
     const q = getFreshnessQuality(a, b);
     if (state.discoveredDishes.has(res.name)) {
-      el.potResultBox.innerHTML = `<strong>${res.icon} ${q.label} ${res.name}</strong><br>${res.desc}`;
+      const recovery = getCookRecoveryQuote(res, q.mult);
+      el.potResultBox.innerHTML = `<strong>${res.icon} ${q.label} ${res.name}</strong>${recovery}<br>${recovery ? "기본 레시피: " : ""}${res.desc}`;
     } else {
       el.potResultBox.innerHTML = `<strong>❓ 미지의 요리 (${q.label} ???)</strong><br>아직 도감에 없는 맛 태그 조합입니다!`;
     }

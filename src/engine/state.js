@@ -431,6 +431,22 @@ function addIngredientToBag(ingId, isPrime = false) {
   renderDeck();
 }
 
+function getDishRecoverySpec(recipe, qualityMult) {
+  return {
+    healPct: recipe.healPct ? +(recipe.healPct * qualityMult).toFixed(2) : 0,
+    partyHealPct: recipe.partyHealPct ? +(recipe.partyHealPct * qualityMult).toFixed(2) : 0,
+  };
+}
+
+function getImmediateFoodRecoveryPct(food, trait = getBiomeTrait()) {
+  return (food.partyHealPct || food.healPct || 0) * (trait.healMult || 1) *
+    (food.isAgingDish && isFermentPeak(food) ? 1.6 : 1);
+}
+
+function getFoodRecoveryMinimum(partyHeal) {
+  return partyHeal ? 10 : 12;
+}
+
 function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
   const sellPrice = Math.round((recipe.basePrice || 34) * qualityMult * tierMult);
   const fullName = `${qualityLabel} ${recipe.name}`.trim();
@@ -452,8 +468,7 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
     existing.qty += 1;
     return existing.uid;
   }
-  const healPct = recipe.healPct ? +(recipe.healPct * qualityMult).toFixed(2) : 0;
-  const partyHealPct = recipe.partyHealPct ? +(recipe.partyHealPct * qualityMult).toFixed(2) : 0;
+  const { healPct, partyHealPct } = getDishRecoverySpec(recipe, qualityMult);
   const healTag = partyHealPct > 0
     ? ` · 💚파티 즉시 회복 ${Math.round(partyHealPct * 100)}%`
     : healPct > 0
