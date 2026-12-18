@@ -88,8 +88,10 @@ function getRecipeResult(a, b) {
     const s = [...r.pair].sort();
     return s[0] === tags[0] && s[1] === tags[1];
   });
-  if (found) return found;
+  return found || getGenericStewRecipe(a, b);
+}
 
+function getGenericStewRecipe(a, b) {
   const hp = Math.max(12, Math.round(((a.hp || 0) + (b.hp || 0)) * 0.9));
   const atk = Math.max(3, Math.round(((a.atk || 0) + (b.atk || 0)) * 0.9));
   const def = Math.max(1, (a.def || 0) + (b.def || 0));
@@ -133,7 +135,13 @@ function addToPot(uid) {
   renderCookTab();
 }
 
-function cookNow() {
+function canChooseEmergencyStew(a, b) {
+  return state.phase === "prep" && state.stage <= BIOME_SHIFT_INTERVAL && state.discoveredDishes.has(GENERIC_STEW_NAME) &&
+    a && b && !a.isSpoiled && !b.isSpoiled && !a.isDish && !b.isDish && a.cat !== b.cat &&
+    (state.bag.length < MAX_BAG_SLOTS || a.qty === 1 || b.qty === 1);
+}
+
+function cookNow(choice) {
   if (state.cooksLeftThisStage <= 0) return;
   const [u0, u1] = state.potUids;
   if (!u0 || !u1) return;
@@ -142,7 +150,9 @@ function cookNow() {
   if (!a || !b) return;
   if (u0 === u1 && a.qty < 2) return;
 
-  const recipe = getRecipeResult(a, b);
+  const chooseEmergency = choice === "emergency";
+  if (chooseEmergency && !canChooseEmergencyStew(a, b)) return;
+  const recipe = chooseEmergency ? getGenericStewRecipe(a, b) : getRecipeResult(a, b);
   const q = getFreshnessQuality(a, b);
   const tierMult = (a.tierLv || 1) + (b.tierLv || 1) > 2 ? 1 + ((a.tierLv || 1) + (b.tierLv || 1) - 2) * 0.18 : 1;
 
@@ -158,7 +168,7 @@ function cookNow() {
   state.selectedBagUid = dishUid;
   sfx.play("cook");
   saveRunState();
-  setLog(`🍳 [${q.label} ${recipe.name}] 완성! 먹이면 증강이 중첩됩니다.`);
+  setLog(chooseEmergency ? `🍳 [${q.label} ${recipe.name}] 완성! 먹은 헌터만 회복하며 증강은 없습니다.` : `🍳 [${q.label} ${recipe.name}] 완성! 먹이면 증강이 중첩됩니다.`);
   renderDeck();
 }
 
@@ -714,6 +724,15 @@ function renderCookTab() {
       el.potResultBox.innerHTML = `<strong>${res.icon} ${q.label} ${res.name}</strong><br>${res.desc}`;
     } else {
       el.potResultBox.innerHTML = `<strong>❓ 미지의 요리 (${q.label} ???)</strong><br>아직 도감에 없는 맛 태그 조합입니다!`;
+    }
+    if (canChooseEmergencyStew(a, b)) {
+      const emergency = document.createElement("button");
+      emergency.type = "button";
+      emergency.className = "sell-btn-sm";
+      emergency.textContent = "🍲 초반 응급 전골로 조리 · 먹은 헌터 회복 / 증강 없음";
+      emergency.title = "1~10층 준비 단계 · 재료 2개와 이번 요리 1회 사용";
+      emergency.addEventListener("click", () => cookNow("emergency"));
+      el.potResultBox.appendChild(emergency);
     }
     el.btnCookNow.disabled = false;
   } else {
