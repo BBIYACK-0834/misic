@@ -109,3 +109,4 @@
 | FB-102 | OPEN | Balance | 마지막 1대1의 게이지 선충전 우선 비교 | `dot/fb-102-duel-initiative` | [FB-102.md](FB-102.md) |
 | FB-103 | OPEN | Balance | 전투 중 급여와 준비 급여의 클리어 차이 비교 | `dot/fb-103-no-active-battle-feeding` | [FB-103.md](FB-103.md) |
 | FB-104 | OPEN | Balance | 원거리 적의 사거리 내 전열 우선 공격 비교 | `dot/fb-104-ranged-frontline-targeting` | [FB-104.md](FB-104.md) |
+| FB-105 | OPEN | Balance | 골드 변경 즉시 열린 상점의 구매 가능 상태 갱신 | `dot/fb-105-live-shop-affordability` | [FB-105.md](FB-105.md) |
