@@ -114,3 +114,4 @@
 | FB-107 | OPEN | Balance | 무한 모드 클리어 생존 헌터의 능력치 기록 보존 | `dot/fb-107-endless-clear-stat-records` | [FB-107.md](FB-107.md) |
 | FB-108 | OPEN | Balance | 심해 스튜 최소 광역 피해와 초반 보스 생존 비교 | `dot/fb-108-low-splash-damage-floor` | [FB-108.md](FB-108.md) |
 | FB-109 | OPEN | Balance | 마르코 지역 선택 중 새로고침해도 클리어 보상 보존 | `dot/fb-109-biome-choice-checkpoint` | [FB-109.md](FB-109.md) |
+| FB-110 | OPEN | Balance | 전투 타격이 겹쳐도 급여 클릭이 취소되지 않도록 수정 | `dot/fb-110-stable-combat-feeding` | [FB-110.md](FB-110.md) |
