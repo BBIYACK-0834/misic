@@ -139,7 +139,7 @@ const HUNTER_POOL = {
     def: 4,
     spd: 1.15,
     synergyTitle: "🧭 생태계 지도사",
-    synergyDesc: "10층마다 다음 사냥터 2택1 + 유통기한 +1!",
+    synergyDesc: "10층마다 사냥터 2택1 · 유통기한 +1 (가방에서 새 생발효 보존 조절)",
     legacy: { id: "leg_swift", label: "🧬 계승: 정찰 발걸음(공속 +25%)" },
   },
 };

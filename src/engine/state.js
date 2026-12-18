@@ -32,6 +32,7 @@ const state = {
   stage: 1,
   maxStages: CLASSIC_MAX_FLOOR,
   autoAdvance: false,
+  fastNavigatorFerment: false,
   subWave: 1,
   maxSubWaves: 1,
   dropsThisStage: 0,
@@ -189,6 +190,7 @@ function saveRunState() {
         stage: state.stage,
         gold: state.gold,
         autoAdvance: state.autoAdvance,
+        fastNavigatorFerment: state.fastNavigatorFerment,
         cooksLeftThisStage: state.cooksLeftThisStage,
         freeRerollAvailable: state.freeRerollAvailable,
         visitedEvents: [...state.visitedEvents],
@@ -214,6 +216,7 @@ function loadRunState() {
   state.stage = s.stage;
   state.gold = s.gold ?? 15;
   state.autoAdvance = !!s.autoAdvance;
+  state.fastNavigatorFerment = s.fastNavigatorFerment === true;
   state.cooksLeftThisStage = s.cooksLeftThisStage ?? 1;
   state.freeRerollAvailable = !!s.freeRerollAvailable;
   state.visitedEvents = new Set(s.visitedEvents || []);
@@ -373,7 +376,7 @@ function getFloorTierMult(floor = state.stage) {
 function addIngredientToBag(ingId, isPrime = false) {
   const base = INGREDIENTS[ingId];
   if (!base) return;
-  const hasNav = state.party.some((p) => p.humanType === "marco");
+  const hasNav = (!state.fastNavigatorFerment || base.cat !== "ferment") && state.party.some((p) => p.humanType === "marco");
   const courseBonus = getCourseFilledCount() >= 6 ? 1 : 0;
   const fresh = base.shelfLife + (hasNav ? 1 : 0) + courseBonus + (isPrime ? 1 : 0) + (getBiomeTrait().bonusFresh || 0);
   const tierMult = getFloorTierMult();

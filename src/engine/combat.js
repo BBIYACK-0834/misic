@@ -190,6 +190,7 @@ function startNewRun() {
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
   state.fallenCount = 0;
+  state.fastNavigatorFerment = false;
   state.biomeTickClock = 0;
   state.cooksLeftThisStage = 1;
   state.freeRerollAvailable = getCourseFilledCount() >= 4;
@@ -317,6 +318,7 @@ function beginBattle() {
   updateHud();
   renderDpsMeter();
   renderFormationControls();
+  if (state.activeTab === "bag" && state.party.some((p) => p.humanType === "marco")) renderBagTab();
   setLog(`⚔️ ${state.stage}F 전투 개시!`);
 }
 

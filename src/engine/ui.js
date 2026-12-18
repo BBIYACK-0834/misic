@@ -596,6 +596,30 @@ function renderPartyTab() {
   }
 }
 
+function canSetNavigatorFerment() {
+  return state.phase === "prep" && state.party.some((p) => p.humanType === "marco" && p.hp > 0);
+}
+
+function renderNavigatorFermentControl() {
+  if (!canSetNavigatorFerment()) return;
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "sell-btn-sm";
+  toggle.id = "btn-navigator-ferment";
+  toggle.setAttribute("aria-pressed", String(state.fastNavigatorFerment));
+  toggle.textContent = state.fastNavigatorFerment
+    ? "🧭 마르코 생발효: 빠른 숙성 (+1일 보존 안 함)"
+    : "🧭 마르코 생발효: 오래 보존 (+1일)";
+  toggle.title = "준비 중 전환. 다음에 얻는 생발효 재료만 변경하며, 가방의 기존 음식과 요리는 그대로입니다.";
+  toggle.addEventListener("click", () => {
+    if (!canSetNavigatorFerment()) return;
+    state.fastNavigatorFerment = !state.fastNavigatorFerment;
+    saveRunState();
+    renderBagTab();
+  });
+  el.bagDetailPanel.appendChild(toggle);
+}
+
 function renderBagTab() {
   el.invGrid.innerHTML = "";
   for (let i = 0; i < MAX_BAG_SLOTS; i++) {
@@ -672,6 +696,7 @@ function renderBagTab() {
       box.appendChild(b);
     });
   }
+  renderNavigatorFermentControl();
 }
 
 function renderCookTab() {
