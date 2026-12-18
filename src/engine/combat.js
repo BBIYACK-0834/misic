@@ -799,6 +799,8 @@ function onBattleVictory() {
   const isBossClear = state.stage % 10 === 0;
   state.phase = "transition";
   setTimeout(() => {
+    // Existing provisions age; the haul picked up at this camp is still fresh.
+    if (state.party.some((p) => p.hp > 0)) decayIngredientFreshness();
     state.groundDrops.forEach((d) => {
       if (!d.collected) collectDrop(d);
     });
@@ -816,7 +818,6 @@ function onBattleVictory() {
       return;
     }
 
-    decayIngredientFreshness();
     state.party.forEach((p) => {
       p.upsetStomach = false;
       if (isBossClear) p.hp = p.maxHp;
