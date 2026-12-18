@@ -698,7 +698,7 @@ function partyAct(unit) {
 
   const splashStacks = getPassiveStacks(unit, "aug_splash");
   if ((hasPassive(unit, "res_nova") || splashStacks > 0) && aliveEnemies.length > 1) {
-    const ratio = hasPassive(unit, "res_nova") ? 0.75 : Math.min(0.65, 0.12 * splashStacks);
+    const ratio = getDeepSeaSplashRatio(unit);
     const aoeDmg = Math.max(3, Math.round(dmg * ratio));
     aliveEnemies.filter((e) => e.id !== target.id).forEach((o) => {
       o.hp = Math.max(0, o.hp - aoeDmg);
@@ -714,7 +714,7 @@ function partyAct(unit) {
     if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += 6;
   }
   if (fermentStacks > 0) {
-    const vamp = Math.max(2, Math.round(dmg * Math.min(0.45, 0.08 * fermentStacks)));
+    const vamp = Math.max(2, Math.round(dmg * getFermentLifestealRatio(unit)));
     unit.hp = Math.min(unit.maxHp, unit.hp + vamp);
     if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += vamp;
   }

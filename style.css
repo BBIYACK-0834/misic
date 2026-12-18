@@ -443,6 +443,7 @@ body {
 
 .p-passives { display: flex; flex-wrap: wrap; gap: 4px; }
 
+.p-feed-effect { margin-top: 4px; font-size: 11px; line-height: 1.35; color: #ffe08a; }
 .p-chip {
   font-size: 10px;
   font-weight: 700;

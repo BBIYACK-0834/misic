@@ -517,6 +517,26 @@ function renderFormationControls() {
   });
 }
 
+function getAugmentRatioReadout(hunter, id, extraStacks = 0) {
+  if (id === "aug_splash") return ["심해 파장", Math.round(getDeepSeaSplashRatio(hunter, extraStacks) * 100)];
+  if (id === "aug_ferment") return ["흡혈", Math.round(getFermentLifestealRatio(hunter, extraStacks) * 100)];
+  return null;
+}
+
+function getAugmentFeedHint(hunter, food) {
+  if (!food?.augment || food.isSpoiled || hunter.hp <= 0 ||
+      hunter.fullness + (food.isDish ? 2 : 1) > MAX_FULLNESS) return "";
+  const id = food.augment.id;
+  const current = getAugmentRatioReadout(hunter, id);
+  if (!current) return "";
+  const [name, before] = current;
+  const [, after] = getAugmentRatioReadout(hunter, id, food.augment.stacks || 1);
+  const note = before === after
+    ? id === "aug_splash" && hasPassive(hunter, "res_nova") ? " (초신성 우선)" : " (상한)"
+    : "";
+  return `${name} ${before}% → ${after}%${note}`;
+}
+
 function renderPartyTab() {
   const selFood = state.bag.find((x) => x.uid === state.selectedBagUid);
   el.partyGrid.innerHTML = "";
@@ -536,6 +556,7 @@ function renderPartyTab() {
 
     const hpPct = Math.max(0, Math.round((p.hp / p.maxHp) * 100));
     const rLabel = p.rangeType === "melee" ? "근" : "원";
+    const hint = getAugmentFeedHint(p, selFood);
     const card = document.createElement("div");
     card.className = `party-card${selFood ? " feedable" : ""}`;
     card.innerHTML = `
@@ -556,11 +577,18 @@ function renderPartyTab() {
               .map((ps) => {
                 const cls = ps.isPrismatic ? " prismatic" : ps.id.startsWith("aug_") ? " augment" : "";
                 const st = ps.stacks && ps.stacks > 1 ? ` ×${ps.stacks}` : "";
-                return `<span class="p-chip${cls}">${ps.label}${st}</span>`;
+                const measured = getAugmentRatioReadout(p, ps.id);
+                const effect = measured
+                  ? ps.id === "aug_splash" && hasPassive(p, "res_nova")
+                    ? ` · 초신성 ${measured[1]}% 우선`
+                    : ` · ${measured[0]} ${measured[1]}%`
+                  : "";
+                return `<span class="p-chip${cls}">${ps.label}${st}${effect}</span>`;
               })
               .join("")
           : ""
       }</div>
+      ${hint ? `<div class="p-feed-effect">${hint}</div>` : ""}
     `;
     if (selFood) {
       card.addEventListener("click", () => feedMember(p.id, selFood.uid));
@@ -667,7 +695,8 @@ function renderBagTab() {
     state.party.forEach((p) => {
       const b = document.createElement("button");
       b.className = "feed-btn-sm";
-      b.textContent = `🍽️ ${p.name} 먹이기 (포만 ${p.fullness}/${MAX_FULLNESS})`;
+      const hint = getAugmentFeedHint(p, sel);
+      b.textContent = `🍽️ ${p.name} 먹이기 (포만 ${p.fullness}/${MAX_FULLNESS})${hint ? ` · ${hint}` : ""}`;
       b.addEventListener("click", () => feedMember(p.id, sel.uid));
       box.appendChild(b);
     });

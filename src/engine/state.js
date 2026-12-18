@@ -313,6 +313,15 @@ function getPassiveStacks(u, id) {
   return p ? p.stacks || 1 : 0;
 }
 
+function getDeepSeaSplashRatio(unit, extraStacks = 0) {
+  const stacks = getPassiveStacks(unit, "aug_splash") + extraStacks;
+  return hasPassive(unit, "res_nova") ? 0.75 : Math.min(0.65, 0.12 * stacks);
+}
+
+function getFermentLifestealRatio(unit, extraStacks = 0) {
+  return Math.min(0.45, 0.08 * (getPassiveStacks(unit, "aug_ferment") + extraStacks));
+}
+
 function addOrStackPassive(u, passiveObj) {
   if (!u.passives) u.passives = [];
   const existing = u.passives.find((p) => p.id === passiveObj.id);
