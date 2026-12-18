@@ -460,12 +460,16 @@ function updateHud() {
   el.biomeNextHint.textContent = `🗺️ 현재: ${biome.name}${traitText} · 다음 이동: ${nextShift}F`;
 }
 
+function renderRecruitCostBadge() {
+  const cost = getNextRecruitCost();
+  el.shopCostBadge.textContent = cost ? `${cost}G` : "MAX";
+}
+
 function renderDeck() {
   el.partyCountBadge.textContent = `${state.party.length}/${MAX_PARTY_SIZE}`;
   el.bagCountBadge.textContent = `${state.bag.length}/${MAX_BAG_SLOTS}`;
   el.cookLeftBadge.textContent = `${state.cooksLeftThisStage}회`;
-  const rCost = getNextRecruitCost();
-  el.shopCostBadge.textContent = rCost ? `${rCost}G` : "MAX";
+  renderRecruitCostBadge();
   el.codexCountBadge.textContent = `${state.discoveredDishes.size + state.discoveredResonances.size}/${TAG_RECIPES.length + 1 + LEGACY_RESONANCES.length}`;
   el.courseCountBadge.textContent = `${getCourseFilledCount()}/8`;
 
@@ -524,7 +528,7 @@ function renderPartyTab() {
   for (let i = 0; i < MAX_PARTY_SIZE; i++) {
     const p = state.party[i];
     if (!p) {
-      const cost = RECRUIT_COSTS[i] || 100;
+      const cost = getRecruitPriceForSlot(i);
       const diff = cost - state.gold;
       const empty = document.createElement("div");
       empty.className = `party-card empty-slot${diff <= 0 ? " affordable" : ""}`;

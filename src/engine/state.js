@@ -143,9 +143,17 @@ function getCourseFilledCount() {
   return Object.keys(state.fullCourse).filter((k) => !!state.fullCourse[k]).length;
 }
 
+function getRecruitPriceForSlot(slotIndex) {
+  // During victory settlement, quote as if the fallen have departed.
+  const pendingFallen = state.phase === "transition" ? state.party.filter((p) => p.hp <= 0).length : 0;
+  return RECRUIT_COSTS[slotIndex - pendingFallen] || 100;
+}
+
 function getNextRecruitCost() {
+  // Keep the actual roster cap until casualties are removed by settlement.
   if (state.party.length >= MAX_PARTY_SIZE) return null;
-  return RECRUIT_COSTS[state.party.length] || 100;
+  if (state.phase === "transition" && !state.party.some((p) => p.hp > 0)) return null;
+  return getRecruitPriceForSlot(state.party.length);
 }
 
 function getBiomeTrait() {

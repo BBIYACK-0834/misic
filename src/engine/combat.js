@@ -798,6 +798,11 @@ function onBattleVictory() {
 
   const isBossClear = state.stage % 10 === 0;
   state.phase = "transition";
+  if (state.party.some((p) => p.hp <= 0)) {
+    renderRecruitCostBadge();
+    renderPartyTab();
+    renderShopTab();
+  }
   setTimeout(() => {
     state.groundDrops.forEach((d) => {
       if (!d.collected) collectDrop(d);
