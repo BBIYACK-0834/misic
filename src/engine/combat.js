@@ -71,27 +71,47 @@ function recordBiomeHistory(prevBiomeId) {
   state.recentBiomes = next;
 }
 
+function getEnemyFloorScale(stageNum) {
+  return stageNum <= 3
+    ? 0.65 + (stageNum - 1) * 0.14
+    : (1 + (stageNum - 1) * 0.12) * Math.pow(1.012, Math.max(0, stageNum - 10));
+}
+
+function getBossWaveSpec(stageNum, biome = BIOMES[state.biomeId] || BIOMES.saltflats) {
+  const scale = getEnemyFloorScale(stageNum);
+  const milestone = MILESTONE_BOSSES[stageNum];
+  const bossTpl = milestone || AREA_BOSS_BASE;
+  const bossHp = milestone
+    ? milestone.hp
+    : Math.round(AREA_BOSS_BASE.hp * (0.45 + stageNum * 0.045));
+  const bossAtk = milestone
+    ? milestone.atk
+    : Math.round(AREA_BOSS_BASE.atk * (0.55 + stageNum * 0.025));
+  const bossName = milestone ? milestone.name : `🔥 [${stageNum}F 구역보스] ${biome.name.split(" ").pop()} 수호수`;
+  const guards = Array.from({ length: stageNum % 50 === 0 ? 4 : 2 }, (_, i) => {
+    const tpl = biome.monsters[i % biome.monsters.length];
+    return { tpl, hp: Math.round(tpl.hp * scale * 1.15), atk: Math.round(tpl.atk * scale) };
+  });
+  return { bossTpl, bossHp, bossAtk, bossName, guards };
+}
+
+function formatBossWaveAttack(stageNum) {
+  const { bossAtk, guards } = getBossWaveSpec(stageNum);
+  const groups = new Map();
+  guards.forEach(({ tpl, atk }) => {
+    const key = `${tpl.rangeType}|${atk}`;
+    if (!groups.has(key)) groups.set(key, { range: tpl.rangeType, atk, qty: 0 });
+    groups.get(key).qty++;
+  });
+  const summaries = [...groups.values()].map(({ range, atk, qty }) =>
+    `${range === "ranged" ? "원거리" : "근접"} 호위 ${qty}마리(각 ${atk})`);
+  return `2웨이브 기본 ATK: 보스 ${bossAtk} · ${summaries.join(" · ")}`;
+}
+
 function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
-  const scale =
-    stageNum <= 3
-      ? 0.65 + (stageNum - 1) * 0.14
-      : (1 + (stageNum - 1) * 0.12) * Math.pow(1.012, Math.max(0, stageNum - 10));
-
-  const isBossFloor = stageNum % 10 === 0;
-  const isMajorBoss = stageNum % 50 === 0;
-
-  if (isBossFloor && subWave === getSubWaveCount(stageNum)) {
-    const milestone = MILESTONE_BOSSES[stageNum];
-    const bossTpl = milestone || AREA_BOSS_BASE;
-    const bossHp = milestone
-      ? milestone.hp
-      : Math.round(AREA_BOSS_BASE.hp * (0.45 + stageNum * 0.045));
-    const bossAtk = milestone
-      ? milestone.atk
-      : Math.round(AREA_BOSS_BASE.atk * (0.55 + stageNum * 0.025));
-    const bossName = milestone ? milestone.name : `🔥 [${stageNum}F 구역보스] ${biome.name.split(" ").pop()} 수호수`;
-
+  if (stageNum % 10 === 0 && subWave === getSubWaveCount(stageNum)) {
+    const { bossTpl, bossHp, bossAtk, bossName, guards } = getBossWaveSpec(stageNum, biome);
     const list = [
       {
         ...bossTpl,
@@ -113,10 +133,8 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
         dropped: false,
       },
     ];
-    const guardCount = isMajorBoss ? 4 : 2;
-    for (let i = 0; i < guardCount; i++) {
-      const tpl = biome.monsters[i % biome.monsters.length];
-      const hp = Math.round(tpl.hp * scale * 1.15);
+    for (let i = 0; i < guards.length; i++) {
+      const { tpl, hp, atk } = guards[i];
       list.push({
         ...tpl,
         id: `guard-${stageNum}-${i}`,
@@ -125,7 +143,7 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
         y: 192 + i * 32,
         hp,
         maxHp: hp,
-        atk: Math.round(tpl.atk * scale),
+        atk,
         attackRange: tpl.rangeType === "melee" ? 76 : 330,
         moveSpeed: tpl.rangeType === "melee" ? 120 : 102,
         atb: 45 + Math.random() * 20,
@@ -140,6 +158,7 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
     return list;
   }
 
+  const scale = getEnemyFloorScale(stageNum);
   const count = Math.min(6, 2 + Math.floor(stageNum / 6) + (subWave > 1 ? 1 : 0));
   const list = [];
   for (let i = 0; i < count; i++) {
@@ -261,7 +280,7 @@ function enterPrepStage(stageNum) {
 
   const isBossFloor = stageNum % 10 === 0;
   el.prepMsg.textContent = isBossFloor
-    ? `🔥 ${stageNum}F 보스 층! (2웨이브 증원) — 진형과 먹방을 정비하고 도전하세요!`
+    ? `🔥 ${stageNum}F 보스 층! · ${formatBossWaveAttack(stageNum)}`
     : `🛠️ ${stageNum}F 준비! 진형·요리·영입을 세팅하고 전투를 시작하세요!`;
   el.btnStartBattle.disabled = false;
   el.btnStartBattle.textContent = "⚔️ 전투 시작!";
