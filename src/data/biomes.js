@@ -257,7 +257,7 @@ const BIOMES = {
     floor: "#24436b",
     floorLine: "#e0fbfc",
     accent: "#fff3b0",
-    trait: { label: "☁️ 고공 순풍", desc: "아군 원거리 공속 +15% · 사거리 +50", rangedSpdMult: 1.15, rangedRangeBonus: 50 },
+    trait: { label: "☁️ 고공 순풍", desc: "아군 원거리 행동 게이지 충전 +15%(공격·치유) · 사거리 +50", rangedSpdMult: 1.15, rangedRangeBonus: 50 },
     desc: "구름 산맥이 바다처럼 펼쳐진 고공 생태계. 공속 중심 지느러미와 두툼한 고고도 육류가 나옵니다.",
     dropsText: "드랍: [근] 천공 알바트로스→🍗 고고도 흉근육(감칠맛) · [원] 백운 가오리→🪽 기류 지느러미살(청량)",
     monsters: [
