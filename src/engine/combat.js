@@ -798,6 +798,7 @@ function onBattleVictory() {
 
   const isBossClear = state.stage % 10 === 0;
   state.phase = "transition";
+  refreshGoldHud();
   setTimeout(() => {
     state.groundDrops.forEach((d) => {
       if (!d.collected) collectDrop(d);

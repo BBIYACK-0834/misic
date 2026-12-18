@@ -436,6 +436,11 @@ function rerollShop() {
   renderShopTab();
 }
 
+function refreshGoldHud() {
+  el.hudGold.textContent = `💰 ${state.gold}G`;
+  refreshShopAffordability();
+}
+
 function updateHud() {
   const nextShift = Math.floor((state.stage - 1) / BIOME_SHIFT_INTERVAL) * BIOME_SHIFT_INTERVAL + BIOME_SHIFT_INTERVAL + 1;
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
@@ -444,7 +449,7 @@ function updateHud() {
   el.btnAuto.classList.toggle("active-auto", state.autoAdvance);
   el.hudBiome.textContent = biome.name;
   el.hudWave.textContent = state.mode === "classic" ? `${state.stage}F / 200F` : `${state.stage}F (무한)`;
-  el.hudGold.textContent = `💰 ${state.gold}G`;
+  refreshGoldHud();
   el.waveProgressFill.style.width = state.mode === "classic" ? `${Math.min(100, (state.stage / CLASSIC_MAX_FLOOR) * 100)}%` : "100%";
   el.hudStatus.textContent =
     state.phase === "prep"
@@ -744,11 +749,29 @@ function renderCookTab() {
   }
 }
 
-function renderShopTab() {
+function getShopPurchaseOptions() {
   const cost = getNextRecruitCost();
   const hasInheritDonor = state.party.some((p) => p.eaten >= MIN_EATEN_FOR_INHERIT);
+  return {
+    cost,
+    hasInheritDonor,
+    canHire: cost !== null && state.gold >= cost,
+    canInherit: hasInheritDonor && state.gold >= 20,
+    canReroll: state.freeRerollAvailable || state.gold >= 10,
+  };
+}
+
+function refreshShopAffordability() {
+  const { canHire, canInherit, canReroll } = getShopPurchaseOptions();
+  el.btnShopReroll.disabled = !canReroll;
+  el.shopCards.querySelectorAll(".shop-buy-btn").forEach((btn) => (btn.disabled = !canHire));
+  el.shopCards.querySelectorAll(".shop-inherit-btn").forEach((btn) => (btn.disabled = !canInherit));
+}
+
+function renderShopTab() {
+  const { cost, hasInheritDonor, canHire, canInherit, canReroll } = getShopPurchaseOptions();
   el.btnShopReroll.textContent = state.freeRerollAvailable ? "🎲 무료 리롤 (4세트!)" : "🎲 리롤 (10G)";
-  el.btnShopReroll.disabled = !state.freeRerollAvailable && state.gold < 10;
+  el.btnShopReroll.disabled = !canReroll;
 
   el.shopCards.innerHTML = "";
   state.shopCandidates.forEach((id) => {
@@ -770,8 +793,8 @@ function renderShopTab() {
         <div class="muted">${h.synergyDesc}</div>
       </div>
       <div class="shop-actions">
-        ${cost !== null ? `<button class="shop-buy-btn" ${state.gold < cost ? "disabled" : ""}>💰 ${cost}G 신규 영입</button>` : ""}
-        <button class="shop-inherit-btn" ${!hasInheritDonor || state.gold < 20 ? "disabled" : ""}>
+        ${cost !== null ? `<button class="shop-buy-btn" ${canHire ? "" : "disabled"}>💰 ${cost}G 신규 영입</button>` : ""}
+        <button class="shop-inherit-btn" ${canInherit ? "" : "disabled"}>
           🧬 20G 연쇄 계승 ${hasInheritDonor ? "(50% 승계)" : `(먹방 ${MIN_EATEN_FOR_INHERIT}회+ 필요)`}
         </button>
       </div>
