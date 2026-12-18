@@ -203,10 +203,16 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   if (food.isSpoiled) {
     consumeOneFromStack(foodUid);
     member.eaten += 1;
-    if (hasPassive(member, "antibody") || Math.random() < 0.4) {
+    const hadAntibody = hasPassive(member, "antibody");
+    if (hadAntibody || Math.random() < 0.4) {
       member.maxHp += 28;
       member.def += 4;
-      if (!hasPassive(member, "antibody")) member.passives.push({ id: "antibody", label: "🧬 독항체" });
+      if (!hadAntibody) {
+        // Only the initial, permanent awakening gain is part of inherited food stats.
+        member.foodHp = (member.foodHp || 0) + 28;
+        member.foodDef = (member.foodDef || 0) + 4;
+        member.passives.push({ id: "antibody", label: "🧬 독항체" });
+      }
       sfx.play("cook");
       state.floatTexts.push({ x: member.x, y: member.y - 54, text: "🧬 항체 각성!", color: "#69db7c", life: 1.2 });
       setLog(`🧬 ${member.name}이(가) 상한 음식을 이겨내고 [독항체] 각성! (최대HP+28, DEF+4)`);
