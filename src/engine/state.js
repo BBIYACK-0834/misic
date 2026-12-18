@@ -233,10 +233,15 @@ function loadRunState() {
   return true;
 }
 
+function getFullCourseAtkBonus(hunterId) {
+  const base = HUNTER_POOL[hunterId].atk;
+  return Math.round(base * 1.15) - base;
+}
+
 function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25) {
   const tpl = HUNTER_POOL[id];
   const filled = getCourseFilledCount();
-  const atkMult = filled >= 2 ? 1.15 : 1;
+  const courseAtkApplied = filled >= 2;
   const hpMult = filled >= 8 ? 1.25 : 1;
   const spdMult = filled >= 8 ? 1.15 : 1;
   const maxHp = Math.round(tpl.hp * hpMult);
@@ -250,7 +255,8 @@ function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25) {
     y: pos.y,
     hp: maxHp,
     maxHp,
-    atk: Math.round(tpl.atk * atkMult),
+    atk: tpl.atk + (courseAtkApplied ? getFullCourseAtkBonus(id) : 0),
+    courseAtkApplied,
     spd: +(tpl.spd * spdMult).toFixed(2),
     crit: 0.05,
     hitCount: 0,

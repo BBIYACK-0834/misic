@@ -295,7 +295,15 @@ function beginBattle() {
   }
   const healMult = trait.healMult || 1;
   const hasAura = state.party.some((p) => hasPassive(p, "leg_aura") || hasPassive(p, "res_tycoon"));
+  const courseAtkUnlocked = getCourseFilledCount() >= 2;
+  let courseAtkUpdated = false;
   state.party.forEach((p) => {
+    // Missing flags belong to older saves; those hunters may already have the bonus.
+    if (p.hp > 0 && courseAtkUnlocked && p.courseAtkApplied === false) {
+      p.atk += getFullCourseAtkBonus(p.id);
+      p.courseAtkApplied = true;
+      courseAtkUpdated = true;
+    }
     state.battleStats[p.id] = { dmg: 0, heal: 0 };
     if (hasAura && p.hp > 0) {
       const aHeal = Math.round(35 * healMult);
@@ -317,6 +325,7 @@ function beginBattle() {
   updateHud();
   renderDpsMeter();
   renderFormationControls();
+  if (courseAtkUpdated) renderPartyTab();
   setLog(`⚔️ ${state.stage}F 전투 개시!`);
 }
 
