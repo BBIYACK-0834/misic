@@ -125,3 +125,4 @@
 | FB-118 | OPEN | Balance | 조리 전에 재료와 완성품의 즉시 판매가 비교 | `dot/fb-118-cook-sale-quote` | [FB-118.md](FB-118.md) |
 | FB-119 | OPEN | Balance | 풀코스 첫 공격력 보너스를 기존 헌터에게 다음 출격부터 적용 | `dot/fb-119-course-first-unlock-attack` | [FB-119.md](FB-119.md) |
 | FB-120 | OPEN | Balance | 생식 상세에 등급·숙성·지역을 반영한 현재 식재료 수치 표시 | `dot/fb-120-raw-food-stat-card` | [FB-120.md](FB-120.md) |
+| FB-121 | OPEN | Balance | 카인의 신랄 생식 공격력 보너스를 재료 레벨에 연동 | `dot/fb-121-kain-spicy-tier` | [FB-121.md](FB-121.md) |
