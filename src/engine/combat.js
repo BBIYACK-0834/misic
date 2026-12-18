@@ -407,6 +407,30 @@ function moveUnitToward(unit, target, dt, allies) {
   unit.walkPhase += dt * 13 * state.speed;
 }
 
+function getPartyCharge(unit, trait, rate, globalSpdMult) {
+  const swift = hasPassive(unit, "leg_swift") ? 1.25 : 1;
+  const stormSpd = hasPassive(unit, "res_storm") ? 1.35 : 1;
+  const hasteStacks = getPassiveStacks(unit, "aug_haste");
+  const hasteMult = hasteStacks > 0 ? 1 + Math.min(5, unit.hitCount || 0) * 0.03 * hasteStacks : 1;
+  const rangedSpd = unit.rangeType === "ranged" ? (trait.rangedSpdMult || 1) : 1;
+  const slow = unit.upsetStomach ? 0.72 : 1;
+  return rate * unit.spd * swift * stormSpd * hasteMult * globalSpdMult * rangedSpd * slow;
+}
+
+function foeChargesFirstInDuel(party, foe, trait, rate, globalSpdMult) {
+  if (party.humanType === "serin" && party.hp / party.maxHp < 0.72) return false;
+  const range = party.attackRange + (party.rangeType === "ranged" ? (trait.rangedRangeBonus || 0) : 0);
+  const dist = Math.hypot(party.x - foe.x, party.y - foe.y);
+  if (!(dist <= range && dist <= foe.attackRange)) return false;
+  const pCharge = getPartyCharge(party, trait, rate, globalSpdMult);
+  const eCharge = rate * foe.spd * globalSpdMult;
+  const pRemaining = 100 - party.atb;
+  const eRemaining = 100 - foe.atb;
+  // Cross multiplication preserves the chronological order without changing either gauge.
+  return pRemaining > 0 && eRemaining > 0 && pRemaining <= pCharge && eRemaining <= eCharge &&
+    eRemaining * pCharge < pRemaining * eCharge;
+}
+
 function stepCombat(dt) {
   const trait = getBiomeTrait();
   let aliveParty = state.party.filter((p) => p.hp > 0);
@@ -471,6 +495,15 @@ function stepCombat(dt) {
 
   const rate = 56 * state.speed * dt;
   const globalSpdMult = trait.allSpdMult || 1;
+  let actedFoe = null;
+  if (aliveParty.length === 1 && aliveEnemies.length === 1 &&
+      foeChargesFirstInDuel(aliveParty[0], aliveEnemies[0], trait, rate, globalSpdMult)) {
+    actedFoe = aliveEnemies[0];
+    actedFoe.isWalking = false;
+    actedFoe.atb = 0;
+    enemyAct(actedFoe);
+    if (aliveParty[0].hp <= 0 || actedFoe.hp <= 0) return;
+  }
 
   for (const p of aliveParty) {
     const target = findClosestTarget(p, aliveEnemies);
@@ -489,13 +522,7 @@ function stepCombat(dt) {
       p.atb = Math.min(92, p.atb + rate * 0.5);
     } else {
       p.isWalking = false;
-      const swift = hasPassive(p, "leg_swift") ? 1.25 : 1;
-      const stormSpd = hasPassive(p, "res_storm") ? 1.35 : 1;
-      const hasteStacks = getPassiveStacks(p, "aug_haste");
-      const hasteMult = hasteStacks > 0 ? 1 + Math.min(5, p.hitCount || 0) * 0.03 * hasteStacks : 1;
-      const rangedSpd = p.rangeType === "ranged" ? (trait.rangedSpdMult || 1) : 1;
-      const slow = p.upsetStomach ? 0.72 : 1;
-      p.atb += rate * p.spd * swift * stormSpd * hasteMult * globalSpdMult * rangedSpd * slow;
+      p.atb += getPartyCharge(p, trait, rate, globalSpdMult);
       if (p.atb >= 100) {
         p.atb = 0;
         partyAct(p);
@@ -508,6 +535,7 @@ function stepCombat(dt) {
   if (remEnemies.length === 0 || remParty.length === 0) return;
 
   for (const e of remEnemies) {
+    if (e === actedFoe) continue;
     const target = findClosestTarget(e, remParty);
     if (!target) continue;
     const dist = Math.hypot(target.x - e.x, target.y - e.y);
