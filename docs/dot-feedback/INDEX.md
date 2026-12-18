@@ -112,3 +112,4 @@
 | FB-105 | OPEN | Balance | 골드 변경 즉시 열린 상점의 구매 가능 상태 갱신 | `dot/fb-105-live-shop-affordability` | [FB-105.md](FB-105.md) |
 | FB-106 | OPEN | Balance | 가방 초과 전리품을 실제 획득 또는 자동 처분으로 표시 | `dot/fb-106-report-actual-loot-outcome` | [FB-106.md](FB-106.md) |
 | FB-107 | OPEN | Balance | 무한 모드 클리어 생존 헌터의 능력치 기록 보존 | `dot/fb-107-endless-clear-stat-records` | [FB-107.md](FB-107.md) |
+| FB-108 | OPEN | Balance | 심해 스튜 최소 광역 피해와 초반 보스 생존 비교 | `dot/fb-108-low-splash-damage-floor` | [FB-108.md](FB-108.md) |
