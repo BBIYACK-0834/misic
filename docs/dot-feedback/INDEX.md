@@ -122,3 +122,4 @@
 | FB-115 | OPEN | Balance | 도망칠 때 한 칸을 비우는 상한 음식 우선 | `dot/fb-115-raider-curse-slot` | [FB-115.md](FB-115.md) |
 | FB-116 | OPEN | Balance | 황금 만찬 처치 회복 집계 및 피해·회복 동시 표시 | `dot/fb-116-tycoon-heal-meter` | [FB-116.md](FB-116.md) |
 | FB-117 | OPEN | Balance | 생존 이벤트 선택 전 새로고침에 직전 층 정산 보존 | `dot/fb-117-survival-offer-checkpoint` | [FB-117.md](FB-117.md) |
+| FB-118 | OPEN | Balance | 조리 전에 재료와 완성품의 즉시 판매가 비교 | `dot/fb-118-cook-sale-quote` | [FB-118.md](FB-118.md) |
