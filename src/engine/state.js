@@ -35,6 +35,7 @@ const state = {
   subWave: 1,
   maxSubWaves: 1,
   dropsThisStage: 0,
+  paidKillSlots: new Set(),
   gold: 15,
   cooksLeftThisStage: 1,
   freeRerollAvailable: false,
@@ -187,6 +188,7 @@ function saveRunState() {
       JSON.stringify({
         mode: state.mode,
         stage: state.stage,
+        paidKillSlots: [...state.paidKillSlots],
         gold: state.gold,
         autoAdvance: state.autoAdvance,
         cooksLeftThisStage: state.cooksLeftThisStage,
@@ -212,6 +214,10 @@ function loadRunState() {
   state.mode = s.mode || "classic";
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.stage = s.stage;
+  state.paidKillSlots = new Set((Array.isArray(s.paidKillSlots) ? s.paidKillSlots : []).filter((id) => {
+    const slot = typeof id === "string" && /^(e|guard|boss)-([0-9]+)-[0-9]+(?:-[0-9]+)?$/.exec(id);
+    return slot && Number(slot[2]) === s.stage;
+  }));
   state.gold = s.gold ?? 15;
   state.autoAdvance = !!s.autoAdvance;
   state.cooksLeftThisStage = s.cooksLeftThisStage ?? 1;

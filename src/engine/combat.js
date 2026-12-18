@@ -187,6 +187,7 @@ function rollShopCandidates() {
 function startNewRun() {
   localStorage.removeItem(STORAGE_RUN_KEY);
   state.stage = 1;
+  state.paidKillSlots.clear();
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
   state.fallenCount = 0;
@@ -222,6 +223,7 @@ function startNewRun() {
 }
 
 function enterPrepStage(stageNum) {
+  if (stageNum !== state.stage) state.paidKillSlots.clear();
   state.stage = stageNum;
 
   const isBiomeShift = stageNum > 1 && (stageNum - 1) % BIOME_SHIFT_INTERVAL === 0;
@@ -668,13 +670,15 @@ function partyAct(unit) {
     state.floatTexts.push({ x: unit.x, y: unit.y - 54, text: `🛡️+${shockVal}`, color: "#74c0fc", life: 0.9 });
   }
 
-  if (target.hp <= 0) {
+  if (target.hp <= 0 && !state.paidKillSlots.has(target.id)) {
     if (hasPassive(unit, "res_tycoon")) {
+      state.paidKillSlots.add(target.id);
       state.gold += 8;
       state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 15); });
       state.floatTexts.push({ x: target.x, y: target.y - 70, text: "👑+8G & 힐!", color: "#ffe066", life: 0.9 });
       updateHud();
     } else if (hasPassive(unit, "leg_gold")) {
+      state.paidKillSlots.add(target.id);
       state.gold += 4;
       state.floatTexts.push({ x: target.x, y: target.y - 70, text: "+4G", color: "#ffe066", life: 0.85 });
       updateHud();
