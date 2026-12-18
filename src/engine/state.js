@@ -397,7 +397,7 @@ function addIngredientToBag(ingId, isPrime = false) {
       state.gold += autoGold;
       setLog(`🎒 가방(8칸)이 가득 차 [${isPrime ? "✨특상 " : ""}${base.name}] 자동 처분(+${autoGold}G)!`);
       updateHud();
-      return;
+      return { ingId, isPrime: !!isPrime, inBag: false, gold: autoGold };
     }
     const scalePos = (val) => (val > 0 ? Math.round(val * tierMult * primeMult) : Math.round(val * tierMult));
     const hp = scalePos(base.hp);
@@ -429,6 +429,12 @@ function addIngredientToBag(ingId, isPrime = false) {
   }
   pulseBagTab();
   renderDeck();
+  return { ingId, isPrime: !!isPrime, inBag: true, gold: 0 };
+}
+
+function describeIngredientGrant(grant) {
+  const name = `${grant.isPrime ? "✨특상 " : ""}${INGREDIENTS[grant.ingId].name}`;
+  return grant.inBag ? `[${name}] 획득` : `[${name}] 자동 처분 +${grant.gold}G`;
 }
 
 function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {

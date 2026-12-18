@@ -44,9 +44,9 @@ const SURVIVAL_EVENTS = [
           if (Math.random() < 0.5) {
             state.gold += 25;
             const k = pickCurrentBiomeIngredientId();
-            addIngredientToBag(k);
+            const reward = describeIngredientGrant(addIngredientToBag(k));
             sfx.play("cook");
-            return `🔥 도굴단 격퇴! 전리품 +25G & [${INGREDIENTS[k].name}] 획득!`;
+            return `🔥 도굴단 격퇴! 전리품 +25G · ${reward}!`;
           }
           const lost = removeRandomOneFromBag();
           state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.2))));
@@ -113,10 +113,10 @@ const SURVIVAL_EVENTS = [
             const keys = Object.keys(INGREDIENTS);
             const k1 = pickCurrentBiomeIngredientId();
             const k2 = keys[Math.floor(Math.random() * keys.length)];
-            addIngredientToBag(k1);
-            addIngredientToBag(k2);
+            const reward1 = describeIngredientGrant(addIngredientToBag(k1));
+            const reward2 = describeIngredientGrant(addIngredientToBag(k2));
             sfx.play("cook");
-            return `💎 도굴 대성공! +30G & [${INGREDIENTS[k1].name}], [${INGREDIENTS[k2].name}] 획득!`;
+            return `💎 도굴 대성공! +30G · ${reward1} · ${reward2}!`;
           }
           state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.25))));
           sfx.play("rot");
@@ -149,10 +149,10 @@ const SURVIVAL_EVENTS = [
           state.gold += 15;
           const k1 = pickCurrentBiomeIngredientId();
           const k2 = pickCurrentBiomeIngredientId();
-          addIngredientToBag(k1);
-          addIngredientToBag(k2);
+          const reward1 = describeIngredientGrant(addIngredientToBag(k1));
+          const reward2 = describeIngredientGrant(addIngredientToBag(k2));
           sfx.play("cook");
-          return `🌊 급류 돌파 성공! +15G & [${INGREDIENTS[k1].name}], [${INGREDIENTS[k2].name}] 수확!`;
+          return `🌊 급류 돌파 성공! +15G · ${reward1} · ${reward2}!`;
         },
       },
       {
@@ -161,9 +161,9 @@ const SURVIVAL_EVENTS = [
         run: () => {
           state.gold += 10;
           const k = pickCurrentBiomeIngredientId();
-          addIngredientToBag(k);
+          const reward = describeIngredientGrant(addIngredientToBag(k));
           sfx.play("pickup");
-          return `🌈 안전한 폭포 가장자리에서 +10G & [${INGREDIENTS[k].name}] 1개를 채집했습니다!`;
+          return `🌈 안전한 폭포 가장자리에서 +10G · ${reward}!`;
         },
       },
     ],

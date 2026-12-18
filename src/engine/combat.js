@@ -24,14 +24,14 @@ function collectDrop(drop) {
   sfx.play("pickup");
   const ing = INGREDIENTS[drop.ingId];
   const primePrefix = drop.isPrime ? "✨특상 " : "";
+  const grant = addIngredientToBag(drop.ingId, !!drop.isPrime);
   state.floatTexts.push({
     x: drop.x,
     y: drop.y - 16,
-    text: `+1 ${primePrefix}${ing.icon} ${ing.name}`,
-    color: drop.isPrime ? "#e599f7" : "#ffd43b",
+    text: grant.inBag ? `+1 ${primePrefix}${ing.icon} ${ing.name}` : `+${grant.gold}G · ${ing.icon} 자동 처분`,
+    color: grant.inBag && drop.isPrime ? "#e599f7" : "#ffd43b",
     life: 1.0,
   });
-  addIngredientToBag(drop.ingId, !!drop.isPrime);
 }
 
 function spawnHitSparks(x, y, color, count = 6) {
