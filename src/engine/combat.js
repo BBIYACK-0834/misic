@@ -385,6 +385,18 @@ function findClosestTarget(attacker, targets) {
   return [...targets].sort((a, b) => Math.hypot(attacker.x - a.x, attacker.y - a.y) - Math.hypot(attacker.x - b.x, attacker.y - b.y))[0];
 }
 
+function findEnemyTarget(unit, targets) {
+  if (unit.rangeType === "ranged") {
+    // A ranged foe can focus an exposed front unit, but never pursues it beyond its usual range.
+    const frontsInRange = targets.filter((target) =>
+      target.hp > 0 && target.gridCol === 1 &&
+      Math.hypot(target.x - unit.x, target.y - unit.y) <= unit.attackRange
+    );
+    if (frontsInRange.length) return findClosestTarget(unit, frontsInRange);
+  }
+  return findClosestTarget(unit, targets);
+}
+
 function moveUnitToward(unit, target, dt, allies) {
   const trait = getBiomeTrait();
   const moveMult = (trait.allMoveMult || 1) * (unit.rangeType === "melee" ? (trait.meleeMoveMult || 1) : 1);
@@ -508,7 +520,7 @@ function stepCombat(dt) {
   if (remEnemies.length === 0 || remParty.length === 0) return;
 
   for (const e of remEnemies) {
-    const target = findClosestTarget(e, remParty);
+    const target = findEnemyTarget(e, remParty);
     if (!target) continue;
     const dist = Math.hypot(target.x - e.x, target.y - e.y);
     if (dist > e.attackRange) {
@@ -728,7 +740,7 @@ function enemyAct(enemy) {
   const aliveParty = state.party.filter((p) => p.hp > 0);
   if (aliveParty.length === 0) return;
 
-  const target = findClosestTarget(enemy, aliveParty);
+  const target = findEnemyTarget(enemy, aliveParty);
   const effEnemyAtk = Math.round(enemy.atk * (trait.allAtkMult || 1));
   const effDef = Math.max(0, target.def + (trait.allDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0));
   let dmg = Math.max(3, effEnemyAtk - effDef + Math.floor(Math.random() * 4 - 2));
