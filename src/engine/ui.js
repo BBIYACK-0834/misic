@@ -92,7 +92,13 @@ function getRecipeResult(a, b) {
 
   const hp = Math.max(12, Math.round(((a.hp || 0) + (b.hp || 0)) * 0.9));
   const atk = Math.max(3, Math.round(((a.atk || 0) + (b.atk || 0)) * 0.9));
-  const def = Math.max(1, (a.def || 0) + (b.def || 0));
+  const nativeMonsters = BIOMES[state.biomeId]?.monsters;
+  const noNativeArmor = nativeMonsters?.length > 0 && nativeMonsters.every((enemy) => {
+    const ingredient = INGREDIENTS[enemy.dropTable?.common];
+    return ingredient && (ingredient.def || 0) <= 0;
+  });
+  const defFloor = noNativeArmor && (a.def || 0) <= 0 && (b.def || 0) <= 0 ? 3 : 1;
+  const def = Math.max(defFloor, (a.def || 0) + (b.def || 0));
   return {
     name: GENERIC_STEW_NAME,
     icon: "🍲",
