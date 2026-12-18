@@ -97,3 +97,4 @@
 | FB-090 | OPEN | Balance | 첫 사냥터 두 곳 선택과 솔로 초반 난도 비교 | `dot/fb-090-opening-biome-choice` | [FB-090.md](FB-090.md) |
 | FB-091 | OPEN | Balance | 무한 200층 이후 일반전 성장 완화 비교 | `dot/fb-091-endless-ordinary-growth` | [FB-091.md](FB-091.md) |
 | FB-092 | OPEN | Balance | 활력 향기 보유자별 시작 회복 중첩 비교 | `dot/fb-092-per-living-aura-source` | [FB-092.md](FB-092.md) |
+| FB-093 | OPEN | Bug/Edge | 패배 화면에 마지막 전투 이탈 반영 | `dot/fb-093-final-defeat-casualties` | [FB-093.md](FB-093.md) |
