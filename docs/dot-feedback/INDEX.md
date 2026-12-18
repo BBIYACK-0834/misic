@@ -98,3 +98,4 @@
 | FB-091 | OPEN | Balance | 무한 200층 이후 일반전 성장 완화 비교 | `dot/fb-091-endless-ordinary-growth` | [FB-091.md](FB-091.md) |
 | FB-092 | OPEN | Balance | 활력 향기 보유자별 시작 회복 중첩 비교 | `dot/fb-092-per-living-aura-source` | [FB-092.md](FB-092.md) |
 | FB-093 | OPEN | Bug/Edge | 패배 화면에 마지막 전투 이탈 반영 | `dot/fb-093-final-defeat-casualties` | [FB-093.md](FB-093.md) |
+| FB-094 | OPEN | Balance | 재개 시 계승 처치 보상 중복 차단 | `dot/fb-094-once-per-slot-legacy-rewards` | [FB-094.md](FB-094.md) |
