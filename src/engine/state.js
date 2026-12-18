@@ -40,6 +40,7 @@ const state = {
   freeRerollAvailable: false,
   visitedEvents: new Set(),
   biomeTransitionDone: new Set(),
+  biomeArrival: null,
   recentBiomes: [],
   shopCandidates: [],
   biomeId: "saltflats",
@@ -193,6 +194,7 @@ function saveRunState() {
         freeRerollAvailable: state.freeRerollAvailable,
         visitedEvents: [...state.visitedEvents],
         biomeTransitionDone: [...state.biomeTransitionDone],
+        biomeArrival: state.biomeArrival,
         recentBiomes: state.recentBiomes,
         shopCandidates: state.shopCandidates,
         biomeId: state.biomeId,
@@ -203,6 +205,17 @@ function saveRunState() {
       })
     );
   } catch (_) {}
+}
+
+function readBiomeArrival(arrival) {
+  if (!arrival || !isBiomeShiftFloor(state.stage) || arrival.stage !== state.stage ||
+      !state.biomeTransitionDone.has(state.stage)) return null;
+  const ids = arrival.optionIds;
+  if (!Array.isArray(ids) || ids.length !== 2 || ids[0] === ids[1] ||
+      !ids.every((id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(BIOMES, id))) return null;
+  const selectedId = arrival.selectedId ?? null;
+  if (selectedId === null ? ids.includes(state.biomeId) : !ids.includes(selectedId) || selectedId !== state.biomeId) return null;
+  return { stage: state.stage, optionIds: [...ids], selectedId };
 }
 
 function loadRunState() {
@@ -222,6 +235,7 @@ function loadRunState() {
   state.shopCandidates = s.shopCandidates || [];
   state.biomeId = s.biomeId;
   state.party = s.party;
+  state.biomeArrival = readBiomeArrival(s.biomeArrival);
   state.bag = (s.bag || []).map((item) => {
     if (item.isDish && item.isPermanent === undefined) {
       return { ...item, isPermanent: item.freshness === 99 };

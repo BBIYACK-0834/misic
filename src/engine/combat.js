@@ -54,6 +54,10 @@ function getSubWaveCount(stageNum) {
   return stageNum % 10 === 0 ? 2 : 1;
 }
 
+function isBiomeShiftFloor(stageNum) {
+  return Number.isInteger(stageNum) && stageNum > 1 && (stageNum - 1) % BIOME_SHIFT_INTERVAL === 0;
+}
+
 function pickCandidateBiomes(count) {
   const recentSet = new Set(state.recentBiomes || []);
   let pool = Object.values(BIOMES).filter((b) => b.id !== state.biomeId && !recentSet.has(b.id));
@@ -196,6 +200,7 @@ function startNewRun() {
 
   state.visitedEvents.clear();
   state.biomeTransitionDone.clear();
+  state.biomeArrival = null;
   state.recentBiomes = [];
 
   const allBiomes = Object.keys(BIOMES);
@@ -224,12 +229,22 @@ function startNewRun() {
 function enterPrepStage(stageNum) {
   state.stage = stageNum;
 
-  const isBiomeShift = stageNum > 1 && (stageNum - 1) % BIOME_SHIFT_INTERVAL === 0;
+  const isBiomeShift = isBiomeShiftFloor(stageNum);
+  if (state.biomeArrival?.stage === stageNum && !state.biomeArrival.selectedId) {
+    openBiomeChoiceModal(state.biomeArrival);
+    return;
+  }
   if (isBiomeShift && !state.biomeTransitionDone.has(stageNum)) {
     state.biomeTransitionDone.add(stageNum);
     recordBiomeHistory(state.biomeId);
     if (state.party.some((p) => p.humanType === "marco")) {
-      openBiomeChoiceModal(pickCandidateBiomes(2));
+      state.biomeArrival = {
+        stage: stageNum,
+        optionIds: pickCandidateBiomes(2).map((b) => b.id),
+        selectedId: null,
+      };
+      openBiomeChoiceModal(state.biomeArrival);
+      saveRunState();
       return;
     } else {
       const nextB = pickCandidateBiomes(1)[0];
@@ -266,6 +281,7 @@ function enterPrepStage(stageNum) {
   el.btnStartBattle.disabled = false;
   el.btnStartBattle.textContent = "⚔️ 전투 시작!";
 
+  state.biomeArrival = null;
   saveRunState();
   updateHud();
   renderDeck();
@@ -320,10 +336,11 @@ function beginBattle() {
   setLog(`⚔️ ${state.stage}F 전투 개시!`);
 }
 
-function openBiomeChoiceModal(options) {
+function openBiomeChoiceModal(arrival) {
   state.phase = "biomeChoice";
   el.biomeChoiceCards.innerHTML = "";
-  options.forEach((b) => {
+  arrival.optionIds.forEach((id) => {
+    const b = BIOMES[id];
     const card = document.createElement("div");
     card.className = "biome-choice-card";
     card.innerHTML = `
@@ -334,7 +351,11 @@ function openBiomeChoiceModal(options) {
       <div class="bc-btn">이 사냥터로 출발 ▶</div>
     `;
     card.addEventListener("click", () => {
-      state.biomeId = b.id;
+      if (state.phase !== "biomeChoice" || state.stage !== arrival.stage ||
+          state.biomeArrival !== arrival || arrival.selectedId) return;
+      arrival.selectedId = id;
+      state.biomeId = id;
+      saveRunState();
       el.biomeModal.classList.add("hidden");
       sfx.play("pickup");
       enterPrepStage(state.stage);
