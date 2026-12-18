@@ -99,3 +99,4 @@
 | FB-092 | OPEN | Balance | 활력 향기 보유자별 시작 회복 중첩 비교 | `dot/fb-092-per-living-aura-source` | [FB-092.md](FB-092.md) |
 | FB-093 | OPEN | Bug/Edge | 패배 화면에 마지막 전투 이탈 반영 | `dot/fb-093-final-defeat-casualties` | [FB-093.md](FB-093.md) |
 | FB-094 | OPEN | Balance | 재개 시 계승 처치 보상 중복 차단 | `dot/fb-094-once-per-slot-legacy-rewards` | [FB-094.md](FB-094.md) |
+| FB-095 | OPEN | Balance | 첫 독항체 각성 능력치만 식사 계승에 포함 | `dot/fb-095-inherit-first-antibody-stats` | [FB-095.md](FB-095.md) |
