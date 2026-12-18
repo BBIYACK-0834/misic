@@ -697,9 +697,10 @@ function partyAct(unit) {
   }
 
   const splashStacks = getPassiveStacks(unit, "aug_splash");
-  if ((hasPassive(unit, "res_nova") || splashStacks > 0) && aliveEnemies.length > 1) {
-    const ratio = hasPassive(unit, "res_nova") ? 0.75 : Math.min(0.65, 0.12 * splashStacks);
-    const aoeDmg = Math.max(3, Math.round(dmg * ratio));
+  const hasNova = hasPassive(unit, "res_nova");
+  if ((hasNova || splashStacks > 0) && aliveEnemies.length > 1) {
+    const ratio = hasNova ? 0.75 : Math.min(0.65, 0.12 * splashStacks);
+    const aoeDmg = Math.max(hasNova ? 3 : 1, Math.round(dmg * ratio));
     aliveEnemies.filter((e) => e.id !== target.id).forEach((o) => {
       o.hp = Math.max(0, o.hp - aoeDmg);
       o.hitFlash = 1;
