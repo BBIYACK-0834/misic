@@ -10,6 +10,59 @@ function pickCurrentBiomeIngredientId() {
   return keys[Math.floor(Math.random() * keys.length)];
 }
 
+function getHeatwaveFoodEffects(days) {
+  return state.bag.filter((item) => !item.isPermanent && !item.isSpoiled).map((item) => ({
+    item,
+    nextFreshness: item.freshness - days,
+  }));
+}
+
+function getHeatwaveSaleValue(effects) {
+  const nextFreshness = new Map(effects.map(({ item, nextFreshness }) => [item, nextFreshness]));
+  const prices = new Map();
+  return state.bag.reduce((total, item) => {
+    const freshness = nextFreshness.get(item);
+    if (item.qty <= 0 || item.isSpoiled || freshness <= 0) return total;
+    const projected = freshness === undefined ? item : { ...item, freshness };
+    const key = getStackKey(projected);
+    // The real event normalizes equal stacks, then pays the price of the first entry.
+    if (!prices.has(key)) prices.set(key, getSellPrice(projected));
+    return total + prices.get(key) * item.qty;
+  }, 0);
+}
+
+function describeHeatwaveFoodEffects(days) {
+  const effects = getHeatwaveFoodEffects(days);
+  const spoiled = effects.filter(({ nextFreshness }) => nextFreshness <= 0).map(({ item }) => item);
+  const ripened = effects
+    .filter(({ item, nextFreshness }) => nextFreshness === 1 && isFermentPeak({ ...item, freshness: nextFreshness }))
+    .map(({ item }) => item);
+  function list(label, items, limit) {
+    const count = items.reduce((sum, item) => sum + item.qty, 0);
+    const names = items.slice(0, limit).map((item) => `${item.name} ×${item.qty}`).join(", ");
+    const rest = items.length > limit ? ` 외 ${items.length - limit}묶음` : "";
+    return `${label} ${count}인분${names ? ` (${names}${rest})` : ""}`;
+  }
+  const sale = ` · 직후 가방 판매 합계 ${getHeatwaveSaleValue(effects)}G`;
+  return {
+    text: `가방 예상: ${list("새로 상함", spoiled, 2)} · ${list("새로 숙성 절정", ripened, 2)}${sale}`,
+    title: `${list("새로 상함", spoiled, Infinity)} · ${list("새로 숙성 절정", ripened, Infinity)}${sale}`,
+  };
+}
+
+function applyHeatwaveFoodEffects(days) {
+  const spoiled = [];
+  getHeatwaveFoodEffects(days).forEach(({ item, nextFreshness }) => {
+    item.freshness = nextFreshness;
+    if (nextFreshness <= 0) {
+      convertToSpoiled(item);
+      spoiled.push(`${item.name}×${item.qty}`);
+    }
+  });
+  normalizeBagStacks();
+  return spoiled;
+}
+
 const SURVIVAL_EVENTS = [
   {
     id: "raiders",
@@ -66,17 +119,9 @@ const SURVIVAL_EVENTS = [
       {
         title: "그냥 버티기 (유통기한 -3!)",
         sub: "유한 음식 유통기한 -3 (영구 요리는 안전 · 상한 음식은 저주 칸!)",
+        preview: () => describeHeatwaveFoodEffects(3),
         run: () => {
-          const spoiled = [];
-          state.bag.forEach((item) => {
-            if (item.isPermanent || item.isSpoiled) return;
-            item.freshness -= 3;
-            if (item.freshness <= 0) {
-              convertToSpoiled(item);
-              spoiled.push(`${item.name}×${item.qty}`);
-            }
-          });
-          normalizeBagStacks();
+          const spoiled = applyHeatwaveFoodEffects(3);
           sfx.play("rot");
           return spoiled.length ? `🤢 폭염으로 [${spoiled.join(", ")}]이(가) 상해버렸습니다!` : "☀️ 다행히 상한 재료가 없습니다!";
         },
@@ -84,14 +129,10 @@ const SURVIVAL_EVENTS = [
       {
         title: "얼음 협곡까지 강행군 (HP -18%)",
         sub: "파티 체력 소모로 유통기한 감소 -1로 방어",
+        preview: () => describeHeatwaveFoodEffects(1),
         run: () => {
           state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.18))));
-          state.bag.forEach((item) => {
-            if (item.isPermanent || item.isSpoiled) return;
-            item.freshness -= 1;
-            if (item.freshness <= 0) convertToSpoiled(item);
-          });
-          normalizeBagStacks();
+          applyHeatwaveFoodEffects(1);
           return "🧊 강행군으로 폭염 피해를 최소화했습니다! (HP -18%, 유통기한 -1)";
         },
       },

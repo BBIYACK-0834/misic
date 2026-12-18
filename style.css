@@ -790,6 +790,7 @@ body {
 
 .event-choice-btn strong { display: block; font-size: 13px; margin-bottom: 3px; color: #ffe8a3; }
 .event-choice-btn span { font-size: 11px; color: var(--muted); }
+.event-choice-btn .event-choice-forecast { display: block; margin-top: 4px; line-height: 1.4; color: var(--text); }
 
 .event-outcome {
   background: #14111f;

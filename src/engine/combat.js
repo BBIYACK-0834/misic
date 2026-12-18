@@ -366,6 +366,14 @@ function openSurvivalEvent(stageNum) {
     const btn = document.createElement("button");
     btn.className = "event-choice-btn";
     btn.innerHTML = `<strong>${ch.title}</strong><span>${ch.sub}</span>`;
+    if (typeof ch.preview === "function") {
+      const forecast = ch.preview();
+      const description = document.createElement("span");
+      description.className = "event-choice-forecast";
+      description.textContent = forecast.text;
+      description.title = forecast.title;
+      btn.appendChild(description);
+    }
     btn.addEventListener("click", () => {
       const msg = ch.run();
       el.eventChoices.classList.add("hidden");
