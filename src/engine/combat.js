@@ -195,6 +195,7 @@ function startNewRun() {
   state.freeRerollAvailable = getCourseFilledCount() >= 4;
 
   state.visitedEvents.clear();
+  state.survivalOffer = null;
   state.biomeTransitionDone.clear();
   state.recentBiomes = [];
 
@@ -237,6 +238,13 @@ function enterPrepStage(stageNum) {
       setLog(`🗺️ ${stageNum}F 도달! 새로운 대자연 [${nextB.name}](으)로 진입합니다!`);
     }
   }
+
+  const offer = state.survivalOffer;
+  if (offer?.stage === stageNum && !offer.settled) {
+    openSurvivalEvent(stageNum, offer);
+    return;
+  }
+  state.survivalOffer = null;
 
   if (stageNum >= 3 && stageNum % 10 !== 0 && !state.visitedEvents.has(stageNum) && Math.random() < 0.22) {
     openSurvivalEvent(stageNum);
@@ -345,10 +353,14 @@ function openBiomeChoiceModal(options) {
   updateHud();
 }
 
-function openSurvivalEvent(stageNum) {
+function openSurvivalEvent(stageNum, restoredOffer = null) {
+  const ev = restoredOffer
+    ? SURVIVAL_EVENTS.find((entry) => entry.id === restoredOffer.id)
+    : SURVIVAL_EVENTS[Math.floor(Math.random() * SURVIVAL_EVENTS.length)];
+  const offer = restoredOffer ?? { stage: stageNum, id: ev.id, settled: false };
   state.phase = "event";
   state.visitedEvents.add(stageNum);
-  const ev = SURVIVAL_EVENTS[Math.floor(Math.random() * SURVIVAL_EVENTS.length)];
+  state.survivalOffer = offer;
   el.eventTag.textContent = ev.tag;
   el.eventIcon.textContent = ev.icon;
   el.eventTitle.textContent = ev.title;
@@ -367,7 +379,11 @@ function openSurvivalEvent(stageNum) {
     btn.className = "event-choice-btn";
     btn.innerHTML = `<strong>${ch.title}</strong><span>${ch.sub}</span>`;
     btn.addEventListener("click", () => {
+      if (state.phase !== "event" || state.stage !== stageNum || state.survivalOffer !== offer || offer.settled) return;
       const msg = ch.run();
+      // Keep the reward and choice consumption in the same snapshot.
+      offer.settled = true;
+      saveRunState();
       el.eventChoices.classList.add("hidden");
       el.eventOutcomeText.textContent = msg;
       el.eventOutcome.classList.remove("hidden");
@@ -378,6 +394,7 @@ function openSurvivalEvent(stageNum) {
   });
 
   el.eventModal.classList.remove("hidden");
+  if (!restoredOffer) saveRunState();
   updateHud();
 }
 

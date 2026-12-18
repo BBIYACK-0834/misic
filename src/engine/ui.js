@@ -902,6 +902,7 @@ el.potSlot0.addEventListener("click", () => { state.potUids[0] = null; renderCoo
 el.potSlot1.addEventListener("click", () => { state.potUids[1] = null; renderCookTab(); });
 
 el.btnEventContinue.addEventListener("click", () => {
+  if (state.phase !== "event" || !state.survivalOffer?.settled) return;
   el.eventModal.classList.add("hidden");
   enterPrepStage(state.stage);
 });
