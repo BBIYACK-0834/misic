@@ -633,6 +633,8 @@ const INGREDIENTS = {
 };
 
 // Tag-Based Modest Stackable Dish Augments (Unlimited eating, stacks cleanly!)
+const FERMENT_LEECH_LABEL = "🧬 숙성 흡혈 (8%×중첩 · 기본 최소 2 HP/타 · 독항체 시 ATK+)";
+
 const TAG_RECIPES = [
   {
     pair: ["crisp", "umami"],
@@ -708,8 +710,8 @@ const TAG_RECIPES = [
     shelfLife: 4,
     preserveType: "aging",
     basePrice: 44,
-    augment: { id: "aug_ferment", label: "🧬 숙성 흡혈(8%×중첩 · 독항체 시 ATK+)" },
-    desc: "✨ 숙성 회복(⏳4 · 포만2): ⏳1일 때 스탯·회복·가격 ×1.6! 먹은 헌터 HP 30% 회복 · 흡혈 +8% (중첩)",
+    augment: { id: "aug_ferment", label: FERMENT_LEECH_LABEL },
+    desc: "✨ 숙성 회복(⏳4 · 포만2): ⏳1일 때 스탯·회복·가격 ×1.6! 먹은 헌터 HP 30% 회복 · 피해의 8% 흡혈 (중첩 · 타격당 최소 2 HP · 최대 HP 한도)",
   },
   {
     pair: ["ferment", "pungent"],
