@@ -119,3 +119,4 @@
 | FB-112 | OPEN | Balance | 방어 재료 없는 지역의 일반 전골 방어 하한 비교 | `dot/fb-112-dry-biome-stew-armor` | [FB-112.md](FB-112.md) |
 | FB-113 | OPEN | Balance | 준비 중 계승 선택이 끝날 때까지 자동 출격 대기 | `dot/fb-113-auto-inheritance-decision` | [FB-113.md](FB-113.md) |
 | FB-114 | OPEN | Balance | 겹친 전리품 수동 회수 시 포인터에 가까운 한 개 우선 | `dot/fb-114-nearest-manual-loot` | [FB-114.md](FB-114.md) |
+| FB-115 | OPEN | Balance | 도망칠 때 한 칸을 비우는 상한 음식 우선 | `dot/fb-115-raider-curse-slot` | [FB-115.md](FB-115.md) |
