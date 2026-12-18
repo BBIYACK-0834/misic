@@ -13,7 +13,7 @@ const LEGACY_RESONANCES = [
     id: "res_nova",
     req: ["leg_burn", "leg_echo"],
     isPrismatic: true,
-    label: "🌋 [공명] 초신성 파동 (전체 광역 75% · 화염고정딜×2)",
+    label: "🌋 [공명] 초신성 파동 (전체 광역 75% · 심해 스튜와 최대 100% · 화염고정딜×2)",
   },
   {
     id: "res_fortress",
