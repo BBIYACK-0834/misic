@@ -31,7 +31,7 @@ function collectDrop(drop) {
     color: drop.isPrime ? "#e599f7" : "#ffd43b",
     life: 1.0,
   });
-  addIngredientToBag(drop.ingId, !!drop.isPrime);
+  addIngredientToBag(drop.ingId, !!drop.isPrime, { fromGround: true });
 }
 
 function spawnHitSparks(x, y, color, count = 6) {

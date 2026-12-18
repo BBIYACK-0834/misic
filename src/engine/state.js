@@ -370,7 +370,7 @@ function getFloorTierMult(floor = state.stage) {
   return 1 + Math.floor((floor - 1) / 10) * 0.35;
 }
 
-function addIngredientToBag(ingId, isPrime = false) {
+function addIngredientToBag(ingId, isPrime = false, { fromGround = false } = {}) {
   const base = INGREDIENTS[ingId];
   if (!base) return;
   const hasNav = state.party.some((p) => p.humanType === "marco");
@@ -392,12 +392,23 @@ function addIngredientToBag(ingId, isPrime = false) {
   if (existing) {
     existing.qty += 1;
   } else {
+    let replaced = -1;
     if (state.bag.length >= MAX_BAG_SLOTS) {
       const autoGold = Math.round(base.basePrice * tierMult * primeMult * 0.5);
+      if (fromGround && state.bag.length === MAX_BAG_SLOTS && base.cat !== "ferment" && fresh > 1) {
+        replaced = state.bag.findIndex((x) =>
+          !x.isDish && !x.isSpoiled && x.qty === 1 && x.freshness === 1 &&
+          x.baseId === base.id && (x.tierLv || 1) === tierLv && !!x.isPrime === !!isPrime &&
+          !state.potUids.includes(x.uid)
+        );
+      }
       state.gold += autoGold;
-      setLog(`🎒 가방(8칸)이 가득 차 [${isPrime ? "✨특상 " : ""}${base.name}] 자동 처분(+${autoGold}G)!`);
       updateHud();
-      return;
+      if (replaced < 0) {
+        setLog(`🎒 가방(8칸)이 가득 차 [${isPrime ? "✨특상 " : ""}${base.name}] 자동 처분(+${autoGold}G)!`);
+        return;
+      }
+      setLog(`🎒 만료 직전 [${state.bag[replaced].name}] 자동 처분(+${autoGold}G) · 같은 새 재료 보관!`);
     }
     const scalePos = (val) => (val > 0 ? Math.round(val * tierMult * primeMult) : Math.round(val * tierMult));
     const hp = scalePos(base.hp);
@@ -405,7 +416,7 @@ function addIngredientToBag(ingId, isPrime = false) {
     const def = scalePos(base.def);
     const primeLabel = isPrime ? "✨특상 " : "";
     const tierLabel = tierLv > 1 ? `Lv.${tierLv} ` : "";
-    state.bag.push({
+    const incoming = {
       uid: state.uidCounter++,
       qty: 1,
       tierLv,
@@ -425,7 +436,13 @@ function addIngredientToBag(ingId, isPrime = false) {
       freshness: fresh,
       passive: null,
       desc: isPrime ? `${base.desc} [✨특상: 스탯·판매가 ×1.35, 유통기한+1]` : base.desc,
-    });
+    };
+    if (replaced >= 0) {
+      if (state.selectedBagUid === state.bag[replaced].uid) state.selectedBagUid = incoming.uid;
+      state.bag[replaced] = incoming;
+    } else {
+      state.bag.push(incoming);
+    }
   }
   pulseBagTab();
   renderDeck();
