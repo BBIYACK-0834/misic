@@ -71,7 +71,7 @@ function recordBiomeHistory(prevBiomeId) {
   state.recentBiomes = next;
 }
 
-function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
+function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false, openingSprites = null) {
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
   const scale =
     stageNum <= 3
@@ -142,13 +142,18 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
 
   const count = Math.min(6, 2 + Math.floor(stageNum / 6) + (subWave > 1 ? 1 : 0));
   const list = [];
+  const templates = Array.isArray(openingSprites) && openingSprites.length === count
+    ? openingSprites.map((sprite) => biome.monsters.find((monster) => monster.sprite === sprite))
+    : null;
+  const reusePack = templates && templates.every(Boolean) && templates[0] === biome.monsters[0] &&
+    (biome.monsters.length < 2 || templates[1] === biome.monsters[1]);
   for (let i = 0; i < count; i++) {
-    const tpl =
-      i === 0
-        ? biome.monsters[0]
-        : i === 1 && biome.monsters.length > 1
-        ? biome.monsters[1]
-        : biome.monsters[Math.floor(Math.random() * biome.monsters.length)];
+    // Still draw the ordinary roll on resume, to leave other startup rolls in order.
+    let tpl = biome.monsters[i];
+    if (i >= Math.min(2, biome.monsters.length)) {
+      const roll = biome.monsters[Math.floor(Math.random() * biome.monsters.length)];
+      tpl = reusePack ? templates[i] : roll;
+    }
     const hp = Math.round(tpl.hp * scale);
     const baseX = isReinforcement
       ? 1010 + (i % 3) * 32
@@ -187,6 +192,7 @@ function rollShopCandidates() {
 function startNewRun() {
   localStorage.removeItem(STORAGE_RUN_KEY);
   state.stage = 1;
+  state.openingPack = null;
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
   state.fallenCount = 0;
@@ -256,7 +262,11 @@ function enterPrepStage(stageNum) {
   });
   snapPartyToGrid();
 
-  state.enemies = spawnEnemiesForSubWave(stageNum, 1, false);
+  const openingPack = state.openingPack;
+  const openingSprites = openingPack?.stage === stageNum && openingPack.biomeId === state.biomeId
+    ? openingPack.sprites : null;
+  state.enemies = spawnEnemiesForSubWave(stageNum, 1, false, openingSprites);
+  state.openingPack = { stage: stageNum, biomeId: state.biomeId, sprites: state.enemies.map((enemy) => enemy.sprite) };
   rollShopCandidates();
 
   const isBossFloor = stageNum % 10 === 0;

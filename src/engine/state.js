@@ -35,6 +35,7 @@ const state = {
   subWave: 1,
   maxSubWaves: 1,
   dropsThisStage: 0,
+  openingPack: null,
   gold: 15,
   cooksLeftThisStage: 1,
   freeRerollAvailable: false,
@@ -196,6 +197,7 @@ function saveRunState() {
         recentBiomes: state.recentBiomes,
         shopCandidates: state.shopCandidates,
         biomeId: state.biomeId,
+        openingPack: state.openingPack,
         party: state.party,
         bag: state.bag,
         uidCounter: state.uidCounter,
@@ -221,6 +223,7 @@ function loadRunState() {
   state.recentBiomes = Array.isArray(s.recentBiomes) ? s.recentBiomes : [];
   state.shopCandidates = s.shopCandidates || [];
   state.biomeId = s.biomeId;
+  state.openingPack = s.openingPack ?? null;
   state.party = s.party;
   state.bag = (s.bag || []).map((item) => {
     if (item.isDish && item.isPermanent === undefined) {
