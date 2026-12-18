@@ -100,3 +100,4 @@
 | FB-093 | OPEN | Bug/Edge | 패배 화면에 마지막 전투 이탈 반영 | `dot/fb-093-final-defeat-casualties` | [FB-093.md](FB-093.md) |
 | FB-094 | OPEN | Balance | 재개 시 계승 처치 보상 중복 차단 | `dot/fb-094-once-per-slot-legacy-rewards` | [FB-094.md](FB-094.md) |
 | FB-095 | OPEN | Balance | 첫 독항체 각성 능력치만 식사 계승에 포함 | `dot/fb-095-inherit-first-antibody-stats` | [FB-095.md](FB-095.md) |
+| FB-096 | OPEN | Balance | 같은 층 재개 시 첫 몬스터 조합 보존 | `dot/fb-096-preserve-opening-pack` | [FB-096.md](FB-096.md) |
