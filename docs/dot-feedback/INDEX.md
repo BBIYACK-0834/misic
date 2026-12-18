@@ -106,3 +106,4 @@
 | FB-099 | OPEN | Balance | 자동 회수 전후 노화 순서의 지역별 효과 비교 | `dot/fb-099-fresh-auto-haul` | [FB-099.md](FB-099.md) |
 | FB-100 | OPEN | Balance | 급여 전 헌터별 증강 증가폭과 상한 표시 | `dot/fb-100-augment-spend-preview` | [FB-100.md](FB-100.md) |
 | FB-101 | OPEN | Balance | 승리 정산 중 생존 인원 기준 영입가 적용 | `dot/fb-101-transition-recruit-quote` | [FB-101.md](FB-101.md) |
+| FB-102 | OPEN | Balance | 마지막 1대1의 게이지 선충전 우선 비교 | `dot/fb-102-duel-initiative` | [FB-102.md](FB-102.md) |
