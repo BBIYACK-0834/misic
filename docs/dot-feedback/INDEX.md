@@ -123,3 +123,4 @@
 | FB-116 | OPEN | Balance | 황금 만찬 처치 회복 집계 및 피해·회복 동시 표시 | `dot/fb-116-tycoon-heal-meter` | [FB-116.md](FB-116.md) |
 | FB-117 | OPEN | Balance | 생존 이벤트 선택 전 새로고침에 직전 층 정산 보존 | `dot/fb-117-survival-offer-checkpoint` | [FB-117.md](FB-117.md) |
 | FB-118 | OPEN | Balance | 조리 전에 재료와 완성품의 즉시 판매가 비교 | `dot/fb-118-cook-sale-quote` | [FB-118.md](FB-118.md) |
+| FB-119 | OPEN | Balance | 풀코스 첫 공격력 보너스를 기존 헌터에게 다음 출격부터 적용 | `dot/fb-119-course-first-unlock-attack` | [FB-119.md](FB-119.md) |
