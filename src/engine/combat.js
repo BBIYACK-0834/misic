@@ -459,7 +459,7 @@ function stepCombat(dt) {
       });
       aliveParty = state.party.filter((p) => p.hp > 0);
       aliveEnemies = state.enemies.filter((e) => e.hp > 0);
-      renderPartyTab();
+      refreshPartyCombatVitals();
       if (aliveParty.length === 0) {
         state.phase = "ended";
         showEndModal(false);
@@ -588,7 +588,7 @@ function partyAct(unit) {
       unit.recoil = 1;
       state.projectiles.push({ x: unit.x, y: unit.y - 20, tx: hurt.x, ty: hurt.y - 20, color: "#51cf66", t: 0 });
       state.floatTexts.push({ x: hurt.x, y: hurt.y - 50, text: `+${heal}`, color: "#51cf66", life: 0.9 });
-      renderPartyTab();
+      refreshPartyCombatVitals();
       renderDpsMeter();
       return;
     }
@@ -719,7 +719,7 @@ function partyAct(unit) {
     if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += vamp;
   }
 
-  renderPartyTab();
+  refreshPartyCombatVitals();
   renderDpsMeter();
 }
 
@@ -773,7 +773,7 @@ function enemyAct(enemy) {
   if (enemy.isBoss) state.shake = 11;
 
   state.floatTexts.push({ x: target.x, y: target.y - 50, text: `-${dmg}`, color: "#ff6b6b", life: 0.9 });
-  renderPartyTab();
+  refreshPartyCombatVitals();
 }
 
 function onBattleVictory() {

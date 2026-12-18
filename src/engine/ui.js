@@ -517,6 +517,36 @@ function renderFormationControls() {
   });
 }
 
+function partyHpLabel(p) {
+  return p.hp <= 0 ? '<strong style="color:#ff8787;">💀 전투 불능 (종료 시 영구 이탈)</strong>' : `HP ${p.hp}/${p.maxHp}`;
+}
+
+function partySlotHint(goldShortfall) {
+  return goldShortfall <= 0 ? "✨ 영입 가능 → 상점" : `${goldShortfall}G 부족 · 상점 보기`;
+}
+
+function refreshPartyCombatVitals() {
+  // Keep the target of any in-progress food selection or feeding click mounted.
+  Array.from(el.partyGrid.children).forEach((card, i) => {
+    const p = state.party[i];
+    if (p) {
+      const fill = card.querySelector(".p-hp-fill");
+      const label = card.querySelector(".p-hp-value");
+      if (fill) fill.style.width = `${Math.max(0, Math.round((p.hp / p.maxHp) * 100))}%`;
+      const hp = partyHpLabel(p);
+      if (label && label.innerHTML !== hp) label.innerHTML = hp;
+    } else {
+      const hint = card.querySelector(".p-slot-hint");
+      const shortfall = (RECRUIT_COSTS[i] || 100) - state.gold;
+      card.classList.toggle("affordable", shortfall <= 0);
+      if (hint) {
+        const text = partySlotHint(shortfall);
+        if (hint.textContent !== text) hint.textContent = text;
+      }
+    }
+  });
+}
+
 function renderPartyTab() {
   const selFood = state.bag.find((x) => x.uid === state.selectedBagUid);
   el.partyGrid.innerHTML = "";
@@ -528,7 +558,7 @@ function renderPartyTab() {
       const diff = cost - state.gold;
       const empty = document.createElement("div");
       empty.className = `party-card empty-slot${diff <= 0 ? " affordable" : ""}`;
-      empty.innerHTML = `<strong>🔒 슬롯 ${i + 1} (${cost}G)</strong><span>${diff <= 0 ? "✨ 영입 가능 → 상점" : `${diff}G 부족 · 상점 보기`}</span>`;
+      empty.innerHTML = `<strong>🔒 슬롯 ${i + 1} (${cost}G)</strong><span class="p-slot-hint">${partySlotHint(diff)}</span>`;
       empty.addEventListener("click", () => switchTab("shop"));
       el.partyGrid.appendChild(empty);
       continue;
@@ -548,7 +578,7 @@ function renderPartyTab() {
       </div>
       <div class="fullness-row"><span>위장</span><span>${"🍗".repeat(p.fullness)}${"▫️".repeat(MAX_FULLNESS - p.fullness)}</span></div>
       <div class="p-hp-bar"><div class="p-hp-fill" style="width:${hpPct}%"></div></div>
-      <div class="p-stats"><span>${p.hp <= 0 ? `<strong style="color:#ff8787;">💀 전투 불능 (종료 시 영구 이탈)</strong>` : `HP ${p.hp}/${p.maxHp}`}</span><span>ATK ${p.atk} · DEF ${p.def}</span></div>
+      <div class="p-stats"><span class="p-hp-value">${partyHpLabel(p)}</span><span>ATK ${p.atk} · DEF ${p.def}</span></div>
       <div class="p-stats"><span>SPD ${p.spd}</span><span>CRIT ${Math.round((p.crit || 0.05) * 100)}%</span></div>
       <div class="p-passives">${
         p.passives.length
