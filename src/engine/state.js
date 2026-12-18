@@ -431,23 +431,28 @@ function addIngredientToBag(ingId, isPrime = false) {
   renderDeck();
 }
 
-function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
+function getDishBatchSpec(recipe, qualityMult, qualityLabel, tierMult = 1) {
   const sellPrice = Math.round((recipe.basePrice || 34) * qualityMult * tierMult);
-  const fullName = `${qualityLabel} ${recipe.name}`.trim();
+  const name = `${qualityLabel} ${recipe.name}`.trim();
   const isPermanent = recipe.shelfLife == null;
   const hasNav = state.party.some((p) => p.humanType === "marco");
   const freshness = isPermanent ? 99 : recipe.shelfLife + (hasNav ? 1 : 0);
   const isAgingDish = recipe.preserveType === "aging";
   const preserveType = recipe.preserveType || (isPermanent ? "permanent" : "warm");
+  return { isDish: true, name, isPermanent, freshness, isAgingDish, preserveType, sellPrice };
+}
 
-  const existing = state.bag.find(
-    (x) =>
-      x.isDish &&
-      !x.isSpoiled &&
-      x.name === fullName &&
-      !!x.isPermanent === isPermanent &&
-      x.freshness === freshness
+function findDishBatchStack(batch) {
+  return state.bag.find((x) =>
+    x.isDish && !x.isSpoiled &&
+    x.name === batch.name && !!x.isPermanent === batch.isPermanent && x.freshness === batch.freshness
   );
+}
+
+function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
+  const batch = getDishBatchSpec(recipe, qualityMult, qualityLabel, tierMult);
+  const { name: fullName, isPermanent, freshness, isAgingDish, preserveType, sellPrice } = batch;
+  const existing = findDishBatchStack(batch);
   if (existing) {
     existing.qty += 1;
     return existing.uid;

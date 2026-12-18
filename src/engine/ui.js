@@ -133,6 +133,21 @@ function addToPot(uid) {
   renderCookTab();
 }
 
+function getCookTierMult(a, b) {
+  const tiers = (a.tierLv || 1) + (b.tierLv || 1);
+  return tiers > 2 ? 1 + (tiers - 2) * 0.18 : 1;
+}
+
+function getCookSaleQuote(a, b, recipe, quality) {
+  if (a.isDish || b.isDish || a.isSpoiled || b.isSpoiled || (a.uid === b.uid && a.qty < 2)) return "";
+  const ingredientsGold = getSellPrice(a) + getSellPrice(b);
+  const batch = getDishBatchSpec(recipe, quality.mult, quality.label, getCookTierMult(a, b));
+  const existing = findDishBatchStack(batch);
+  const dishGold = getSellPrice(existing || batch);
+  const stackHint = existing && dishGold !== getSellPrice(batch) ? " · 기존 묶음에서 첫 판매" : "";
+  return `<br><span class="cook-sale-quote">💰 지금 판매: 재료 2개 ${ingredientsGold}G · 조리 후 1개 ${dishGold}G${stackHint}</span>`;
+}
+
 function cookNow() {
   if (state.cooksLeftThisStage <= 0) return;
   const [u0, u1] = state.potUids;
@@ -144,7 +159,7 @@ function cookNow() {
 
   const recipe = getRecipeResult(a, b);
   const q = getFreshnessQuality(a, b);
-  const tierMult = (a.tierLv || 1) + (b.tierLv || 1) > 2 ? 1 + ((a.tierLv || 1) + (b.tierLv || 1) - 2) * 0.18 : 1;
+  const tierMult = getCookTierMult(a, b);
 
   consumeOneFromStack(u0);
   consumeOneFromStack(u1);
@@ -711,7 +726,7 @@ function renderCookTab() {
     const res = getRecipeResult(a, b);
     const q = getFreshnessQuality(a, b);
     if (state.discoveredDishes.has(res.name)) {
-      el.potResultBox.innerHTML = `<strong>${res.icon} ${q.label} ${res.name}</strong><br>${res.desc}`;
+      el.potResultBox.innerHTML = `<strong>${res.icon} ${q.label} ${res.name}</strong><br>${res.desc}${getCookSaleQuote(a, b, res, q)}`;
     } else {
       el.potResultBox.innerHTML = `<strong>❓ 미지의 요리 (${q.label} ???)</strong><br>아직 도감에 없는 맛 태그 조합입니다!`;
     }
