@@ -107,3 +107,4 @@
 | FB-100 | OPEN | Balance | 급여 전 헌터별 증강 증가폭과 상한 표시 | `dot/fb-100-augment-spend-preview` | [FB-100.md](FB-100.md) |
 | FB-101 | OPEN | Balance | 승리 정산 중 생존 인원 기준 영입가 적용 | `dot/fb-101-transition-recruit-quote` | [FB-101.md](FB-101.md) |
 | FB-102 | OPEN | Balance | 마지막 1대1의 게이지 선충전 우선 비교 | `dot/fb-102-duel-initiative` | [FB-102.md](FB-102.md) |
+| FB-103 | OPEN | Balance | 전투 중 급여와 준비 급여의 클리어 차이 비교 | `dot/fb-103-no-active-battle-feeding` | [FB-103.md](FB-103.md) |
