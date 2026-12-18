@@ -317,6 +317,8 @@ function beginBattle() {
   updateHud();
   renderDpsMeter();
   renderFormationControls();
+  renderPartyTab();
+  renderBagTab();
   setLog(`⚔️ ${state.stage}F 전투 개시!`);
 }
 
@@ -798,6 +800,8 @@ function onBattleVictory() {
 
   const isBossClear = state.stage % 10 === 0;
   state.phase = "transition";
+  renderPartyTab();
+  renderBagTab();
   setTimeout(() => {
     state.groundDrops.forEach((d) => {
       if (!d.collected) collectDrop(d);

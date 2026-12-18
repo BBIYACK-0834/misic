@@ -178,12 +178,20 @@ function sellItem(uid) {
   setLog(`💰 [${item.icon} ${item.name}]을(를) ${price}G에 판매했습니다!`);
 }
 
+function feedingAllowedNow() {
+  return state.phase !== "battle";
+}
+
 function feedMember(memberId, foodUid = state.selectedBagUid) {
   if (!foodUid) return;
   const food = state.bag.find((x) => x.uid === foodUid);
   if (!food) return;
   const member = state.party.find((p) => p.id === memberId);
   if (!member) return;
+  if (!feedingAllowedNow()) {
+    setLog("🍽️ 전투 중에는 먹일 수 없습니다. 전투가 끝나면 먹일 수 있어요.");
+    return;
+  }
 
   if (member.hp <= 0) {
     sfx.play("rot");
@@ -519,6 +527,7 @@ function renderFormationControls() {
 
 function renderPartyTab() {
   const selFood = state.bag.find((x) => x.uid === state.selectedBagUid);
+  const canFeed = feedingAllowedNow();
   el.partyGrid.innerHTML = "";
 
   for (let i = 0; i < MAX_PARTY_SIZE; i++) {
@@ -537,7 +546,7 @@ function renderPartyTab() {
     const hpPct = Math.max(0, Math.round((p.hp / p.maxHp) * 100));
     const rLabel = p.rangeType === "melee" ? "근" : "원";
     const card = document.createElement("div");
-    card.className = `party-card${selFood ? " feedable" : ""}`;
+    card.className = `party-card${selFood && canFeed ? " feedable" : ""}`;
     card.innerHTML = `
       <div class="p-head">
         <div class="p-portrait">${getHumanPortraitSVG(p.humanType)}</div>
@@ -562,13 +571,19 @@ function renderPartyTab() {
           : ""
       }</div>
     `;
-    if (selFood) {
+    if (selFood && canFeed) {
       card.addEventListener("click", () => feedMember(p.id, selFood.uid));
     }
     el.partyGrid.appendChild(card);
   }
 
   el.quickFeedList.innerHTML = "";
+  if (!canFeed && state.bag.length > 0) {
+    const hint = document.createElement("span");
+    hint.className = "muted";
+    hint.textContent = "전투 중 급여 불가";
+    el.quickFeedList.appendChild(hint);
+  }
   if (state.bag.length === 0) {
     el.quickFeedList.innerHTML = `<span class="muted">가방이 비어 있습니다.</span>`;
   } else {
@@ -667,7 +682,10 @@ function renderBagTab() {
     state.party.forEach((p) => {
       const b = document.createElement("button");
       b.className = "feed-btn-sm";
-      b.textContent = `🍽️ ${p.name} 먹이기 (포만 ${p.fullness}/${MAX_FULLNESS})`;
+      b.disabled = !feedingAllowedNow();
+      b.textContent = b.disabled
+        ? `🍽️ ${p.name} · 전투 중 급여 불가`
+        : `🍽️ ${p.name} 먹이기 (포만 ${p.fullness}/${MAX_FULLNESS})`;
       b.addEventListener("click", () => feedMember(p.id, sel.uid));
       box.appendChild(b);
     });
