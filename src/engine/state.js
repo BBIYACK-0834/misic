@@ -308,6 +308,10 @@ function hasPassive(u, id) {
   return !!getPassive(u, id);
 }
 
+function isPressureActive(hp, maxHp) {
+  return hp / maxHp >= 0.8;
+}
+
 function getPassiveStacks(u, id) {
   const p = getPassive(u, id);
   return p ? p.stacks || 1 : 0;

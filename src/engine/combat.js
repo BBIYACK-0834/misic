@@ -314,6 +314,10 @@ function beginBattle() {
     p.isWalking = false;
   });
 
+  if (state.bag.some((food) => food.uid === state.selectedBagUid && food.augment?.id === "aug_pressure")) {
+    renderPartyTab();
+    renderBagTab();
+  }
   updateHud();
   renderDpsMeter();
   renderFormationControls();
@@ -599,7 +603,7 @@ function partyAct(unit) {
 
   let effAtk = unit.atk;
   const pressureStacks = getPassiveStacks(unit, "aug_pressure");
-  if (pressureStacks > 0 && unit.hp / unit.maxHp >= 0.8) {
+  if (pressureStacks > 0 && isPressureActive(unit.hp, unit.maxHp)) {
     effAtk = Math.round(effAtk * (1 + 0.12 * pressureStacks));
   }
   const fermentStacks = getPassiveStacks(unit, "aug_ferment");
