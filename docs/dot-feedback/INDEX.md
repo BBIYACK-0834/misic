@@ -132,3 +132,4 @@
 | FB-125 | OPEN | Balance | Show aged lifesteal minimum without changing combat | `dot/fb-125-leech-minimum-label` | [FB-125.md](FB-125.md) |
 | FB-126 | OPEN | Balance | Offer learned emergency stew in early camps | `dot/fb-126-early-emergency-stew` | [FB-126.md](FB-126.md) |
 | FB-127 | OPEN | Balance | 마르코를 쓰면서 새 생발효 재료만 빠른 숙성 선택 | `dot/fb-127-navigator-ferment-choice` | [FB-127.md](FB-127.md) |
+| FB-128 | OPEN | Balance | 폭염 선택별 부패·숙성·즉시 판매액 표시 | `dot/fb-128-heatwave-food-forecast` | [FB-128.md](FB-128.md) |
