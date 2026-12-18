@@ -104,3 +104,4 @@
 | FB-097 | OPEN | Balance | 숙성 절정과 부패 직전 재료의 요리 품질 비교 | `dot/fb-097-ripened-cooking-quality` | [FB-097.md](FB-097.md) |
 | FB-098 | OPEN | Balance | 초신성 파동과 심해 스튜 광역 중첩 비교 | `dot/fb-098-nova-stew-synergy` | [FB-098.md](FB-098.md) |
 | FB-099 | OPEN | Balance | 자동 회수 전후 노화 순서의 지역별 효과 비교 | `dot/fb-099-fresh-auto-haul` | [FB-099.md](FB-099.md) |
+| FB-100 | OPEN | Balance | 급여 전 헌터별 증강 증가폭과 상한 표시 | `dot/fb-100-augment-spend-preview` | [FB-100.md](FB-100.md) |
