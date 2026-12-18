@@ -783,8 +783,27 @@ function renderShopTab() {
   });
 }
 
+function getEndlessStatRecordsMarkup() {
+  const records = ENDLESS_STAT_RECORD_FIELDS.flatMap(([key, title]) => {
+    const entry = state.endlessStatRecords[key];
+    if (!entry) return [];
+    const hunter = HUNTER_POOL[entry.hunterId];
+    const value = key === "crit" ? `${+(entry.value * 100).toFixed(1)}%` : entry.value;
+    return [`<div>${title}: <strong>${value}</strong> · ${hunter.name.split(" ").pop()} · ${entry.floor}F</div>`];
+  });
+  return `<div class="cx-top">♾️ 무한 생존 스탯 기록</div><div class="cx-desc">${records.length
+    ? records.join("")
+    : "무한 모드에서 층을 클리어한 생존 헌터의 항목별 최고치가 기록됩니다."}</div>`;
+}
+
 function renderCodexTab() {
   el.codexGrid.innerHTML = "";
+  if (state.mode === "endless") {
+    const statCard = document.createElement("div");
+    statCard.className = "codex-card unlocked";
+    statCard.innerHTML = getEndlessStatRecordsMarkup();
+    el.codexGrid.appendChild(statCard);
+  }
   const dishEntries = [
     ...TAG_RECIPES.map((r) => {
       const pTag = r.shelfLife == null ? "♾️영구" : r.preserveType === "aging" ? `✨숙성 ⏳${r.shelfLife}` : `⏳${r.shelfLife}`;
@@ -867,7 +886,8 @@ function showEndModal(isWin) {
     : "생재료로 체급을 올리고, 맛 태그 요리를 중첩시켜 시너지 빌드를 완성해 보세요!";
   el.endStats.innerHTML =
     `<div style="color:#ffd43b;font-weight:800;margin-bottom:6px;">💰 최종 골드: ${state.gold}G · 💀 전사 이탈: ${state.fallenCount}명 · 📖 도감: ${state.discoveredDishes.size + state.discoveredResonances.size}/${TAG_RECIPES.length + 1 + LEGACY_RESONANCES.length} · 🍽️ 풀코스: ${getCourseFilledCount()}/8</div>` +
-    state.party.map((p) => `<strong>${p.name}</strong> — HP ${p.maxHp} / ATK ${p.atk} / DEF ${p.def}`).join("<br>");
+    state.party.map((p) => `<strong>${p.name}</strong> — HP ${p.maxHp} / ATK ${p.atk} / DEF ${p.def}`).join("<br>") +
+    (state.mode === "endless" ? `<div class="codex-card">${getEndlessStatRecordsMarkup()}</div>` : "");
   el.endModal.classList.remove("hidden");
 }
 

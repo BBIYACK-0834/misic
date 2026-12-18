@@ -777,6 +777,7 @@ function enemyAct(enemy) {
 }
 
 function onBattleVictory() {
+  recordEndlessClearStats();
   if (state.mode === "classic" && state.stage >= CLASSIC_MAX_FLOOR) {
     state.phase = "ended";
     state.discoveredDishes.add("결정수 보석육");

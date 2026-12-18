@@ -4,6 +4,10 @@ const STORAGE_CODEX_KEY = "gourmet_rogue_codex_v5";
 const STORAGE_RESONANCE_KEY = "gourmet_rogue_resonance_v5";
 const STORAGE_COURSE_KEY = "gourmet_rogue_course_v5";
 const STORAGE_RUN_KEY = "gourmet_rogue_run_v6";
+const STORAGE_ENDLESS_STAT_RECORDS_KEY = "gourmet_rogue_endless_stat_records_v1";
+const ENDLESS_STAT_RECORD_FIELDS = [
+  ["maxHp", "최대 HP"], ["atk", "공격"], ["def", "방어"], ["spd", "공속"], ["crit", "치명"],
+];
 
 const MAX_BAG_SLOTS = 8;
 const MAX_FULLNESS = 2;
@@ -25,6 +29,19 @@ function loadJSON(key, fallback) {
     if (raw) return JSON.parse(raw);
   } catch (_) {}
   return fallback;
+}
+
+function loadEndlessStatRecords() {
+  const source = loadJSON(STORAGE_ENDLESS_STAT_RECORDS_KEY, {});
+  const result = {};
+  for (const [key] of ENDLESS_STAT_RECORD_FIELDS) {
+    const row = source?.[key];
+    if (row && Number.isFinite(row.value) && row.value >= 0 && Number.isInteger(row.floor) && row.floor > 0 &&
+        Object.prototype.hasOwnProperty.call(HUNTER_POOL, row.hunterId)) {
+      result[key] = { value: row.value, floor: row.floor, hunterId: row.hunterId };
+    }
+  }
+  return result;
 }
 
 const state = {
@@ -60,6 +77,7 @@ const state = {
   discoveredDishes: new Set(loadJSON(STORAGE_CODEX_KEY, [])),
   discoveredResonances: new Set(loadJSON(STORAGE_RESONANCE_KEY, [])),
   fullCourse: loadJSON(STORAGE_COURSE_KEY, {}),
+  endlessStatRecords: loadEndlessStatRecords(),
   battleStats: {},
   uidCounter: 1,
   fallenCount: 0,
@@ -68,6 +86,26 @@ const state = {
   lastTime: 0,
   animClock: 0,
 };
+
+function recordEndlessClearStats() {
+  if (state.mode !== "endless" || state.phase !== "battle" || state.subWave !== state.maxSubWaves ||
+      state.enemies.length === 0 || state.enemies.some((enemy) => enemy.hp > 0)) return;
+  let changed = false;
+  for (const hunter of state.party) {
+    if (hunter.hp <= 0 || !Object.prototype.hasOwnProperty.call(HUNTER_POOL, hunter.id)) continue;
+    for (const [key] of ENDLESS_STAT_RECORD_FIELDS) {
+      const value = hunter[key];
+      if (!Number.isFinite(value) || value < 0 || value <= (state.endlessStatRecords[key]?.value ?? -1)) continue;
+      state.endlessStatRecords[key] = { value, floor: state.stage, hunterId: hunter.id };
+      changed = true;
+    }
+  }
+  if (changed) {
+    try {
+      localStorage.setItem(STORAGE_ENDLESS_STAT_RECORDS_KEY, JSON.stringify(state.endlessStatRecords));
+    } catch (_) {}
+  }
+}
 
 const canvas = document.getElementById("battle-canvas");
 const ctx = canvas.getContext("2d");
