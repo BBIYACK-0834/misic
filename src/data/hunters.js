@@ -83,7 +83,7 @@ const HUNTER_POOL = {
     def: 2,
     spd: 1.18,
     synergyTitle: "🌶️ 신랄 마니아",
-    synergyDesc: "[신랄] 재료 섭취 시 공격력 +7 추가!",
+    synergyDesc: "[신랄] 재료 섭취 시 공격력 +7부터 시작해 재료 레벨에 따라 증가!",
     legacy: { id: "leg_burn", label: "🧬 계승: 작열 가루(공격 시 +12 고정딜)" },
   },
   bram: {

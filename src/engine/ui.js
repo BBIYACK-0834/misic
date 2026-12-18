@@ -254,8 +254,10 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     atkGain = Math.round(atkGain * 1.4);
     syn += " [🍄발효×1.4]";
   } else if (member.humanType === "kain" && food.cat === "pungent") {
-    atkGain += 7;
-    syn += " [🌶️ATK+7]";
+    const ingredientFloor = 1 + ((food.tierLv || 1) - 1) * 10;
+    const spicyAtk = Math.round(7 * getFloorTierMult(ingredientFloor));
+    atkGain += spicyAtk;
+    syn += ` [🌶️ATK+${spicyAtk}]`;
   } else if (member.humanType === "arin" && food.cat === "rich") {
     defGain += 4;
     syn += " [🛡️DEF+4]";
