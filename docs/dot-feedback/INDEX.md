@@ -120,3 +120,4 @@
 | FB-113 | OPEN | Balance | 준비 중 계승 선택이 끝날 때까지 자동 출격 대기 | `dot/fb-113-auto-inheritance-decision` | [FB-113.md](FB-113.md) |
 | FB-114 | OPEN | Balance | 겹친 전리품 수동 회수 시 포인터에 가까운 한 개 우선 | `dot/fb-114-nearest-manual-loot` | [FB-114.md](FB-114.md) |
 | FB-115 | OPEN | Balance | 도망칠 때 한 칸을 비우는 상한 음식 우선 | `dot/fb-115-raider-curse-slot` | [FB-115.md](FB-115.md) |
+| FB-116 | OPEN | Balance | 황금 만찬 처치 회복 집계 및 피해·회복 동시 표시 | `dot/fb-116-tycoon-heal-meter` | [FB-116.md](FB-116.md) |
