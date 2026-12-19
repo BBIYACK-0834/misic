@@ -178,6 +178,15 @@ function sellItem(uid) {
   setLog(`💰 [${item.icon} ${item.name}]을(를) ${price}G에 판매했습니다!`);
 }
 
+function applyFoodRecovery(member, amount) {
+  const before = member.hp;
+  member.hp = Math.min(member.maxHp, member.hp + amount);
+  const restored = Math.max(0, member.hp - before);
+  if (state.phase === "battle" && restored > 0) {
+    state.battleStats.foodHeal = (state.battleStats.foodHeal || 0) + restored;
+  }
+}
+
 function feedMember(memberId, foodUid = state.selectedBagUid) {
   if (!foodUid) return;
   const food = state.bag.find((x) => x.uid === foodUid);
@@ -247,7 +256,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     hpGain = Math.round(hpGain * 1.35);
     atkGain = Math.round(atkGain * 1.35);
     const minaHeal = Math.round(25 * healMult);
-    state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + minaHeal); });
+    state.party.forEach((p) => { if (p.hp > 0) applyFoodRecovery(p, minaHeal); });
     syn += ` [🍳셰프×1.35+파티힐+${minaHeal}]`;
   } else if (member.humanType === "serin" && food.cat === "ferment") {
     hpGain = Math.round(hpGain * 1.4);
@@ -274,14 +283,14 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     state.party.forEach((p) => {
       if (p.hp <= 0) return;
       const healAmt = Math.max(10, Math.round(p.maxHp * effPct));
-      p.hp = Math.min(p.maxHp, p.hp + healAmt);
+      applyFoodRecovery(p, healAmt);
       state.floatTexts.push({ x: p.x, y: p.y - 54, text: `💚+${healAmt}`, color: "#69db7c", life: 1.0 });
     });
     healLog = ` [💚파티 회복 +${Math.round(effPct * 100)}%]`;
   } else if (food.healPct > 0) {
     const effPct = food.healPct * healMult * (food.isAgingDish && isPeak ? 1.6 : 1);
     const healAmt = Math.max(12, Math.round(member.maxHp * effPct));
-    member.hp = Math.min(member.maxHp, member.hp + healAmt);
+    applyFoodRecovery(member, healAmt);
     state.floatTexts.push({ x: member.x, y: member.y - 68, text: `💚+${healAmt}`, color: "#69db7c", life: 1.0 });
     healLog = ` [💚+${healAmt} 회복]`;
   }
@@ -311,6 +320,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   setLog(`🍽️ ${member.name} [${food.name}] 섭취!${syn}${healLog} (포만 ${member.fullness}/${MAX_FULLNESS})`);
   saveRunState();
   renderDeck();
+  if (state.phase === "battle") renderDpsMeter();
 }
 
 function buyHunter(hunterId) {
@@ -494,6 +504,10 @@ function renderDpsMeter() {
       `;
     })
     .join("");
+  const foodHeal = state.battleStats.foodHeal || 0;
+  if (foodHeal > 0) {
+    el.dpsRows.innerHTML += `<div class="dps-row"><div class="dps-row-head"><span>🍲 전투 중 음식 회복</span><strong>+${foodHeal} HP</strong></div></div>`;
+  }
 }
 
 function renderFormationControls() {
