@@ -181,7 +181,13 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
 function rollShopCandidates() {
   const owned = state.party.map((p) => p.id);
   const avail = Object.values(HUNTER_POOL).filter((h) => !owned.includes(h.id));
-  state.shopCandidates = [...avail].sort(() => Math.random() - 0.5).slice(0, 3).map((h) => h.id);
+  const ranked = [...avail].sort(() => Math.random() - 0.5);
+  const offers = ranked.slice(0, 3);
+  if (state.party.length === 1 && offers.length === 3 && offers.every((h) => h.rangeType === offers[0].rangeType)) {
+    const differentRange = ranked.find((h) => h.rangeType !== offers[0].rangeType);
+    if (differentRange) offers[2] = differentRange;
+  }
+  state.shopCandidates = offers.map((h) => h.id);
 }
 
 function startNewRun() {
