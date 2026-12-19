@@ -682,11 +682,15 @@ function partyAct(unit) {
   }
   checkMonsterDeath(target);
 
+  // Count only HP removed by Bram's separate direct strike, not derived damage.
+  let secondaryDirectHpDamage = 0;
   if (unit.humanType === "bram" && aliveEnemies.length > 1) {
     const second = findClosestTarget(unit, aliveEnemies.filter((e) => e.id !== target.id));
     if (second) {
       const sdmg = Math.max(4, Math.round(dmg * 0.75));
+      const beforeHp = second.hp;
       second.hp = Math.max(0, second.hp - sdmg);
+      secondaryDirectHpDamage = beforeHp - second.hp;
       second.hitFlash = 1;
       if (state.battleStats[unit.id]) state.battleStats[unit.id].dmg += sdmg;
       state.slashEffects.push({ x: second.x - 8, y: second.y - 6, dir: 1, color: "#fcc419", life: 1 });
@@ -714,7 +718,7 @@ function partyAct(unit) {
     if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += 6;
   }
   if (fermentStacks > 0) {
-    const vamp = Math.max(2, Math.round(dmg * Math.min(0.45, 0.08 * fermentStacks)));
+    const vamp = Math.max(2, Math.round((dmg + secondaryDirectHpDamage) * Math.min(0.45, 0.08 * fermentStacks)));
     unit.hp = Math.min(unit.maxHp, unit.hp + vamp);
     if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += vamp;
   }
