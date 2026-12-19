@@ -151,3 +151,4 @@
 | FB-144 | OPEN | Balance | 영입 순서 대신 진형으로 아군 동시 행동·동률 처리 | `dot/fb-144-formation-initiative` | [FB-144.md](FB-144.md) |
 | FB-145 | OPEN | Balance | 무덤 독가스 실패 피해를 현재 HP 기준으로 완화 | `dot/fb-145-tomb-current-hp` | [FB-145.md](FB-145.md) |
 | FB-146 | OPEN | Balance | 발견한 요리의 완성품 능력치를 조리 전에 표시 | `dot/fb-146-cook-stat-quote` | [FB-146.md](FB-146.md) |
+| FB-147 | OPEN | Balance | 11층 이후 유료 영입 시작 체력에 층 배율 적용 | `dot/fb-147-paid-recruit-hp` | [FB-147.md](FB-147.md) |
