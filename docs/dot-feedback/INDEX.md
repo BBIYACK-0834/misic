@@ -162,3 +162,4 @@
 | FB-155 | OPEN | Balance | 발견한 응급 전골의 같은 맛 조합 표시 | `dot/fb-155-known-same-taste-stew` | [FB-155.md](FB-155.md) |
 | FB-156 | OPEN | Balance | 출격 전 조리 음식의 헌터별 실제 회복량 표시 | `dot/fb-156-prep-meal-recovery` | [FB-156.md](FB-156.md) |
 | FB-157 | OPEN | Balance | 첫 25G 동료 영입 기회에 자동 출격 한 번 대기 | `dot/fb-157-auto-first-recruit` | [FB-157.md](FB-157.md) |
+| FB-158 | OPEN | Balance | 초신성 파동에 주 타격 화염 피해 포함 표기 | `dot/fb-158-nova-wave-label` | [FB-158.md](FB-158.md) |
