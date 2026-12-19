@@ -119,8 +119,24 @@ function getFreshnessQuality(a, b) {
   return { mult: 0.8, label: "★" };
 }
 
+// Keep each still-available portion in its original slot; never substitute another ingredient.
+function reconcilePotSelections() {
+  const reserved = new Map();
+  state.potUids.forEach((uid, slot) => {
+    if (uid === null) return;
+    const item = state.bag.find((x) => x.uid === uid);
+    const count = reserved.get(uid) || 0;
+    if (!item || item.isDish || item.isSpoiled || item.qty <= count) {
+      state.potUids[slot] = null;
+    } else {
+      reserved.set(uid, count + 1);
+    }
+  });
+}
+
 function addToPot(uid) {
   if (state.cooksLeftThisStage <= 0) return;
+  reconcilePotSelections();
   const item = state.bag.find((x) => x.uid === uid);
   if (!item || item.isDish || item.isSpoiled) return;
   const used = state.potUids.filter((u) => u === uid).length;
@@ -135,8 +151,12 @@ function addToPot(uid) {
 
 function cookNow() {
   if (state.cooksLeftThisStage <= 0) return;
+  reconcilePotSelections();
   const [u0, u1] = state.potUids;
-  if (!u0 || !u1) return;
+  if (!u0 || !u1) {
+    renderCookTab();
+    return;
+  }
   const a = state.bag.find((x) => x.uid === u0);
   const b = state.bag.find((x) => x.uid === u1);
   if (!a || !b) return;
@@ -675,6 +695,7 @@ function renderBagTab() {
 }
 
 function renderCookTab() {
+  reconcilePotSelections();
   el.potTitle.textContent = `🔥 구르메 냄비 (이번 스테이지 남은 요리: ${state.cooksLeftThisStage}회)`;
   const raws = state.bag.filter((x) => !x.isDish && !x.isSpoiled);
   el.cookIngGrid.innerHTML = "";
