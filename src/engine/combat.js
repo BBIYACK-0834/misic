@@ -797,6 +797,10 @@ function onBattleVictory() {
   }
 
   const isBossClear = state.stage % 10 === 0;
+  // Record the survivors' recovery ceiling at victory, before another meal can increase it.
+  const bossRecoveryCeilings = isBossClear
+    ? new Map(state.party.filter((p) => p.hp > 0).map((p) => [p, p.maxHp]))
+    : null;
   state.phase = "transition";
   setTimeout(() => {
     state.groundDrops.forEach((d) => {
@@ -819,12 +823,18 @@ function onBattleVictory() {
     decayIngredientFreshness();
     state.party.forEach((p) => {
       p.upsetStomach = false;
-      if (isBossClear) p.hp = p.maxHp;
+      if (bossRecoveryCeilings) {
+        const ceiling = bossRecoveryCeilings.get(p) ?? p.maxHp;
+        p.hp = Math.min(p.maxHp, Math.max(p.hp, ceiling));
+      }
     });
     const fallenNote = fallen.length > 0 ? ` · 💀 영구 이탈: [${fallen.map((f) => f.name.split(" ").pop()).join(", ")}]` : "";
     if (isBossClear) {
       sfx.play("cook");
-      setLog(`🏆 ${state.stage}F 보스 격파! (+${clearGold}G) 생존자 HP 100% 완치!${fallenNote}`);
+      const recoveryNote = state.party.some((p) => p.hp < p.maxHp)
+        ? "생존자 회복(격파 시 최대 HP 기준)!"
+        : "생존자 HP 100% 완치!";
+      setLog(`🏆 ${state.stage}F 보스 격파! (+${clearGold}G) ${recoveryNote}${fallenNote}`);
     } else {
       setLog(`🎉 ${state.stage}F 승리! (+${clearGold}G)${fallenNote}`);
     }
