@@ -154,3 +154,4 @@
 | FB-147 | OPEN | Balance | 11층 이후 유료 영입 시작 체력에 층 배율 적용 | `dot/fb-147-paid-recruit-hp` | [FB-147.md](FB-147.md) |
 | FB-148 | OPEN | Balance | 보스 자동 회복 상한을 격파 순간 최대 HP로 고정 | `dot/fb-148-boss-recovery-ceiling` | [FB-148.md](FB-148.md) |
 | FB-149 | OPEN | Balance | 생재료 급여 전 헌터별 실제 적용 능력치 표시 | `dot/fb-149-raw-recipient-preview` | [FB-149.md](FB-149.md) |
+| FB-150 | OPEN | Balance | 저체력 헌터에 회복 요리를 쓸 수 있으면 자동 출격 대기 | `dot/fb-150-auto-recovery-hold` | [FB-150.md](FB-150.md) |
