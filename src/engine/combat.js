@@ -271,10 +271,33 @@ function enterPrepStage(stageNum) {
   renderDeck();
 
   if (state.autoAdvance && !isBossFloor && !isBiomeShift && state.bag.length < MAX_BAG_SLOTS) {
-    setTimeout(() => {
-      if (state.phase === "prep" && state.autoAdvance) beginBattle();
-    }, 350);
+    setTimeout(tryAutoBattleWithRecoveryHold, 350);
   }
+}
+
+function getAutoRecoveryHold() {
+  const living = state.party.filter((p) => p.hp > 0);
+  const canEatDish = (p) => p.fullness + 2 <= MAX_FULLNESS;
+  const critical = living.filter((p) => p.hp * 4 <= p.maxHp);
+  if (!critical.length || !living.some(canEatDish)) return null;
+
+  for (const dish of state.bag) {
+    if (!dish.isDish || dish.isSpoiled || dish.qty <= 0) continue;
+    const hunter = dish.partyHealPct > 0 ? critical[0] : dish.healPct > 0 ? critical.find(canEatDish) : null;
+    if (hunter) return { hunter, dish };
+  }
+  return null;
+}
+
+function tryAutoBattleWithRecoveryHold() {
+  if (state.phase !== "prep" || !state.autoAdvance) return;
+  const recovery = getAutoRecoveryHold();
+  if (recovery) {
+    const { hunter, dish } = recovery;
+    el.prepMsg.textContent = `⏸️ 자동 진행 대기: ${hunter.name}의 저체력으로 [${dish.name}] 사용을 확인하세요. 준비 후 직접 출격할 수 있습니다.`;
+    return;
+  }
+  beginBattle();
 }
 
 function beginBattle() {
