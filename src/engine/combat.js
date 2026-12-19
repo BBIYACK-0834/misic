@@ -34,18 +34,26 @@ function collectDrop(drop) {
   addIngredientToBag(drop.ingId, !!drop.isPrime);
 }
 
+// Particle density and visuals must not consume combat or loot randomness.
+let hitSparkSeed = Date.now() >>> 0;
+
+function nextHitSparkRandom() {
+  hitSparkSeed = (Math.imul(hitSparkSeed, 1664525) + 1013904223) >>> 0;
+  return hitSparkSeed / 4294967296;
+}
+
 function spawnHitSparks(x, y, color, count = 6) {
   for (let i = 0; i < count; i++) {
-    const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-    const spd = 75 + Math.random() * 115;
+    const ang = (Math.PI * 2 * i) / count + (nextHitSparkRandom() - 0.5) * 0.5;
+    const spd = 75 + nextHitSparkRandom() * 115;
     state.hitSparks.push({
       x,
       y,
       vx: Math.cos(ang) * spd,
       vy: Math.sin(ang) * spd,
       color,
-      size: 2.5 + Math.random() * 2.5,
-      life: 0.35 + Math.random() * 0.15,
+      size: 2.5 + nextHitSparkRandom() * 2.5,
+      life: 0.35 + nextHitSparkRandom() * 0.15,
     });
   }
 }
