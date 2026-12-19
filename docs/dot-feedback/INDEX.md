@@ -156,3 +156,4 @@
 | FB-149 | OPEN | Balance | 생재료 급여 전 헌터별 실제 적용 능력치 표시 | `dot/fb-149-raw-recipient-preview` | [FB-149.md](FB-149.md) |
 | FB-150 | OPEN | Balance | 저체력 헌터에 회복 요리를 쓸 수 있으면 자동 출격 대기 | `dot/fb-150-auto-recovery-hold` | [FB-150.md](FB-150.md) |
 | FB-151 | OPEN | Balance | 출격 전 첫 웨이브 피격 범위와 한 방 위험 표시 | `dot/fb-151-prep-hit-forecast` | [FB-151.md](FB-151.md) |
+| FB-152 | OPEN | Balance | 보스 증원전 새로고침 시 저장된 2웨이브에서 재개 | `dot/fb-152-reinforcement-resume` | [FB-152.md](FB-152.md) |
