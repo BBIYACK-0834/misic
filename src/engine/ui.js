@@ -328,6 +328,28 @@ function buyHunter(hunterId) {
   setLog(`🤝 [${tpl.name}]을(를) ${cost}G에 영입했습니다! (${state.party.length}/${MAX_PARTY_SIZE}명)`);
 }
 
+function getInheritanceStatPlan(oldH, starting) {
+  const foodHp = Math.round((oldH.foodHp || 0) * 0.5);
+  const foodAtk = Math.round((oldH.foodAtk || 0) * 0.5);
+  const foodDef = Math.round((oldH.foodDef || 0) * 0.5);
+  const foodSpd = +((oldH.foodSpd || 0) * 0.5).toFixed(2);
+  const foodCrit = +((oldH.foodCrit || 0) * 0.5).toFixed(3);
+  const maxHp = Math.max(40, starting.maxHp + foodHp);
+  return {
+    hp: maxHp,
+    maxHp,
+    atk: Math.max(6, starting.atk + foodAtk),
+    def: Math.max(0, starting.def + foodDef),
+    spd: +Math.max(0.55, Math.min(2.4, starting.spd + foodSpd)).toFixed(2),
+    crit: +Math.max(0, Math.min(0.85, starting.crit + foodCrit)).toFixed(3),
+    foodHp, foodAtk, foodDef, foodSpd, foodCrit,
+  };
+}
+
+function formatInheritanceStatPlan(plan) {
+  return `교체 직후 HP ${plan.hp}/${plan.maxHp} · ATK ${plan.atk} · DEF ${plan.def}<br>SPD ${plan.spd.toFixed(2)} · CRIT ${(plan.crit * 100).toFixed(1)}% <span class="muted">(전투·패시브 제외)</span>`;
+}
+
 function openInheritModal(newHunterId) {
   const newTpl = HUNTER_POOL[newHunterId];
   const inheritCost = 20;
@@ -338,12 +360,10 @@ function openInheritModal(newHunterId) {
 
   el.inheritTitle.textContent = `[${newTpl.name}]에게 누구의 미식을 계승할까요? (${inheritCost}G)`;
   el.inheritList.innerHTML = "";
+  const starting = getRecruitStartingStats(newTpl);
 
   state.party.forEach((oldH) => {
     const eligible = oldH.eaten >= MIN_EATEN_FOR_INHERIT;
-    const inhHp = Math.round((oldH.foodHp || 0) * 0.5);
-    const inhAtk = Math.round((oldH.foodAtk || 0) * 0.5);
-    const inhDef = Math.round((oldH.foodDef || 0) * 0.5);
     const legacy = HUNTER_POOL[oldH.id]?.legacy;
 
     const card = document.createElement("div");
@@ -353,7 +373,7 @@ function openInheritModal(newHunterId) {
       <div class="inh-stats">
         ${
           eligible
-            ? `50% 계승: HP ${inhHp >= 0 ? "+" : ""}${inhHp} / ATK +${inhAtk} / DEF +${inhDef}`
+            ? formatInheritanceStatPlan(getInheritanceStatPlan(oldH, starting))
             : `🔒 음식 ${MIN_EATEN_FOR_INHERIT}회 이상 섭취해야 계승 가능! (현재 ${oldH.eaten}회)`
         }
       </div>
@@ -373,26 +393,11 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
   if (idx === -1 || state.gold < cost) return;
 
   const oldH = state.party[idx];
-  const inhHp = Math.round((oldH.foodHp || 0) * 0.5);
-  const inhAtk = Math.round((oldH.foodAtk || 0) * 0.5);
-  const inhDef = Math.round((oldH.foodDef || 0) * 0.5);
-  const inhSpd = +((oldH.foodSpd || 0) * 0.5).toFixed(2);
-  const inhCrit = +((oldH.foodCrit || 0) * 0.5).toFixed(3);
   const legacy = HUNTER_POOL[oldH.id]?.legacy;
 
   state.gold -= cost;
   const freshNew = instantiateHunter(newHunterId, oldH.gridCol, oldH.gridRow, cost);
-  freshNew.maxHp = Math.max(40, freshNew.maxHp + inhHp);
-  freshNew.hp = freshNew.maxHp;
-  freshNew.atk = Math.max(6, freshNew.atk + inhAtk);
-  freshNew.def = Math.max(0, freshNew.def + inhDef);
-  freshNew.spd = +Math.max(0.55, Math.min(2.4, freshNew.spd + inhSpd)).toFixed(2);
-  freshNew.crit = +Math.max(0, Math.min(0.85, freshNew.crit + inhCrit)).toFixed(3);
-  freshNew.foodHp = inhHp;
-  freshNew.foodAtk = inhAtk;
-  freshNew.foodDef = inhDef;
-  freshNew.foodSpd = inhSpd;
-  freshNew.foodCrit = inhCrit;
+  Object.assign(freshNew, getInheritanceStatPlan(oldH, freshNew));
 
   const carried = (oldH.passives || []).filter((p) => p.id.startsWith("leg_") || p.isPrismatic).slice(0, 3);
   carried.forEach((p) => freshNew.passives.push({ ...p }));
