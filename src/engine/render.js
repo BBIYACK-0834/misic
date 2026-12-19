@@ -6,6 +6,7 @@ function loop(ts) {
   state.animClock += dt;
 
   if (state.phase === "battle") stepCombat(dt);
+  refreshHazardNotice();
 
   [...state.party, ...state.enemies].forEach((u) => {
     if (u.swingT > 0) u.swingT = Math.max(0, u.swingT - dt * 5.2);

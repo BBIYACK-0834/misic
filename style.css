@@ -152,6 +152,15 @@ body {
 
 .canvas-tip-inline strong { color: var(--frame-gold); }
 
+.hazard-notice {
+  color: #ffd8a8;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.hazard-notice.danger { color: #ffa8a8; }
+
 .wave-clear-bar {
   background: rgba(34, 28, 52, 0.95);
   border: 1.5px solid var(--frame-gold-dim);

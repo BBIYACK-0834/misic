@@ -436,6 +436,33 @@ function rerollShop() {
   renderShopTab();
 }
 
+function refreshHazardNotice() {
+  const notice = el.hazardNotice;
+  if (!notice) return;
+  const trait = getBiomeTrait();
+  const living = state.phase === "battle" && trait.hazardInterval
+    && state.enemies.some((e) => e.hp > 0)
+    ? state.party.filter((p) => p.hp > 0)
+    : [];
+  if (!living.length) {
+    if (!notice.hidden) notice.hidden = true;
+    return;
+  }
+
+  const susceptible = living.filter((p) => !isImmuneToHazard(p, trait));
+  const threatened = susceptible.filter((p) => p.hp <= getHazardDamage(p, trait));
+  const seconds = (Math.ceil(Math.max(0, trait.hazardInterval - state.biomeTickClock - 1e-9) * 10) / 10).toFixed(1);
+  const label = trait.hazardKind === "poison" ? "☣️ 독기" : "🔥 화상";
+  const suffix = threatened.length
+    ? ` · 쓰러짐 주의: ${threatened.map((p) => p.name.split(" ").pop()).join(", ")}`
+    : susceptible.length ? "" : " · 생존 헌터 모두 독 면역";
+  const text = `${label}까지 전투 ${seconds}초${suffix}`;
+  if (notice.textContent !== text) notice.textContent = text;
+  if (notice.hidden) notice.hidden = false;
+  const danger = threatened.length > 0;
+  if (notice.classList.contains("danger") !== danger) notice.classList.toggle("danger", danger);
+}
+
 function updateHud() {
   const nextShift = Math.floor((state.stage - 1) / BIOME_SHIFT_INTERVAL) * BIOME_SHIFT_INTERVAL + BIOME_SHIFT_INTERVAL + 1;
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;

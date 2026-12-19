@@ -82,6 +82,7 @@ const el = {
   waveProgressFill: document.getElementById("wave-progress-fill"),
   prepBar: document.getElementById("prep-bar"),
   prepMsg: document.getElementById("prep-msg"),
+  hazardNotice: document.getElementById("hazard-notice"),
   btnStartBattle: document.getElementById("btn-start-battle"),
   btnSpeed: document.getElementById("btn-speed"),
   btnSound: document.getElementById("btn-sound"),

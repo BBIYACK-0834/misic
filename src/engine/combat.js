@@ -407,6 +407,14 @@ function moveUnitToward(unit, target, dt, allies) {
   unit.walkPhase += dt * 13 * state.speed;
 }
 
+function getHazardDamage(unit, trait) {
+  return Math.max(2, Math.round(unit.maxHp * trait.hazardPct));
+}
+
+function isImmuneToHazard(unit, trait) {
+  return trait.hazardKind === "poison" && hasPassive(unit, "antibody");
+}
+
 function stepCombat(dt) {
   const trait = getBiomeTrait();
   let aliveParty = state.party.filter((p) => p.hp > 0);
@@ -441,17 +449,17 @@ function stepCombat(dt) {
       const hIcon = isPoison ? "☣️" : "🔥";
       const hCol = isPoison ? "#94d82d" : "#ff6b6b";
       aliveParty.forEach((p) => {
-        if (isPoison && hasPassive(p, "antibody")) {
+        if (isImmuneToHazard(p, trait)) {
           state.floatTexts.push({ x: p.x, y: p.y - 46, text: "🧬독면역", color: "#69db7c", life: 0.8 });
           return;
         }
-        const hd = Math.max(2, Math.round(p.maxHp * trait.hazardPct));
+        const hd = getHazardDamage(p, trait);
         p.hp = Math.max(0, p.hp - hd);
         p.hitFlash = 0.7;
         state.floatTexts.push({ x: p.x, y: p.y - 46, text: `${hIcon}-${hd}`, color: hCol, life: 0.85 });
       });
       aliveEnemies.forEach((e) => {
-        const hd = Math.max(2, Math.round(e.maxHp * trait.hazardPct));
+        const hd = getHazardDamage(e, trait);
         e.hp = Math.max(0, e.hp - hd);
         e.hitFlash = 0.7;
         state.floatTexts.push({ x: e.x, y: e.y - 46, text: `${hIcon}-${hd}`, color: hCol, life: 0.85 });
