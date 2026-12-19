@@ -147,3 +147,4 @@
 | FB-140 | OPEN | Balance | 자연 노화 후 예상 판매가와 부패 위험 표시 | `dot/fb-140-next-camp-sales` | [FB-140.md](FB-140.md) |
 | FB-141 | OPEN | Balance | 20G 계승 전에 잃는 능력과 공명 표시 | `dot/fb-141-inheritance-lineage-loss` | [FB-141.md](FB-141.md) |
 | FB-142 | OPEN | Balance | 타격 입자 난수를 분리해 동일 시드의 전투·드랍 유지 | `dot/fb-142-isolate-hit-spark-rng` | [FB-142.md](FB-142.md) |
+| FB-143 | OPEN | Balance | 마르코 정찰 카드에 첫 전투 적 규모와 능력치 표시 | `dot/fb-143-marco-encounter-preview` | [FB-143.md](FB-143.md) |
