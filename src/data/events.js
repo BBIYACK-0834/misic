@@ -10,6 +10,29 @@ function pickCurrentBiomeIngredientId() {
   return keys[Math.floor(Math.random() * keys.length)];
 }
 
+function getWaterfallNativeIngredients() {
+  return new Set((BIOMES[state.biomeId]?.monsters || []).flatMap((monster) =>
+    [monster.dropTable?.common, monster.dropTable?.rare].filter(Boolean)
+  ));
+}
+
+function runWaterfallRush(distinct = false) {
+  state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.hp * 0.18))));
+  state.gold += 15;
+  const first = pickCurrentBiomeIngredientId();
+  let second = pickCurrentBiomeIngredientId();
+  if (distinct && first === second) {
+    const native = getWaterfallNativeIngredients();
+    if (native.size === 2 && native.has(first)) {
+      second = [...native].find((id) => id !== first);
+    }
+  }
+  addIngredientToBag(first);
+  addIngredientToBag(second);
+  sfx.play("cook");
+  return `🌊 급류 돌파 성공! +15G & [${INGREDIENTS[first].name}], [${INGREDIENTS[second].name}] 수확!`;
+}
+
 const SURVIVAL_EVENTS = [
   {
     id: "raiders",
@@ -144,16 +167,7 @@ const SURVIVAL_EVENTS = [
       {
         title: "급류를 뚫고 채집하기 (HP -18%)",
         sub: "파티 현재 HP -18% 대신 현재 사냥터 식재료 2개 & +15G!",
-        run: () => {
-          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.hp * 0.18))));
-          state.gold += 15;
-          const k1 = pickCurrentBiomeIngredientId();
-          const k2 = pickCurrentBiomeIngredientId();
-          addIngredientToBag(k1);
-          addIngredientToBag(k2);
-          sfx.play("cook");
-          return `🌊 급류 돌파 성공! +15G & [${INGREDIENTS[k1].name}], [${INGREDIENTS[k2].name}] 수확!`;
-        },
+        run: () => runWaterfallRush(),
       },
       {
         title: "폭포 주변 안전 채집 (안전)",
@@ -165,6 +179,12 @@ const SURVIVAL_EVENTS = [
           sfx.play("pickup");
           return `🌈 안전한 폭포 가장자리에서 +10G & [${INGREDIENTS[k].name}] 1개를 채집했습니다!`;
         },
+      },
+      {
+        title: "급류 두 지점에서 채집하기 (HP -18%)",
+        sub: "같은 체력 비용으로 현지 두 종류를 각각 1개 & +15G!",
+        isAvailable: () => getWaterfallNativeIngredients().size === 2,
+        run: () => runWaterfallRush(true),
       },
     ],
   },
