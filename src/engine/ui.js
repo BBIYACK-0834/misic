@@ -638,6 +638,12 @@ function renderBagTab() {
     el.bagDetailPanel.innerHTML = `<div class="detail-empty">가방에서 식재료나 요리를 클릭하면<br>판매(💰) 또는 먹이기(🍽️)가 가능합니다.</div>`;
   } else {
     const price = getSellPrice(sel);
+    const quote = getNextCampSaleQuote(sel);
+    const saleOutlook = !quote ? "" : `
+      <div class="detail-exp" style="color:#a5d8ff">
+        승리 후 자연 노화: ${quote.currentPrice}G → ${quote.spoils ? "0G (상함·판매 불가)" : `${quote.agedPrice}G`}${quote.freezeChance ? ` · 냉장 시 ${quote.currentPrice}G 유지 (${Math.round(100 * quote.freezeChance)}%)` : ""}<br>
+        <small>현재 지역 유지 기준 · 이벤트 제외</small>
+      </div>`;
     const peak = isFermentPeak(sel);
     const expInfo = sel.isSpoiled
       ? `<div class="detail-exp" style="color:#b2f2bb">🤢 상한 음식 (판매·폐기 불가! 먹어서 치워야 함)</div>`
@@ -658,6 +664,7 @@ function renderBagTab() {
       <button id="btn-sell-sel" class="sell-btn-sm" ${sel.isSpoiled ? "disabled" : ""}>
         ${sel.isSpoiled ? "🚫 상한 음식은 판매 불가 (0G)" : `💰 상점에 1개 팔기 (+${price}G)`}
       </button>
+      ${saleOutlook}
       <div class="detail-feed-btns" id="detail-feed-btns"></div>
     `;
     if (!sel.isSpoiled) {

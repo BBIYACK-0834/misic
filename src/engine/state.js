@@ -176,6 +176,18 @@ function getSellPrice(item) {
   return Math.round(base * sellMult);
 }
 
+function getNextCampSaleQuote(item) {
+  if (state.phase !== "prep" || state.stage % BIOME_SHIFT_INTERVAL === 0 || item.isSpoiled || item.isPermanent) {
+    return null;
+  }
+  const currentPrice = getSellPrice(item);
+  const freshness = item.freshness - 1;
+  const spoils = freshness <= 0;
+  const agedPrice = spoils ? 0 : getSellPrice({ ...item, freshness });
+  if (currentPrice === agedPrice) return null;
+  return { currentPrice, agedPrice, spoils, freezeChance: getBiomeTrait().freezeChance || 0 };
+}
+
 function saveRunState() {
   if (state.phase === "ended") {
     localStorage.removeItem(STORAGE_RUN_KEY);
