@@ -2,6 +2,8 @@
 
 const RECRUIT_COSTS = [0, 25, 45, 70, 100];
 
+const NOVA_RESONANCE_LABEL = "🌋 [공명] 초신성 파동 (기본 화염 +24 · 다른 적마다 화염을 포함한 주 타격 표시 피해의 75%)";
+
 const LEGACY_RESONANCES = [
   {
     id: "res_storm",
@@ -13,7 +15,7 @@ const LEGACY_RESONANCES = [
     id: "res_nova",
     req: ["leg_burn", "leg_echo"],
     isPrismatic: true,
-    label: "🌋 [공명] 초신성 파동 (전체 광역 75% · 화염고정딜×2)",
+    label: NOVA_RESONANCE_LABEL,
   },
   {
     id: "res_fortress",

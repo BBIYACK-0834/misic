@@ -556,7 +556,8 @@ function renderPartyTab() {
               .map((ps) => {
                 const cls = ps.isPrismatic ? " prismatic" : ps.id.startsWith("aug_") ? " augment" : "";
                 const st = ps.stacks && ps.stacks > 1 ? ` ×${ps.stacks}` : "";
-                return `<span class="p-chip${cls}">${ps.label}${st}</span>`;
+                const label = ps.id === "res_nova" ? NOVA_RESONANCE_LABEL : ps.label;
+                return `<span class="p-chip${cls}">${label}${st}</span>`;
               })
               .join("")
           : ""
