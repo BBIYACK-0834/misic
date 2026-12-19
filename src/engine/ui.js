@@ -328,6 +328,23 @@ function buyHunter(hunterId) {
   setLog(`🤝 [${tpl.name}]을(를) ${cost}G에 영입했습니다! (${state.party.length}/${MAX_PARTY_SIZE}명)`);
 }
 
+function getInheritanceLegacyPlan(oldHunter) {
+  const legacy = HUNTER_POOL[oldHunter.id]?.legacy;
+  const learned = (oldHunter.passives || []).filter((p) => p.id.startsWith("leg_") || p.isPrismatic);
+  const carried = learned.slice(0, 3);
+  const ownedIds = new Set(carried.map((p) => p.id));
+  const newLegacy = legacy && !ownedIds.has(legacy.id) ? legacy : null;
+  if (newLegacy) ownedIds.add(newLegacy.id);
+  const resonances = [];
+  LEGACY_RESONANCES.forEach((res) => {
+    if (!ownedIds.has(res.id) && res.req.every((reqId) => ownedIds.has(reqId))) {
+      resonances.push(res);
+      ownedIds.add(res.id);
+    }
+  });
+  return { legacy, carried, newLegacy, resonances, lost: learned.filter((p) => !ownedIds.has(p.id)) };
+}
+
 function openInheritModal(newHunterId) {
   const newTpl = HUNTER_POOL[newHunterId];
   const inheritCost = 20;
@@ -344,7 +361,11 @@ function openInheritModal(newHunterId) {
     const inhHp = Math.round((oldH.foodHp || 0) * 0.5);
     const inhAtk = Math.round((oldH.foodAtk || 0) * 0.5);
     const inhDef = Math.round((oldH.foodDef || 0) * 0.5);
-    const legacy = HUNTER_POOL[oldH.id]?.legacy;
+    const plan = eligible ? getInheritanceLegacyPlan(oldH) : null;
+    const legacy = plan?.legacy || HUNTER_POOL[oldH.id]?.legacy;
+    const lineageWarning = plan?.lost.length
+      ? `<div class="inh-stats"><strong>이어지지 않는 계승 능력:</strong> ${plan.lost.map((p) => p.label).join(" · ")}</div>`
+      : "";
 
     const card = document.createElement("div");
     card.className = `inherit-card${eligible ? "" : " locked"}`;
@@ -358,6 +379,7 @@ function openInheritModal(newHunterId) {
         }
       </div>
       <div class="inh-legacy">${legacy ? legacy.label : "🧬 계승 능력"}</div>
+      ${lineageWarning}
     `;
     if (eligible) {
       card.addEventListener("click", () => executeInheritance(oldH.id, newHunterId, inheritCost));
@@ -378,7 +400,7 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
   const inhDef = Math.round((oldH.foodDef || 0) * 0.5);
   const inhSpd = +((oldH.foodSpd || 0) * 0.5).toFixed(2);
   const inhCrit = +((oldH.foodCrit || 0) * 0.5).toFixed(3);
-  const legacy = HUNTER_POOL[oldH.id]?.legacy;
+  const { legacy, carried, newLegacy, resonances } = getInheritanceLegacyPlan(oldH);
 
   state.gold -= cost;
   const freshNew = instantiateHunter(newHunterId, oldH.gridCol, oldH.gridRow, cost);
@@ -394,22 +416,17 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
   freshNew.foodSpd = inhSpd;
   freshNew.foodCrit = inhCrit;
 
-  const carried = (oldH.passives || []).filter((p) => p.id.startsWith("leg_") || p.isPrismatic).slice(0, 3);
   carried.forEach((p) => freshNew.passives.push({ ...p }));
-  if (legacy && !hasPassive(freshNew, legacy.id)) freshNew.passives.push({ ...legacy });
+  if (newLegacy) freshNew.passives.push({ ...newLegacy });
 
   let resMsg = "";
-  const ownedIds = new Set(freshNew.passives.map((p) => p.id));
-  LEGACY_RESONANCES.forEach((res) => {
-    if (!ownedIds.has(res.id) && res.req.every((reqId) => ownedIds.has(reqId))) {
-      freshNew.passives.push({ ...res });
-      ownedIds.add(res.id);
-      state.discoveredResonances.add(res.id);
-      localStorage.setItem(STORAGE_RESONANCE_KEY, JSON.stringify([...state.discoveredResonances]));
-      state.shake = 14;
-      state.floatTexts.push({ x: freshNew.x, y: freshNew.y - 64, text: `🌟 공명 발견!!`, color: "#ffe066", life: 1.6 });
-      resMsg += ` 🌟숨겨진 계승 공명 발견: [${res.label}]!`;
-    }
+  resonances.forEach((res) => {
+    freshNew.passives.push({ ...res });
+    state.discoveredResonances.add(res.id);
+    localStorage.setItem(STORAGE_RESONANCE_KEY, JSON.stringify([...state.discoveredResonances]));
+    state.shake = 14;
+    state.floatTexts.push({ x: freshNew.x, y: freshNew.y - 64, text: `🌟 공명 발견!!`, color: "#ffe066", life: 1.6 });
+    resMsg += ` 🌟숨겨진 계승 공명 발견: [${res.label}]!`;
   });
 
   state.party[idx] = freshNew;
