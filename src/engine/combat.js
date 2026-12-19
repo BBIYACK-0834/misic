@@ -779,8 +779,9 @@ function enemyAct(enemy) {
 function onBattleVictory() {
   if (state.mode === "classic" && state.stage >= CLASSIC_MAX_FLOOR) {
     state.phase = "ended";
-    state.discoveredDishes.add("결정수 보석육");
+    state.discoveredDishes.add(CLASSIC_CLEAR_DISH_NAME);
     localStorage.setItem(STORAGE_CODEX_KEY, JSON.stringify([...state.discoveredDishes]));
+    renderCodexTab();
     sfx.play("cook");
     showEndModal(true);
     return;

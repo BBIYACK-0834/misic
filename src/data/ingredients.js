@@ -790,13 +790,14 @@ const TAG_RECIPES = [
 ];
 
 const GENERIC_STEW_NAME = "야전 미식 전골";
+const CLASSIC_CLEAR_DISH_NAME = "결정수 보석육";
 
 const FULL_COURSE_SLOTS = [
   { id: "hors", label: "① 전채", accept: ["smoked_eel", "zephyr_fin", "gale_hamstring", "river_roe", "빙결 신경 육회", "결정 젤리 냉채", "야전 미식 전골"] },
   { id: "soup", label: "② 스프", accept: ["온천수 수란 탕", "발광 심해 스튜", "백년 숙성 사골곰탕", "야전 미식 전골"] },
   { id: "fish", label: "③ 해산물", accept: ["salt_scallop", "pearl_claw", "aurora_blubber", "upstream_belly", "photon_tail", "storm_adductor", "발광 심해 스튜"] },
   { id: "meat", label: "④ 육류", accept: ["aged_loin", "cloud_breast", "obsidian_rib", "sun_jerky", "pressure_jowl", "canopy_shoulder", "alpine_shank", "고압 혈류 카르파초", "탄화 향신 꼬치", "흑철 향신 스테이크"] },
-  { id: "main", label: "⑤ 메인", accept: ["삭힌 발효 찜", "고압 혈류 카르파초", "흑철 향신 스테이크", "결정수 보석육", "prism_roe", "bamboo_marrow"] },
+  { id: "main", label: "⑤ 메인", accept: ["삭힌 발효 찜", "고압 혈류 카르파초", "흑철 향신 스테이크", CLASSIC_CLEAR_DISH_NAME, "prism_roe", "bamboo_marrow"] },
   { id: "salad", label: "⑥ 샐러드", accept: ["frost_nerve", "ember_husk", "static_tendon", "volt_gizzard", "venom_gland", "star_suctionpad", "dune_fin", "pine_kernel", "spice_tongue", "결정 젤리 냉채"] },
   { id: "dessert", label: "⑦ 디저트", accept: ["onsen_yolk", "chitin_marrow", "quartz_plate", "amber_sap", "nectar_fig", "meteor_cartilage", "sulfur_flank", "talon_heart"] },
   { id: "drink", label: "⑧ 음료", accept: ["glow_liver", "ferment_tongue", "cinder_nectar", "starlight_gel", "mineral_crop", "oasis_nectar", "ink_sac", "seafoam_roe", "발효 탄산 절임"] },

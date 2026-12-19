@@ -466,7 +466,6 @@ function renderDeck() {
   el.cookLeftBadge.textContent = `${state.cooksLeftThisStage}회`;
   const rCost = getNextRecruitCost();
   el.shopCostBadge.textContent = rCost ? `${rCost}G` : "MAX";
-  el.codexCountBadge.textContent = `${state.discoveredDishes.size + state.discoveredResonances.size}/${TAG_RECIPES.length + 1 + LEGACY_RESONANCES.length}`;
   el.courseCountBadge.textContent = `${getCourseFilledCount()}/8`;
 
   renderPartyTab();
@@ -783,28 +782,46 @@ function renderShopTab() {
   });
 }
 
-function renderCodexTab() {
-  el.codexGrid.innerHTML = "";
-  const dishEntries = [
-    ...TAG_RECIPES.map((r) => {
-      const pTag = r.shelfLife == null ? "♾️영구" : r.preserveType === "aging" ? `✨숙성 ⏳${r.shelfLife}` : `⏳${r.shelfLife}`;
-      return {
-        name: r.name,
-        icon: r.icon,
-        pairText: `[${TASTE_LABELS[r.pair[0]]}] + [${TASTE_LABELS[r.pair[1]]}] · ${pTag}`,
-        desc: r.desc,
-      };
-    }),
-    { name: GENERIC_STEW_NAME, icon: "🍲", pairText: "동일 태그 생재료 2개 조합 · ⏳3", desc: "🍲 중기 응급 회복(⏳3 · 포만2): 먹은 헌터 HP 25% 즉시 회복 & 기본 체급 보충" },
-  ];
+const CODEX_DISH_ENTRIES = [
+  ...TAG_RECIPES.map((r) => {
+    const pTag = r.shelfLife == null ? "♾️영구" : r.preserveType === "aging" ? `✨숙성 ⏳${r.shelfLife}` : `⏳${r.shelfLife}`;
+    return {
+      name: r.name,
+      icon: r.icon,
+      pairText: `[${TASTE_LABELS[r.pair[0]]}] + [${TASTE_LABELS[r.pair[1]]}] · ${pTag}`,
+      desc: r.desc,
+    };
+  }),
+  { name: GENERIC_STEW_NAME, icon: "🍲", pairText: "동일 태그 생재료 2개 조합 · ⏳3", desc: "🍲 중기 응급 회복(⏳3 · 포만2): 먹은 헌터 HP 25% 즉시 회복 & 기본 체급 보충" },
+  {
+    name: CLASSIC_CLEAR_DISH_NAME,
+    icon: "💎",
+    pairText: "클래식 200F 최종 웨이브 격파 보상",
+    desc: "영구 도감 보상 · 인생의 풀코스 메인에 등록 가능 (가방에 들어가는 요리는 아님)",
+    isClassicReward: true,
+  },
+];
 
-  dishEntries.forEach((entry) => {
+function getCodexCompletion() {
+  const dishes = CODEX_DISH_ENTRIES.filter((entry) => state.discoveredDishes.has(entry.name)).length;
+  const resonances = LEGACY_RESONANCES.filter((entry) => state.discoveredResonances.has(entry.id)).length;
+  return `${dishes + resonances}/${CODEX_DISH_ENTRIES.length + LEGACY_RESONANCES.length}`;
+}
+
+function renderCodexTab() {
+  el.codexCountBadge.textContent = getCodexCompletion();
+  el.codexGrid.innerHTML = "";
+  CODEX_DISH_ENTRIES.forEach((entry) => {
     const unlocked = state.discoveredDishes.has(entry.name);
     const card = document.createElement("div");
     card.className = `codex-card ${unlocked ? "unlocked" : "locked"}`;
-    card.innerHTML = unlocked
-      ? `<div class="cx-top">${entry.icon} ${entry.name}</div><div class="cx-pair">${entry.pairText}</div><div class="cx-desc">${entry.desc}</div>`
-      : `<div class="cx-top">❓ 미발견 요리</div><div class="cx-pair">맛 태그: ??? + ???</div><div class="cx-desc">요리 탭에서 직접 조합해 발견하세요!</div>`;
+    if (unlocked) {
+      card.innerHTML = `<div class="cx-top">${entry.icon} ${entry.name}</div><div class="cx-pair">${entry.pairText}</div><div class="cx-desc">${entry.desc}</div>`;
+    } else if (entry.isClassicReward) {
+      card.innerHTML = `<div class="cx-top">🔒 클래식 정복 보상</div><div class="cx-pair">${entry.pairText}</div><div class="cx-desc">보상 이름은 클리어 뒤에 공개됩니다.</div>`;
+    } else {
+      card.innerHTML = `<div class="cx-top">❓ 미발견 요리</div><div class="cx-pair">맛 태그: ??? + ???</div><div class="cx-desc">요리 탭에서 직접 조합해 발견하세요!</div>`;
+    }
     el.codexGrid.appendChild(card);
   });
 
@@ -861,12 +878,12 @@ function renderFullCourseTab() {
 function showEndModal(isWin) {
   localStorage.removeItem(STORAGE_RUN_KEY);
   el.endIcon.textContent = isWin ? "💎" : "💀";
-  el.endTitle.textContent = isWin ? "200F 정복! 결정수 보석육 획득!" : `${state.stage}F에서 파티 전멸...`;
+  el.endTitle.textContent = isWin ? `200F 정복! ${CLASSIC_CLEAR_DISH_NAME} 획득!` : `${state.stage}F에서 파티 전멸...`;
   el.endDesc.textContent = isWin
     ? "진형 배치, 식재료 경제, 중첩 요리 증강, 연쇄 계승까지 완벽하게 해내며 200층을 정복했습니다!"
     : "생재료로 체급을 올리고, 맛 태그 요리를 중첩시켜 시너지 빌드를 완성해 보세요!";
   el.endStats.innerHTML =
-    `<div style="color:#ffd43b;font-weight:800;margin-bottom:6px;">💰 최종 골드: ${state.gold}G · 💀 전사 이탈: ${state.fallenCount}명 · 📖 도감: ${state.discoveredDishes.size + state.discoveredResonances.size}/${TAG_RECIPES.length + 1 + LEGACY_RESONANCES.length} · 🍽️ 풀코스: ${getCourseFilledCount()}/8</div>` +
+    `<div style="color:#ffd43b;font-weight:800;margin-bottom:6px;">💰 최종 골드: ${state.gold}G · 💀 전사 이탈: ${state.fallenCount}명 · 📖 도감: ${getCodexCompletion()} · 🍽️ 풀코스: ${getCourseFilledCount()}/8</div>` +
     state.party.map((p) => `<strong>${p.name}</strong> — HP ${p.maxHp} / ATK ${p.atk} / DEF ${p.def}`).join("<br>");
   el.endModal.classList.remove("hidden");
 }
