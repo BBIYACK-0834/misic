@@ -178,6 +178,74 @@ function sellItem(uid) {
   setLog(`💰 [${item.icon} ${item.name}]을(를) ${price}G에 판매했습니다!`);
 }
 
+function getFoodStatPlan(member, food, trait = getBiomeTrait()) {
+  const isPeak = isFermentPeak(food);
+  const peakMult = isPeak ? (food.isDish ? 1.6 : 1.8) : 1;
+  const fermentEnvMult = food.cat === "ferment" || food.isAgingDish ? 1 + (trait.fermentBonus || 0) : 1;
+  const foodMult = peakMult * fermentEnvMult;
+  const healMult = trait.healMult || 1;
+  let chefHeal = null;
+
+  let hpGain = Math.round((food.hp || 0) * foodMult);
+  let atkGain = Math.round((food.atk || 0) * foodMult);
+  let defGain = Math.round((food.def || 0) * foodMult);
+  let spdGain = +((food.spdDelta || 0) * foodMult).toFixed(2);
+  let critGain = +((food.critDelta || 0) * foodMult).toFixed(3);
+  let syn = isPeak ? ` [✨숙성완성 ×${peakMult}!]` : "";
+  if (fermentEnvMult > 1) syn += ` [🍄포자발효+${Math.round((fermentEnvMult - 1) * 100)}%]`;
+
+  if (member.humanType === "bardo" && food.cat === "umami") {
+    hpGain = Math.round(hpGain * 1.35);
+    atkGain = Math.round(atkGain * 1.35);
+    syn += " [🥩감칠맛×1.35]";
+  } else if (member.humanType === "mina" && food.isDish) {
+    hpGain = Math.round(hpGain * 1.35);
+    atkGain = Math.round(atkGain * 1.35);
+    chefHeal = Math.round(25 * healMult);
+    syn += ` [🍳셰프×1.35+파티힐+${chefHeal}]`;
+  } else if (member.humanType === "serin" && food.cat === "ferment") {
+    hpGain = Math.round(hpGain * 1.4);
+    atkGain = Math.round(atkGain * 1.4);
+    syn += " [🍄발효×1.4]";
+  } else if (member.humanType === "kain" && food.cat === "pungent") {
+    atkGain += 7;
+    syn += " [🌶️ATK+7]";
+  } else if (member.humanType === "arin" && food.cat === "rich") {
+    defGain += 4;
+    syn += " [🛡️DEF+4]";
+  }
+  if (member.humanType === "bram") {
+    hpGain += 18;
+    syn += " [💥HP+18]";
+  }
+
+  const after = {
+    maxHp: Math.max(40, member.maxHp + hpGain),
+    atk: Math.max(6, member.atk + atkGain),
+    def: Math.max(0, member.def + defGain),
+    spd: +Math.max(0.55, Math.min(2.4, member.spd + spdGain)).toFixed(2),
+    crit: +Math.max(0, Math.min(0.85, (member.crit || 0.05) + critGain)).toFixed(3),
+  };
+  return { after, hpGain, atkGain, defGain, spdGain, critGain, chefHeal, healMult, isPeak, syn };
+}
+
+function getRawRecipientQuote(member, food) {
+  if (food.isDish || food.isSpoiled || member.hp <= 0 || member.fullness + 1 > MAX_FULLNESS) return "";
+  const plan = getFoodStatPlan(member, food);
+  const stats = plan.after;
+  const changes = [
+    ["최대HP", stats.maxHp - member.maxHp, plan.hpGain, ""],
+    ["공격", stats.atk - member.atk, plan.atkGain, ""],
+    ["방어", stats.def - member.def, plan.defGain, ""],
+    ["공속", +(stats.spd - member.spd).toFixed(2), plan.spdGain, ""],
+    ["치명", +((stats.crit - (member.crit ?? 0.05)) * 100).toFixed(1), +(plan.critGain * 100).toFixed(1), "%p"],
+  ].filter(([, value, intended]) => value !== 0 || intended !== 0);
+  const report = changes.map(([label, value, intended, unit]) =>
+    `${label} ${value > 0 ? "+" : ""}${value}${unit}${value !== intended ? " (한도)" : ""}`
+  ).join(" · ");
+  return report || "기본 능력치 변화 없음";
+}
+
 function feedMember(memberId, foodUid = state.selectedBagUid) {
   if (!foodUid) return;
   const food = state.bag.find((x) => x.uid === foodUid);
@@ -224,48 +292,13 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     return;
   }
 
-  const trait = getBiomeTrait();
-  const isPeak = isFermentPeak(food);
-  const peakMult = isPeak ? (food.isDish ? 1.6 : 1.8) : 1;
-  const fermentEnvMult = food.cat === "ferment" || food.isAgingDish ? 1 + (trait.fermentBonus || 0) : 1;
-  const foodMult = peakMult * fermentEnvMult;
-  const healMult = trait.healMult || 1;
-
-  let hpGain = Math.round((food.hp || 0) * foodMult);
-  let atkGain = Math.round((food.atk || 0) * foodMult);
-  let defGain = Math.round((food.def || 0) * foodMult);
-  let spdGain = +((food.spdDelta || 0) * foodMult).toFixed(2);
-  let critGain = +((food.critDelta || 0) * foodMult).toFixed(3);
-  let syn = isPeak ? ` [✨숙성완성 ×${peakMult}!]` : "";
-  if (fermentEnvMult > 1) syn += ` [🍄포자발효+${Math.round((fermentEnvMult - 1) * 100)}%]`;
-
-  if (member.humanType === "bardo" && food.cat === "umami") {
-    hpGain = Math.round(hpGain * 1.35);
-    atkGain = Math.round(atkGain * 1.35);
-    syn += " [🥩감칠맛×1.35]";
-  } else if (member.humanType === "mina" && food.isDish) {
-    hpGain = Math.round(hpGain * 1.35);
-    atkGain = Math.round(atkGain * 1.35);
-    const minaHeal = Math.round(25 * healMult);
-    state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + minaHeal); });
-    syn += ` [🍳셰프×1.35+파티힐+${minaHeal}]`;
-  } else if (member.humanType === "serin" && food.cat === "ferment") {
-    hpGain = Math.round(hpGain * 1.4);
-    atkGain = Math.round(atkGain * 1.4);
-    syn += " [🍄발효×1.4]";
-  } else if (member.humanType === "kain" && food.cat === "pungent") {
-    atkGain += 7;
-    syn += " [🌶️ATK+7]";
-  } else if (member.humanType === "arin" && food.cat === "rich") {
-    defGain += 4;
-    syn += " [🛡️DEF+4]";
-  }
-  if (member.humanType === "bram") {
-    hpGain += 18;
-    syn += " [💥HP+18]";
+  const { after, hpGain, atkGain, defGain, spdGain, critGain, chefHeal, healMult, isPeak, syn } =
+    getFoodStatPlan(member, food);
+  if (chefHeal !== null) {
+    state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + chefHeal); });
   }
 
-  member.maxHp = Math.max(40, member.maxHp + hpGain);
+  member.maxHp = after.maxHp;
   member.hp = Math.max(1, Math.min(member.maxHp, member.hp));
 
   let healLog = "";
@@ -286,10 +319,10 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     healLog = ` [💚+${healAmt} 회복]`;
   }
 
-  member.atk = Math.max(6, member.atk + atkGain);
-  member.def = Math.max(0, member.def + defGain);
-  member.spd = +Math.max(0.55, Math.min(2.4, member.spd + spdGain)).toFixed(2);
-  member.crit = +Math.max(0, Math.min(0.85, (member.crit || 0.05) + critGain)).toFixed(3);
+  member.atk = after.atk;
+  member.def = after.def;
+  member.spd = after.spd;
+  member.crit = after.crit;
 
   member.foodHp = (member.foodHp || 0) + hpGain;
   member.foodAtk = (member.foodAtk || 0) + atkGain;
@@ -668,6 +701,8 @@ function renderBagTab() {
       const b = document.createElement("button");
       b.className = "feed-btn-sm";
       b.textContent = `🍽️ ${p.name} 먹이기 (포만 ${p.fullness}/${MAX_FULLNESS})`;
+      const quote = getRawRecipientQuote(p, sel);
+      if (quote) b.textContent += ` | 적용: ${quote}`;
       b.addEventListener("click", () => feedMember(p.id, sel.uid));
       box.appendChild(b);
     });
