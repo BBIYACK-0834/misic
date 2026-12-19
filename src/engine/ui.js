@@ -178,6 +178,53 @@ function sellItem(uid) {
   setLog(`💰 [${item.icon} ${item.name}]을(를) ${price}G에 판매했습니다!`);
 }
 
+function getFoodHpGain(member, food, foodMult) {
+  let gain = Math.round((food.hp || 0) * foodMult);
+  if ((member.humanType === "bardo" && food.cat === "umami") ||
+      (member.humanType === "mina" && food.isDish)) gain = Math.round(gain * 1.35);
+  else if (member.humanType === "serin" && food.cat === "ferment") gain = Math.round(gain * 1.4);
+  return gain + (member.humanType === "bram" ? 18 : 0);
+}
+
+function getFoodEffects(food, trait) {
+  const isPeak = isFermentPeak(food);
+  const peakMult = isPeak ? (food.isDish ? 1.6 : 1.8) : 1;
+  const fermentEnvMult = food.cat === "ferment" || food.isAgingDish ? 1 + (trait.fermentBonus || 0) : 1;
+  const healMult = trait.healMult || 1;
+  const recoveryPeak = food.isAgingDish && isPeak ? 1.6 : 1;
+  return {
+    isPeak, peakMult, fermentEnvMult, foodMult: peakMult * fermentEnvMult, healMult,
+    partyPct: (food.partyHealPct || 0) * healMult * recoveryPeak,
+    selfPct: (food.healPct || 0) * healMult * recoveryPeak,
+  };
+}
+
+function getMinaDishHeal(member, food, healMult) {
+  return member.humanType === "mina" && food.isDish ? Math.round(25 * healMult) : 0;
+}
+
+function getMealRecoveryAmount(maxHp, partyPct, selfPct) {
+  return partyPct > 0 ? Math.max(10, Math.round(maxHp * partyPct))
+    : selfPct > 0 ? Math.max(12, Math.round(maxHp * selfPct)) : 0;
+}
+
+function getPrepDishRecovery(food, member) {
+  if (state.phase !== "prep" || !food.isDish || food.isSpoiled || member.hp <= 0 ||
+      member.fullness + 2 > MAX_FULLNESS) return null;
+  const { foodMult, healMult, partyPct, selfPct } = getFoodEffects(food, getBiomeTrait());
+  const minaHeal = getMinaDishHeal(member, food, healMult);
+  if (!minaHeal && !partyPct && !selfPct) return null;
+  return state.party.filter((p) => p.hp > 0).map((p) => {
+    // Mina heals first against the old ceiling; the dish's own recovery follows the HP stat gain.
+    const isRecipient = p.id === member.id;
+    const maxHp = isRecipient ? Math.max(40, p.maxHp + getFoodHpGain(p, food, foodMult)) : p.maxHp;
+    const afterMina = Math.min(p.maxHp, p.hp + minaHeal);
+    const recovery = getMealRecoveryAmount(maxHp, partyPct, isRecipient ? selfPct : 0);
+    const afterHp = Math.min(maxHp, afterMina + recovery);
+    return { id: p.id, name: p.name.split(" ").pop(), restored: Math.max(0, afterHp - p.hp) };
+  });
+}
+
 function feedMember(memberId, foodUid = state.selectedBagUid) {
   if (!foodUid) return;
   const food = state.bag.find((x) => x.uid === foodUid);
@@ -225,13 +272,9 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   }
 
   const trait = getBiomeTrait();
-  const isPeak = isFermentPeak(food);
-  const peakMult = isPeak ? (food.isDish ? 1.6 : 1.8) : 1;
-  const fermentEnvMult = food.cat === "ferment" || food.isAgingDish ? 1 + (trait.fermentBonus || 0) : 1;
-  const foodMult = peakMult * fermentEnvMult;
-  const healMult = trait.healMult || 1;
+  const { isPeak, peakMult, fermentEnvMult, foodMult, healMult, partyPct, selfPct } = getFoodEffects(food, trait);
 
-  let hpGain = Math.round((food.hp || 0) * foodMult);
+  const hpGain = getFoodHpGain(member, food, foodMult);
   let atkGain = Math.round((food.atk || 0) * foodMult);
   let defGain = Math.round((food.def || 0) * foodMult);
   let spdGain = +((food.spdDelta || 0) * foodMult).toFixed(2);
@@ -240,17 +283,14 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   if (fermentEnvMult > 1) syn += ` [🍄포자발효+${Math.round((fermentEnvMult - 1) * 100)}%]`;
 
   if (member.humanType === "bardo" && food.cat === "umami") {
-    hpGain = Math.round(hpGain * 1.35);
     atkGain = Math.round(atkGain * 1.35);
     syn += " [🥩감칠맛×1.35]";
   } else if (member.humanType === "mina" && food.isDish) {
-    hpGain = Math.round(hpGain * 1.35);
     atkGain = Math.round(atkGain * 1.35);
-    const minaHeal = Math.round(25 * healMult);
+    const minaHeal = getMinaDishHeal(member, food, healMult);
     state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + minaHeal); });
     syn += ` [🍳셰프×1.35+파티힐+${minaHeal}]`;
   } else if (member.humanType === "serin" && food.cat === "ferment") {
-    hpGain = Math.round(hpGain * 1.4);
     atkGain = Math.round(atkGain * 1.4);
     syn += " [🍄발효×1.4]";
   } else if (member.humanType === "kain" && food.cat === "pungent") {
@@ -261,7 +301,6 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     syn += " [🛡️DEF+4]";
   }
   if (member.humanType === "bram") {
-    hpGain += 18;
     syn += " [💥HP+18]";
   }
 
@@ -270,17 +309,15 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
 
   let healLog = "";
   if (food.partyHealPct > 0) {
-    const effPct = food.partyHealPct * healMult * (food.isAgingDish && isPeak ? 1.6 : 1);
     state.party.forEach((p) => {
       if (p.hp <= 0) return;
-      const healAmt = Math.max(10, Math.round(p.maxHp * effPct));
+      const healAmt = getMealRecoveryAmount(p.maxHp, partyPct, 0);
       p.hp = Math.min(p.maxHp, p.hp + healAmt);
       state.floatTexts.push({ x: p.x, y: p.y - 54, text: `💚+${healAmt}`, color: "#69db7c", life: 1.0 });
     });
-    healLog = ` [💚파티 회복 +${Math.round(effPct * 100)}%]`;
+    healLog = ` [💚파티 회복 +${Math.round(partyPct * 100)}%]`;
   } else if (food.healPct > 0) {
-    const effPct = food.healPct * healMult * (food.isAgingDish && isPeak ? 1.6 : 1);
-    const healAmt = Math.max(12, Math.round(member.maxHp * effPct));
+    const healAmt = getMealRecoveryAmount(member.maxHp, 0, selfPct);
     member.hp = Math.min(member.maxHp, member.hp + healAmt);
     state.floatTexts.push({ x: member.x, y: member.y - 68, text: `💚+${healAmt}`, color: "#69db7c", life: 1.0 });
     healLog = ` [💚+${healAmt} 회복]`;
@@ -668,6 +705,13 @@ function renderBagTab() {
       const b = document.createElement("button");
       b.className = "feed-btn-sm";
       b.textContent = `🍽️ ${p.name} 먹이기 (포만 ${p.fullness}/${MAX_FULLNESS})`;
+      const recovery = getPrepDishRecovery(sel, p);
+      if (recovery) {
+        const positive = recovery.filter((q) => q.restored > 0);
+        b.textContent += positive.length
+          ? ` · 💚 ${positive.map((q) => `${q.name} +${q.restored}`).join(" · ")} HP`
+          : " · 즉시 HP 회복 없음";
+      }
       b.addEventListener("click", () => feedMember(p.id, sel.uid));
       box.appendChild(b);
     });
