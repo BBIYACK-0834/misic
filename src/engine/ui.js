@@ -517,6 +517,15 @@ function renderFormationControls() {
   });
 }
 
+function formatPartyCrit(unit) {
+  const base = unit.crit || 0.05;
+  const current = getCombatCritChance(unit);
+  const percent = (value) => Math.round(value * 1000) / 10;
+  const limited = current >= 0.9;
+  const detail = percent(base) !== percent(current) ? ` (기본 ${percent(base)}%${limited ? " · 상한" : ""})` : "";
+  return `CRIT ${percent(current)}%${detail}`;
+}
+
 function renderPartyTab() {
   const selFood = state.bag.find((x) => x.uid === state.selectedBagUid);
   el.partyGrid.innerHTML = "";
@@ -549,7 +558,7 @@ function renderPartyTab() {
       <div class="fullness-row"><span>위장</span><span>${"🍗".repeat(p.fullness)}${"▫️".repeat(MAX_FULLNESS - p.fullness)}</span></div>
       <div class="p-hp-bar"><div class="p-hp-fill" style="width:${hpPct}%"></div></div>
       <div class="p-stats"><span>${p.hp <= 0 ? `<strong style="color:#ff8787;">💀 전투 불능 (종료 시 영구 이탈)</strong>` : `HP ${p.hp}/${p.maxHp}`}</span><span>ATK ${p.atk} · DEF ${p.def}</span></div>
-      <div class="p-stats"><span>SPD ${p.spd}</span><span>CRIT ${Math.round((p.crit || 0.05) * 100)}%</span></div>
+      <div class="p-stats"><span>SPD ${p.spd}</span><span title="현재 지역과 활성 계승을 포함한 공격 치명타 확률">${formatPartyCrit(p)}</span></div>
       <div class="p-passives">${
         p.passives.length
           ? p.passives

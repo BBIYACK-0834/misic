@@ -572,6 +572,13 @@ function triggerAttackVisual(attacker, target, isParty, color, projColor, isHeav
   if (isHeavy) state.shake = Math.max(state.shake, 7);
 }
 
+function getCombatCritChance(unit, trait = getBiomeTrait()) {
+  let chance = (unit.crit || 0.05) + (trait.partyCrit || 0) + (unit.rangeType === "ranged" ? (trait.rangedCrit || 0) : 0);
+  if (hasPassive(unit, "leg_crit")) chance += 0.18;
+  if (hasPassive(unit, "res_storm")) chance += 0.25;
+  return Math.min(0.9, chance);
+}
+
 function partyAct(unit) {
   const trait = getBiomeTrait();
   const aliveEnemies = state.enemies.filter((e) => e.hp > 0);
@@ -625,12 +632,9 @@ function partyAct(unit) {
   }
   let prefix = "";
 
-  let critChance = (unit.crit || 0.05) + (trait.partyCrit || 0) + (unit.rangeType === "ranged" ? (trait.rangedCrit || 0) : 0);
-  if (hasPassive(unit, "leg_crit")) critChance += 0.18;
-  if (hasPassive(unit, "res_storm")) critChance += 0.25;
-
+  const critChance = getCombatCritChance(unit, trait);
   let isCrit = false;
-  if (Math.random() < Math.min(0.9, critChance)) {
+  if (Math.random() < critChance) {
     isCrit = true;
     const critMult = (hasPassive(unit, "res_storm") ? 2.4 : 1.8) + (trait.critMultBonus || 0);
     dmg = Math.round(dmg * critMult);
