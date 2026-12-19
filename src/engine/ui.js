@@ -674,6 +674,50 @@ function renderBagTab() {
   }
 }
 
+function getSameTasteStewPairs() {
+  const raws = state.bag.filter((x) => !x.isDish && !x.isSpoiled && x.qty > 0);
+  const pairs = [];
+  for (let i = 0; i < raws.length; i++) {
+    for (let j = i; j < raws.length; j++) {
+      const a = raws[i];
+      const b = raws[j];
+      if (a.cat === b.cat && (i !== j || a.qty >= 2) && getRecipeResult(a, b)?.name === GENERIC_STEW_NAME) {
+        pairs.push([a, b]);
+      }
+    }
+  }
+  return pairs;
+}
+
+function renderKnownSameTasteStew() {
+  if (!state.discoveredDishes.has(GENERIC_STEW_NAME)) return;
+  const pairs = state.cooksLeftThisStage > 0 ? getSameTasteStewPairs() : [];
+  const row = document.createElement(pairs.length ? "details" : "div");
+  row.className = "recipe-row";
+  if (pairs.length === 0) {
+    row.textContent = `🍲 ${GENERIC_STEW_NAME} · ${state.cooksLeftThisStage > 0 ? "같은 맛 재료 2개 필요" : "요리 횟수 소진"}`;
+  } else {
+    const heading = document.createElement("summary");
+    heading.textContent = `🍲 ${GENERIC_STEW_NAME} · 같은 맛 조합 ${pairs.length}개`;
+    row.appendChild(heading);
+    for (const [a, b] of pairs) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "recipe-row stew-pair-btn";
+      const label = (x) => `${x.name} (⏳${x.freshness})`;
+      button.textContent = `${getFreshnessQuality(a, b).label} · ${a.uid === b.uid ? `${label(a)} ×2` : `${label(a)} + ${label(b)}`}`;
+      button.addEventListener("click", () => {
+        if (state.cooksLeftThisStage <= 0 || !state.discoveredDishes.has(GENERIC_STEW_NAME) ||
+            !getSameTasteStewPairs().some(([x, y]) => x.uid === a.uid && y.uid === b.uid)) return;
+        state.potUids = [a.uid, b.uid];
+        renderCookTab();
+      });
+      row.appendChild(button);
+    }
+  }
+  el.recipeList.appendChild(row);
+}
+
 function renderCookTab() {
   el.potTitle.textContent = `🔥 구르메 냄비 (이번 스테이지 남은 요리: ${state.cooksLeftThisStage}회)`;
   const raws = state.bag.filter((x) => !x.isDish && !x.isSpoiled);
@@ -717,14 +761,14 @@ function renderCookTab() {
     }
     el.btnCookNow.disabled = false;
   } else {
-    el.potResultBox.textContent = "서로 다른 맛 태그의 생재료 2개를 넣어 새로운 증강 요리를 발견하세요!";
+    el.potResultBox.textContent = "생재료 2개를 넣으세요. 같은 맛 재료도 요리할 수 있습니다.";
     el.btnCookNow.disabled = true;
   }
 
   el.recipeList.innerHTML = "";
   const unlocked = TAG_RECIPES.filter((r) => state.discoveredDishes.has(r.name));
-  if (unlocked.length === 0) {
-    el.recipeList.innerHTML = `<div class="muted" style="padding:14px;text-align:center;">발견한 태그 요리가 아직 없습니다.</div>`;
+  if (unlocked.length === 0 && !state.discoveredDishes.has(GENERIC_STEW_NAME)) {
+    el.recipeList.innerHTML = `<div class="muted" style="padding:14px;text-align:center;">발견한 요리가 아직 없습니다.</div>`;
   } else {
     unlocked.forEach((r) => {
       const row = document.createElement("div");
@@ -742,6 +786,7 @@ function renderCookTab() {
       el.recipeList.appendChild(row);
     });
   }
+  renderKnownSameTasteStew();
 }
 
 function renderShopTab() {

@@ -574,6 +574,15 @@ body {
 .recipe-row .r-top { font-weight: 800; color: #fff; margin-bottom: 2px; }
 .recipe-row .r-need { color: #ffd8a8; font-size: 10px; }
 
+.stew-pair-btn {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  color: inherit;
+  text-align: left;
+  background: #241d39;
+}
+
 /* Biome Grid */
 .biome-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .biome-card { background: var(--slot-bg); border: 2px solid #383052; border-radius: 12px; padding: 12px; cursor: pointer; transition: transform 0.14s, border-color 0.14s; }
