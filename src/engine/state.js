@@ -176,6 +176,38 @@ function getSellPrice(item) {
   return Math.round(base * sellMult);
 }
 
+function isActiveReinforcement() {
+  return state.phase === "battle" && state.stage % 10 === 0 && state.subWave === 2;
+}
+
+function readReinforcementCheckpoint(save) {
+  const c = save.reinforcement;
+  if (!c || !Number.isInteger(save.stage) || save.stage < 10 || save.stage % 10 ||
+      c.stage !== save.stage || c.biomeId !== save.biomeId || c.mode !== save.mode) return null;
+  const validActor = (u) => u && Number.isFinite(u.hp) && Number.isFinite(u.x) &&
+    Number.isFinite(u.y) && Number.isFinite(u.atb);
+  if (!save.party.every(validActor) || !Array.isArray(c.enemies) || !c.enemies.length ||
+      !c.enemies.every(validActor) || !Array.isArray(c.groundDrops) ||
+      !c.groundDrops.every((drop) => drop && INGREDIENTS[drop.ingId] && Number.isFinite(drop.uid) &&
+        Number.isFinite(drop.x) && Number.isFinite(drop.y) && Number.isFinite(drop.groundY)) ||
+      !Number.isFinite(c.dropsThisStage) || !Number.isFinite(c.biomeTickClock)) return null;
+  return c;
+}
+
+function getReinforcementCheckpoint() {
+  if (!isActiveReinforcement()) return undefined;
+  return {
+    stage: state.stage,
+    biomeId: state.biomeId,
+    mode: state.mode,
+    enemies: state.enemies,
+    groundDrops: state.groundDrops.filter((d) => !d.collected),
+    dropsThisStage: state.dropsThisStage,
+    biomeTickClock: state.biomeTickClock,
+    battleStats: state.battleStats,
+  };
+}
+
 function saveRunState() {
   if (state.phase === "ended") {
     localStorage.removeItem(STORAGE_RUN_KEY);
@@ -200,6 +232,7 @@ function saveRunState() {
         bag: state.bag,
         uidCounter: state.uidCounter,
         fallenCount: state.fallenCount,
+        reinforcement: getReinforcementCheckpoint(),
       })
     );
   } catch (_) {}
@@ -230,6 +263,8 @@ function loadRunState() {
   });
   state.uidCounter = s.uidCounter || 100;
   state.fallenCount = s.fallenCount || 0;
+  const reinforcement = readReinforcementCheckpoint(s);
+  if (reinforcement) resumeReinforcement(reinforcement);
   return true;
 }
 

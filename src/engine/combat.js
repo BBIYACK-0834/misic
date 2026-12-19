@@ -32,6 +32,7 @@ function collectDrop(drop) {
     life: 1.0,
   });
   addIngredientToBag(drop.ingId, !!drop.isPrime);
+  if (isActiveReinforcement()) saveRunState();
 }
 
 function spawnHitSparks(x, y, color, count = 6) {
@@ -277,6 +278,29 @@ function enterPrepStage(stageNum) {
   }
 }
 
+function resumeReinforcement(saved) {
+  state.subWave = 2;
+  state.maxSubWaves = 2;
+  state.enemies = saved.enemies;
+  state.groundDrops = saved.groundDrops;
+  state.dropsThisStage = saved.dropsThisStage;
+  state.biomeTickClock = saved.biomeTickClock;
+  state.battleStats = saved.battleStats || {};
+  if (!state.party.some((p) => p.hp > 0)) {
+    state.phase = "ended";
+    showEndModal(false);
+    return;
+  }
+  state.phase = "battle";
+  el.prepMsg.textContent = `⚔️ ${state.stage}F 증원전 (2/2) 이어서 진행 중`;
+  el.btnStartBattle.disabled = true;
+  el.btnStartBattle.textContent = "⚔️ 전투 중...";
+  setLog(`💾 저장된 ${state.stage}F 2웨이브 전투를 이어서 시작합니다!`);
+  updateHud();
+  renderDeck();
+  renderDpsMeter();
+}
+
 function beginBattle() {
   if (state.phase !== "prep") return;
   state.phase = "battle";
@@ -425,6 +449,7 @@ function stepCombat(dt) {
       state.floatTexts.push({ x: 530, y: 110, text: `⚠️ 증원 출현! WAVE ${state.subWave}/${state.maxSubWaves}`, color: "#ff922b", life: 1.25 });
       setLog(`⚠️ 몬스터 증원! (${state.stage}F — WAVE ${state.subWave}/${state.maxSubWaves})`);
       updateHud();
+      if (isActiveReinforcement()) saveRunState();
       return;
     }
     state.party.forEach((p) => (p.isWalking = false));
