@@ -233,13 +233,19 @@ function loadRunState() {
   return true;
 }
 
+function getRecruitStartingStats(tpl) {
+  const filled = getCourseFilledCount();
+  return {
+    maxHp: Math.round(tpl.hp * (filled >= 8 ? 1.25 : 1)),
+    atk: Math.round(tpl.atk * (filled >= 2 ? 1.15 : 1)),
+    def: tpl.def,
+    spd: +(tpl.spd * (filled >= 8 ? 1.15 : 1)).toFixed(2),
+  };
+}
+
 function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25) {
   const tpl = HUNTER_POOL[id];
-  const filled = getCourseFilledCount();
-  const atkMult = filled >= 2 ? 1.15 : 1;
-  const hpMult = filled >= 8 ? 1.25 : 1;
-  const spdMult = filled >= 8 ? 1.15 : 1;
-  const maxHp = Math.round(tpl.hp * hpMult);
+  const startingStats = getRecruitStartingStats(tpl);
   const pos = cellToPos(gridCol, gridRow);
   return {
     ...tpl,
@@ -248,10 +254,8 @@ function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25) {
     paidCost,
     x: pos.x,
     y: pos.y,
-    hp: maxHp,
-    maxHp,
-    atk: Math.round(tpl.atk * atkMult),
-    spd: +(tpl.spd * spdMult).toFixed(2),
+    hp: startingStats.maxHp,
+    ...startingStats,
     crit: 0.05,
     hitCount: 0,
     foodHp: 0,

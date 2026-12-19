@@ -755,6 +755,7 @@ function renderShopTab() {
     const h = HUNTER_POOL[id];
     if (!h) return;
     const rLabel = h.rangeType === "melee" ? "근거리" : "원거리";
+    const startingStats = getRecruitStartingStats(h);
     const card = document.createElement("div");
     card.className = "shop-card";
     card.innerHTML = `
@@ -763,7 +764,9 @@ function renderShopTab() {
           <div class="p-portrait">${getHumanPortraitSVG(h.humanType)}</div>
           <div>
             <div class="p-name">${h.name}<span class="range-pill ${h.rangeType}">${rLabel}</span></div>
-            <div class="p-role">${h.role} · HP ${h.hp} / ATK ${h.atk}</div>
+            <div class="p-role">${h.role}</div>
+            <div class="p-role" title="풀코스 반영 · 계승과 지역 효과는 미포함">영입 기준 · HP ${startingStats.maxHp} / ATK ${startingStats.atk}</div>
+            <div class="p-role">DEF ${startingStats.def} / SPD ${startingStats.spd}</div>
           </div>
         </div>
         <div class="p-trait" style="margin-top:6px;">${h.synergyTitle}</div>
