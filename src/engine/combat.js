@@ -317,6 +317,7 @@ function beginBattle() {
   updateHud();
   renderDpsMeter();
   renderFormationControls();
+  renderPartyTab();
   setLog(`⚔️ ${state.stage}F 전투 개시!`);
 }
 
@@ -723,15 +724,10 @@ function partyAct(unit) {
   renderDpsMeter();
 }
 
-function enemyAct(enemy) {
-  const trait = getBiomeTrait();
-  const aliveParty = state.party.filter((p) => p.hp > 0);
-  if (aliveParty.length === 0) return;
-
-  const target = findClosestTarget(enemy, aliveParty);
+function getOrdinaryHitDamage(enemy, target, swing, trait = getBiomeTrait()) {
   const effEnemyAtk = Math.round(enemy.atk * (trait.allAtkMult || 1));
   const effDef = Math.max(0, target.def + (trait.allDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0));
-  let dmg = Math.max(3, effEnemyAtk - effDef + Math.floor(Math.random() * 4 - 2));
+  let dmg = Math.max(3, effEnemyAtk - effDef + swing);
   const fortifyStacks = getPassiveStacks(target, "aug_fortify");
   if (fortifyStacks > 0) dmg = Math.max(2, dmg - 2 * fortifyStacks);
   if (hasPassive(target, "res_fortress")) dmg = Math.max(2, Math.round(dmg * 0.65));
@@ -745,6 +741,16 @@ function enemyAct(enemy) {
         (target.gridCol === 1 ? (trait.frontDmgMult || 1) : 1)
     )
   );
+  return dmg;
+}
+
+function enemyAct(enemy) {
+  const trait = getBiomeTrait();
+  const aliveParty = state.party.filter((p) => p.hp > 0);
+  if (aliveParty.length === 0) return;
+
+  const target = findClosestTarget(enemy, aliveParty);
+  const dmg = getOrdinaryHitDamage(enemy, target, Math.floor(Math.random() * 4 - 2), trait);
 
   target.hp = Math.max(0, target.hp - dmg);
   target.hitFlash = 1;

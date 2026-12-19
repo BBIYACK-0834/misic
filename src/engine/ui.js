@@ -25,6 +25,7 @@ function selectFormationCell(c, r) {
         state.selectedHunterId = null;
         saveRunState();
         renderFormationControls();
+        renderPartyTab();
         return;
       }
     }
@@ -42,6 +43,7 @@ function selectFormationCell(c, r) {
       sfx.play("pickup");
       saveRunState();
       renderFormationControls();
+      renderPartyTab();
       setLog(`📍 ${sel.name}을(를) ${c === 1 ? "전열" : "후열"}로 이동했습니다!`);
     }
   }
@@ -517,6 +519,31 @@ function renderFormationControls() {
   });
 }
 
+function getPrepHitRanges(hunter) {
+  if (state.phase !== "prep" || hunter.hp <= 0) return [];
+  const trait = getBiomeTrait();
+  const ranges = new Map();
+  for (const enemy of state.enemies) {
+    if (enemy.hp <= 0) continue;
+    const type = enemy.rangeType === "melee" ? "근접" : "원거리";
+    const min = getOrdinaryHitDamage(enemy, hunter, -2, trait);
+    const max = getOrdinaryHitDamage(enemy, hunter, 1, trait);
+    const prev = ranges.get(type);
+    ranges.set(type, { type, min: prev ? Math.min(prev.min, min) : min, max: prev ? Math.max(prev.max, max) : max });
+  }
+  return Array.from(ranges.values());
+}
+
+function formatPrepHitRanges(hunter) {
+  const ranges = getPrepHitRanges(hunter);
+  if (!ranges.length) return "";
+  const parts = ranges.map(({ type, min, max }) => {
+    const text = `${type} ${min === max ? min : `${min}–${max}`}`;
+    return max >= hunter.hp ? `<strong style="color:#ff8787;">${text} (위험)</strong>` : text;
+  });
+  return `<div class="muted" title="현재 진형의 일반 공격 피해와 현재 HP를 비교합니다. 표적·출격 회복·환경 피해·증원은 제외합니다.">첫 웨이브 1회 피격: ${parts.join(" · ")}</div>`;
+}
+
 function renderPartyTab() {
   const selFood = state.bag.find((x) => x.uid === state.selectedBagUid);
   el.partyGrid.innerHTML = "";
@@ -550,6 +577,7 @@ function renderPartyTab() {
       <div class="p-hp-bar"><div class="p-hp-fill" style="width:${hpPct}%"></div></div>
       <div class="p-stats"><span>${p.hp <= 0 ? `<strong style="color:#ff8787;">💀 전투 불능 (종료 시 영구 이탈)</strong>` : `HP ${p.hp}/${p.maxHp}`}</span><span>ATK ${p.atk} · DEF ${p.def}</span></div>
       <div class="p-stats"><span>SPD ${p.spd}</span><span>CRIT ${Math.round((p.crit || 0.05) * 100)}%</span></div>
+      ${formatPrepHitRanges(p)}
       <div class="p-passives">${
         p.passives.length
           ? p.passives
