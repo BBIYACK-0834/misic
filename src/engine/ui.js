@@ -328,6 +328,21 @@ function buyHunter(hunterId) {
   setLog(`🤝 [${tpl.name}]을(를) ${cost}G에 영입했습니다! (${state.party.length}/${MAX_PARTY_SIZE}명)`);
 }
 
+function isCarryableLegacy(passive) {
+  return passive.id.startsWith("leg_") || passive.isPrismatic;
+}
+
+function getInheritanceTrainingLosses(hunter) {
+  return (hunter.passives || []).filter((passive) =>
+    !isCarryableLegacy(passive) && (passive.id.startsWith("aug_") || passive.id === "antibody")
+  ).map((passive) => {
+    if (passive.id === "antibody") return "독항체";
+    const recipe = TAG_RECIPES.find((r) => r.augment?.id === passive.id);
+    const stacks = Number.isFinite(passive.stacks) && passive.stacks > 0 ? passive.stacks : 1;
+    return `${recipe?.name || "요리 증강"} ×${stacks}`;
+  });
+}
+
 function openInheritModal(newHunterId) {
   const newTpl = HUNTER_POOL[newHunterId];
   const inheritCost = 20;
@@ -346,6 +361,7 @@ function openInheritModal(newHunterId) {
     const inhDef = Math.round((oldH.foodDef || 0) * 0.5);
     const legacy = HUNTER_POOL[oldH.id]?.legacy;
 
+    const trainingLosses = eligible ? getInheritanceTrainingLosses(oldH) : [];
     const card = document.createElement("div");
     card.className = `inherit-card${eligible ? "" : " locked"}`;
     card.innerHTML = `
@@ -358,6 +374,7 @@ function openInheritModal(newHunterId) {
         }
       </div>
       <div class="inh-legacy">${legacy ? legacy.label : "🧬 계승 능력"}</div>
+      ${trainingLosses.length ? `<div class="inh-loss">계승 후 사라짐: ${trainingLosses.join(" · ")}</div>` : ""}
     `;
     if (eligible) {
       card.addEventListener("click", () => executeInheritance(oldH.id, newHunterId, inheritCost));
@@ -394,7 +411,7 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
   freshNew.foodSpd = inhSpd;
   freshNew.foodCrit = inhCrit;
 
-  const carried = (oldH.passives || []).filter((p) => p.id.startsWith("leg_") || p.isPrismatic).slice(0, 3);
+  const carried = (oldH.passives || []).filter(isCarryableLegacy).slice(0, 3);
   carried.forEach((p) => freshNew.passives.push({ ...p }));
   if (legacy && !hasPassive(freshNew, legacy.id)) freshNew.passives.push({ ...legacy });
 
