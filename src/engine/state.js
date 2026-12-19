@@ -233,13 +233,16 @@ function loadRunState() {
   return true;
 }
 
-function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25) {
+function getHunterOpeningHp(tpl, hpTierMult = 1) {
+  return Math.round(tpl.hp * (getCourseFilledCount() >= 8 ? 1.25 : 1) * hpTierMult);
+}
+
+function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25, hpTierMult = 1) {
   const tpl = HUNTER_POOL[id];
   const filled = getCourseFilledCount();
   const atkMult = filled >= 2 ? 1.15 : 1;
-  const hpMult = filled >= 8 ? 1.25 : 1;
   const spdMult = filled >= 8 ? 1.15 : 1;
-  const maxHp = Math.round(tpl.hp * hpMult);
+  const maxHp = getHunterOpeningHp(tpl, hpTierMult);
   const pos = cellToPos(gridCol, gridRow);
   return {
     ...tpl,

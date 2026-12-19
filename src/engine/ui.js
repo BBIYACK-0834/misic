@@ -319,7 +319,7 @@ function buyHunter(hunterId) {
   state.gold -= cost;
   const tpl = HUNTER_POOL[hunterId];
   const cell = findEmptyGridCell(tpl.rangeType === "melee");
-  state.party.push(instantiateHunter(hunterId, cell.col, cell.row, cost));
+  state.party.push(instantiateHunter(hunterId, cell.col, cell.row, cost, getFloorTierMult()));
   state.shopCandidates = state.shopCandidates.filter((id) => id !== hunterId);
   sfx.play("cook");
   saveRunState();
@@ -763,7 +763,7 @@ function renderShopTab() {
           <div class="p-portrait">${getHumanPortraitSVG(h.humanType)}</div>
           <div>
             <div class="p-name">${h.name}<span class="range-pill ${h.rangeType}">${rLabel}</span></div>
-            <div class="p-role">${h.role} · HP ${h.hp} / ATK ${h.atk}</div>
+            <div class="p-role">${h.role} · 신규 HP ${getHunterOpeningHp(h, getFloorTierMult())} / ATK ${h.atk}</div>
           </div>
         </div>
         <div class="p-trait" style="margin-top:6px;">${h.synergyTitle}</div>
