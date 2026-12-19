@@ -143,3 +143,4 @@
 | FB-136 | OPEN | Balance | 다음 화상·독기까지 남은 시간과 위험 헌터 표시 | `dot/fb-136-hazard-pulse-warning` | [FB-136.md](FB-136.md) |
 | FB-137 | OPEN | Balance | 클래식 200층 보상을 도감에 표시하고 16/15 집계 수정 | `dot/fb-137-classic-trophy-codex` | [FB-137.md](FB-137.md) |
 | FB-138 | OPEN | Balance | 신규 ★ 야전 미식 전골 회복률 20%→25% | `dot/fb-138-emergency-stew-heal-floor` | [FB-138.md](FB-138.md) |
+| FB-139 | OPEN | Balance | 상점에서 풀코스 포함 신규 영입 능력치 비교 | `dot/fb-139-recruit-starting-stats` | [FB-139.md](FB-139.md) |
