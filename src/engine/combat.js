@@ -277,6 +277,15 @@ function enterPrepStage(stageNum) {
   }
 }
 
+// Use the visible formation rather than the order in which hunters were recruited.
+function comparePartyFormation(a, b) {
+  return b.gridCol - a.gridCol || a.gridRow - b.gridRow || a.id.localeCompare(b.id);
+}
+
+function getLivingPartyInFormationOrder() {
+  return state.party.filter((p) => p.hp > 0).sort(comparePartyFormation);
+}
+
 function beginBattle() {
   if (state.phase !== "prep") return;
   state.phase = "battle";
@@ -295,7 +304,7 @@ function beginBattle() {
   }
   const healMult = trait.healMult || 1;
   const hasAura = state.party.some((p) => hasPassive(p, "leg_aura") || hasPassive(p, "res_tycoon"));
-  state.party.forEach((p) => {
+  [...state.party].sort(comparePartyFormation).forEach((p) => {
     state.battleStats[p.id] = { dmg: 0, heal: 0 };
     if (hasAura && p.hp > 0) {
       const aHeal = Math.round(35 * healMult);
@@ -409,7 +418,7 @@ function moveUnitToward(unit, target, dt, allies) {
 
 function stepCombat(dt) {
   const trait = getBiomeTrait();
-  let aliveParty = state.party.filter((p) => p.hp > 0);
+  let aliveParty = getLivingPartyInFormationOrder();
   let aliveEnemies = state.enemies.filter((e) => e.hp > 0);
 
   if (aliveParty.length === 0) {
@@ -457,7 +466,7 @@ function stepCombat(dt) {
         state.floatTexts.push({ x: e.x, y: e.y - 46, text: `${hIcon}-${hd}`, color: hCol, life: 0.85 });
         checkMonsterDeath(e);
       });
-      aliveParty = state.party.filter((p) => p.hp > 0);
+      aliveParty = getLivingPartyInFormationOrder();
       aliveEnemies = state.enemies.filter((e) => e.hp > 0);
       renderPartyTab();
       if (aliveParty.length === 0) {
@@ -503,7 +512,7 @@ function stepCombat(dt) {
     }
   }
 
-  const remParty = state.party.filter((p) => p.hp > 0);
+  const remParty = getLivingPartyInFormationOrder();
   const remEnemies = state.enemies.filter((e) => e.hp > 0);
   if (remEnemies.length === 0 || remParty.length === 0) return;
 
@@ -575,7 +584,7 @@ function triggerAttackVisual(attacker, target, isParty, color, projColor, isHeav
 function partyAct(unit) {
   const trait = getBiomeTrait();
   const aliveEnemies = state.enemies.filter((e) => e.hp > 0);
-  const aliveParty = state.party.filter((p) => p.hp > 0);
+  const aliveParty = getLivingPartyInFormationOrder();
   if (aliveEnemies.length === 0) return;
 
   if (unit.humanType === "serin") {
@@ -725,7 +734,7 @@ function partyAct(unit) {
 
 function enemyAct(enemy) {
   const trait = getBiomeTrait();
-  const aliveParty = state.party.filter((p) => p.hp > 0);
+  const aliveParty = getLivingPartyInFormationOrder();
   if (aliveParty.length === 0) return;
 
   const target = findClosestTarget(enemy, aliveParty);
