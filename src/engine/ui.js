@@ -319,7 +319,12 @@ function buyHunter(hunterId) {
   state.gold -= cost;
   const tpl = HUNTER_POOL[hunterId];
   const cell = findEmptyGridCell(tpl.rangeType === "melee");
+  const isFirstRecruit = state.party.length === 1;
   state.party.push(instantiateHunter(hunterId, cell.col, cell.row, cost));
+  if (isFirstRecruit) {
+    state.firstRecruitCheckpointPassed = true;
+    updateFirstRecruitHoldMessage();
+  }
   state.shopCandidates = state.shopCandidates.filter((id) => id !== hunterId);
   sfx.play("cook");
   saveRunState();
@@ -891,7 +896,7 @@ el.btnMode.addEventListener("click", () => {
 el.btnAuto.addEventListener("click", () => {
   state.autoAdvance = !state.autoAdvance;
   updateHud();
-  if (state.autoAdvance && state.phase === "prep") beginBattle();
+  tryAutoStartWithRecruitCheck();
 });
 
 el.btnStartBattle.addEventListener("click", beginBattle);

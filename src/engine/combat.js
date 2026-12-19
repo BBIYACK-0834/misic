@@ -189,6 +189,8 @@ function startNewRun() {
   state.stage = 1;
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
+  state.firstRecruitCheckpointPassed = false;
+  state.autoFirstRecruitHold = false;
   state.fallenCount = 0;
   state.biomeTickClock = 0;
   state.cooksLeftThisStage = 1;
@@ -223,6 +225,7 @@ function startNewRun() {
 
 function enterPrepStage(stageNum) {
   state.stage = stageNum;
+  state.autoFirstRecruitHold = false;
 
   const isBiomeShift = stageNum > 1 && (stageNum - 1) % BIOME_SHIFT_INTERVAL === 0;
   if (isBiomeShift && !state.biomeTransitionDone.has(stageNum)) {
@@ -272,13 +275,53 @@ function enterPrepStage(stageNum) {
 
   if (state.autoAdvance && !isBossFloor && !isBiomeShift && state.bag.length < MAX_BAG_SLOTS) {
     setTimeout(() => {
-      if (state.phase === "prep" && state.autoAdvance) beginBattle();
+      tryAutoStartWithRecruitCheck();
     }, 350);
   }
 }
 
+function getAutoFirstRecruitCost() {
+  if (state.firstRecruitCheckpointPassed || state.party.length !== 1 || state.party[0].hp <= 0 ||
+      state.stage % 10 === 0 || (state.stage > 1 && (state.stage - 1) % BIOME_SHIFT_INTERVAL === 0) ||
+      state.bag.length >= MAX_BAG_SLOTS) return null;
+  const cost = getNextRecruitCost();
+  return cost !== null && state.gold >= cost &&
+    state.shopCandidates.some((id) => id !== state.party[0].id && HUNTER_POOL[id]) ? cost : null;
+}
+
+function updateFirstRecruitHoldMessage() {
+  if (!state.autoFirstRecruitHold) return;
+  el.prepMsg.textContent = !state.autoAdvance
+    ? "🛠️ 자동 진행을 껐습니다. 영입을 검토하거나 직접 출격하세요."
+    : state.firstRecruitCheckpointPassed
+      ? "🤝 첫 동료 영입 완료! 준비가 되면 전투를 시작하세요."
+      : `🏪 자동 출격 대기: 첫 동료 영입 (${RECRUIT_COSTS[1]}G)을 검토하거나 직접 출격하세요.`;
+}
+
+function tryAutoStartWithRecruitCheck() {
+  if (state.phase !== "prep") return;
+  if (state.autoFirstRecruitHold) {
+    updateFirstRecruitHoldMessage();
+    return;
+  }
+  if (!state.autoAdvance) return;
+  if (getAutoFirstRecruitCost() !== null) {
+    state.autoFirstRecruitHold = true;
+    updateFirstRecruitHoldMessage();
+    return;
+  }
+  beginBattle();
+}
+
 function beginBattle() {
   if (state.phase !== "prep") return;
+  if (state.autoFirstRecruitHold) {
+    state.autoFirstRecruitHold = false;
+    if (!state.firstRecruitCheckpointPassed) {
+      state.firstRecruitCheckpointPassed = true;
+      saveRunState();
+    }
+  }
   state.phase = "battle";
   state.selectedHunterId = null;
   el.prepMsg.textContent = `⚔️ ${state.stage}F 실시간 자동전투 진행 중! 바닥 드랍 식재료를 클릭/마우스오버로 회수하세요.`;
