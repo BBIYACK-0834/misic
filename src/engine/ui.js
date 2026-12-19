@@ -168,9 +168,7 @@ function sellItem(uid) {
   const price = getSellPrice(item);
   consumeOneFromStack(uid);
   state.gold += price;
-  if (!state.bag.some((x) => x.uid === state.selectedBagUid)) {
-    state.selectedBagUid = state.bag.length ? state.bag[0].uid : null;
-  }
+  reconcileBagSelection();
   sfx.play("coin");
   saveRunState();
   updateHud();
@@ -218,7 +216,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
       state.floatTexts.push({ x: member.x, y: member.y - 54, text: `🤢 배탈! -${loss}`, color: "#ff6b6b", life: 1.2 });
       setLog(`🤢 ${member.name} 배탈! (HP -${loss}, 다음 전투 공속 저하)`);
     }
-    if (!state.bag.some((x) => x.uid === state.selectedBagUid)) state.selectedBagUid = state.bag.length ? state.bag[0].uid : null;
+    reconcileBagSelection();
     saveRunState();
     renderDeck();
     return;
@@ -303,7 +301,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   }
 
   consumeOneFromStack(foodUid);
-  if (!state.bag.some((x) => x.uid === state.selectedBagUid)) state.selectedBagUid = state.bag.length ? state.bag[0].uid : null;
+  reconcileBagSelection();
 
   sfx.play("eat");
   member.recoil = 1;

@@ -340,7 +340,15 @@ function getStackKey(item) {
     : `raw|${item.baseId}|${item.freshness}|${item.tierLv || 1}|${item.isPrime ? "P" : "N"}`;
 }
 
+function reconcileBagSelection() {
+  if (state.bag.some((item) => item.uid === state.selectedBagUid)) return;
+  // Party cards feed the selected item, so an automatic fallback must not arm a curse.
+  const first = state.bag[0];
+  state.selectedBagUid = first && !first.isSpoiled ? first.uid : null;
+}
+
 function convertToSpoiled(item) {
+  if (!item.isSpoiled && item.uid === state.selectedBagUid) state.selectedBagUid = null;
   item.isSpoiled = true;
   item.freshness = 0;
   item.icon = "🤢";
@@ -361,9 +369,7 @@ function normalizeBagStacks() {
     }
   }
   state.bag = merged;
-  if (!state.bag.some((x) => x.uid === state.selectedBagUid)) {
-    state.selectedBagUid = state.bag.length ? state.bag[0].uid : null;
-  }
+  reconcileBagSelection();
 }
 
 function getFloorTierMult(floor = state.stage) {
