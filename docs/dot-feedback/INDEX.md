@@ -152,3 +152,4 @@
 | FB-145 | OPEN | Balance | 무덤 독가스 실패 피해를 현재 HP 기준으로 완화 | `dot/fb-145-tomb-current-hp` | [FB-145.md](FB-145.md) |
 | FB-146 | OPEN | Balance | 발견한 요리의 완성품 능력치를 조리 전에 표시 | `dot/fb-146-cook-stat-quote` | [FB-146.md](FB-146.md) |
 | FB-147 | OPEN | Balance | 11층 이후 유료 영입 시작 체력에 층 배율 적용 | `dot/fb-147-paid-recruit-hp` | [FB-147.md](FB-147.md) |
+| FB-148 | OPEN | Balance | 보스 자동 회복 상한을 격파 순간 최대 HP로 고정 | `dot/fb-148-boss-recovery-ceiling` | [FB-148.md](FB-148.md) |
