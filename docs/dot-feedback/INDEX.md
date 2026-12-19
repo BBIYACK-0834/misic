@@ -138,3 +138,4 @@
 | FB-131 | OPEN | Balance | 계승 전 사라지는 요리 증강과 독항체 표시 | `dot/fb-131-inheritance-training-loss` | [FB-131.md](FB-131.md) |
 | FB-132 | OPEN | Balance | 브람의 두 번째 직접 타격도 숙성 흡혈에 반영 | `dot/fb-132-bram-direct-leech` | [FB-132.md](FB-132.md) |
 | FB-133 | OPEN | Balance | 소비한 재료의 냄비 예약만 자동 해제 | `dot/fb-133-sync-cooking-reservations` | [FB-133.md](FB-133.md) |
+| FB-134 | OPEN | Balance | 폭포에서 현지 재료 두 종류를 확정 채집하는 선택 추가 | `dot/fb-134-waterfall-native-pair` | [FB-134.md](FB-134.md) |
