@@ -106,7 +106,7 @@ const SURVIVAL_EVENTS = [
     choices: [
       {
         title: "깊숙이 도굴하기! (성공 60%)",
-        sub: "성공: +30G & 희귀 식재료 2개 / 실패: 독가스 (HP -25%)",
+        sub: "성공: +30G & 희귀 식재료 2개 / 실패: 독가스 (현재 HP -25%)",
         run: () => {
           if (Math.random() < 0.6) {
             state.gold += 30;
@@ -118,9 +118,9 @@ const SURVIVAL_EVENTS = [
             sfx.play("cook");
             return `💎 도굴 대성공! +30G & [${INGREDIENTS[k1].name}], [${INGREDIENTS[k2].name}] 획득!`;
           }
-          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.25))));
+          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.hp * 0.25))));
           sfx.play("rot");
-          return "☠️ 독가스 함정 발동! 파티 HP -25%!";
+          return "☠️ 독가스 함정 발동! 파티 현재 HP -25%!";
         },
       },
       {
