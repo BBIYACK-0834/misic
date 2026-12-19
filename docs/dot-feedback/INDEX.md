@@ -144,3 +144,4 @@
 | FB-137 | OPEN | Balance | 클래식 200층 보상을 도감에 표시하고 16/15 집계 수정 | `dot/fb-137-classic-trophy-codex` | [FB-137.md](FB-137.md) |
 | FB-138 | OPEN | Balance | 신규 ★ 야전 미식 전골 회복률 20%→25% | `dot/fb-138-emergency-stew-heal-floor` | [FB-138.md](FB-138.md) |
 | FB-139 | OPEN | Balance | 상점에서 풀코스 포함 신규 영입 능력치 비교 | `dot/fb-139-recruit-starting-stats` | [FB-139.md](FB-139.md) |
+| FB-140 | OPEN | Balance | 자연 노화 후 예상 판매가와 부패 위험 표시 | `dot/fb-140-next-camp-sales` | [FB-140.md](FB-140.md) |
