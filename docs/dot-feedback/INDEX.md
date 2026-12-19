@@ -153,3 +153,4 @@
 | FB-146 | OPEN | Balance | 발견한 요리의 완성품 능력치를 조리 전에 표시 | `dot/fb-146-cook-stat-quote` | [FB-146.md](FB-146.md) |
 | FB-147 | OPEN | Balance | 11층 이후 유료 영입 시작 체력에 층 배율 적용 | `dot/fb-147-paid-recruit-hp` | [FB-147.md](FB-147.md) |
 | FB-148 | OPEN | Balance | 보스 자동 회복 상한을 격파 순간 최대 HP로 고정 | `dot/fb-148-boss-recovery-ceiling` | [FB-148.md](FB-148.md) |
+| FB-149 | OPEN | Balance | 생재료 급여 전 헌터별 실제 적용 능력치 표시 | `dot/fb-149-raw-recipient-preview` | [FB-149.md](FB-149.md) |
