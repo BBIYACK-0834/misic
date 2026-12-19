@@ -141,3 +141,4 @@
 | FB-134 | OPEN | Balance | 폭포에서 현지 재료 두 종류를 확정 채집하는 선택 추가 | `dot/fb-134-waterfall-native-pair` | [FB-134.md](FB-134.md) |
 | FB-135 | OPEN | Balance | 상한 음식은 직접 선택했을 때만 급여 | `dot/fb-135-explicit-spoiled-feeding` | [FB-135.md](FB-135.md) |
 | FB-136 | OPEN | Balance | 다음 화상·독기까지 남은 시간과 위험 헌터 표시 | `dot/fb-136-hazard-pulse-warning` | [FB-136.md](FB-136.md) |
+| FB-137 | OPEN | Balance | 클래식 200층 보상을 도감에 표시하고 16/15 집계 수정 | `dot/fb-137-classic-trophy-codex` | [FB-137.md](FB-137.md) |
