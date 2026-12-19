@@ -148,3 +148,4 @@
 | FB-141 | OPEN | Balance | 20G 계승 전에 잃는 능력과 공명 표시 | `dot/fb-141-inheritance-lineage-loss` | [FB-141.md](FB-141.md) |
 | FB-142 | OPEN | Balance | 타격 입자 난수를 분리해 동일 시드의 전투·드랍 유지 | `dot/fb-142-isolate-hit-spark-rng` | [FB-142.md](FB-142.md) |
 | FB-143 | OPEN | Balance | 마르코 정찰 카드에 첫 전투 적 규모와 능력치 표시 | `dot/fb-143-marco-encounter-preview` | [FB-143.md](FB-143.md) |
+| FB-144 | OPEN | Balance | 영입 순서 대신 진형으로 아군 동시 행동·동률 처리 | `dot/fb-144-formation-initiative` | [FB-144.md](FB-144.md) |
