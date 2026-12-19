@@ -407,6 +407,19 @@ function moveUnitToward(unit, target, dt, allies) {
   unit.walkPhase += dt * 13 * state.speed;
 }
 
+const ACTION_GAUGE_PER_GAME_SECOND = 56;
+
+function getPartyStationaryCharge(unit, baseCharge, trait = getBiomeTrait()) {
+  const swift = hasPassive(unit, "leg_swift") ? 1.25 : 1;
+  const stormSpd = hasPassive(unit, "res_storm") ? 1.35 : 1;
+  const hasteStacks = getPassiveStacks(unit, "aug_haste");
+  const hasteMult = hasteStacks > 0 ? 1 + Math.min(5, unit.hitCount || 0) * 0.03 * hasteStacks : 1;
+  const globalSpdMult = trait.allSpdMult || 1;
+  const rangedSpd = unit.rangeType === "ranged" ? (trait.rangedSpdMult || 1) : 1;
+  const slow = unit.upsetStomach ? 0.72 : 1;
+  return baseCharge * unit.spd * swift * stormSpd * hasteMult * globalSpdMult * rangedSpd * slow;
+}
+
 function stepCombat(dt) {
   const trait = getBiomeTrait();
   let aliveParty = state.party.filter((p) => p.hp > 0);
@@ -469,7 +482,7 @@ function stepCombat(dt) {
     }
   }
 
-  const rate = 56 * state.speed * dt;
+  const rate = ACTION_GAUGE_PER_GAME_SECOND * state.speed * dt;
   const globalSpdMult = trait.allSpdMult || 1;
 
   for (const p of aliveParty) {
@@ -489,13 +502,7 @@ function stepCombat(dt) {
       p.atb = Math.min(92, p.atb + rate * 0.5);
     } else {
       p.isWalking = false;
-      const swift = hasPassive(p, "leg_swift") ? 1.25 : 1;
-      const stormSpd = hasPassive(p, "res_storm") ? 1.35 : 1;
-      const hasteStacks = getPassiveStacks(p, "aug_haste");
-      const hasteMult = hasteStacks > 0 ? 1 + Math.min(5, p.hitCount || 0) * 0.03 * hasteStacks : 1;
-      const rangedSpd = p.rangeType === "ranged" ? (trait.rangedSpdMult || 1) : 1;
-      const slow = p.upsetStomach ? 0.72 : 1;
-      p.atb += rate * p.spd * swift * stormSpd * hasteMult * globalSpdMult * rangedSpd * slow;
+      p.atb += getPartyStationaryCharge(p, rate, trait);
       if (p.atb >= 100) {
         p.atb = 0;
         partyAct(p);

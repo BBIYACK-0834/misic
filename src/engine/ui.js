@@ -550,6 +550,7 @@ function renderPartyTab() {
       <div class="p-hp-bar"><div class="p-hp-fill" style="width:${hpPct}%"></div></div>
       <div class="p-stats"><span>${p.hp <= 0 ? `<strong style="color:#ff8787;">💀 전투 불능 (종료 시 영구 이탈)</strong>` : `HP ${p.hp}/${p.maxHp}`}</span><span>ATK ${p.atk} · DEF ${p.def}</span></div>
       <div class="p-stats"><span>SPD ${p.spd}</span><span>CRIT ${Math.round((p.crit || 0.05) * 100)}%</span></div>
+      ${p.hp > 0 ? `<div class="p-stats"><span title="이동 없이 공격 또는 치유할 때의 게임 시간 기준 충전량입니다. 이동 중 충전·초기 게이지·프레임 처리와는 별개입니다.">행동 충전 ${getPartyStationaryCharge(p, ACTION_GAUGE_PER_GAME_SECOND).toFixed(1)}%/초</span></div>` : ""}
       <div class="p-passives">${
         p.passives.length
           ? p.passives
