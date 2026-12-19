@@ -158,3 +158,4 @@
 | FB-151 | OPEN | Balance | 출격 전 첫 웨이브 피격 범위와 한 방 위험 표시 | `dot/fb-151-prep-hit-forecast` | [FB-151.md](FB-151.md) |
 | FB-152 | OPEN | Balance | 보스 증원전 새로고침 시 저장된 2웨이브에서 재개 | `dot/fb-152-reinforcement-resume` | [FB-152.md](FB-152.md) |
 | FB-153 | OPEN | Balance | 전투 미터에 음식으로 실제 회복한 HP 별도 합산 | `dot/fb-153-combat-food-healing-meter` | [FB-153.md](FB-153.md) |
+| FB-154 | OPEN | Balance | 20G 계승 전 후보별 후계자 능력치 비교 | `dot/fb-154-inheritance-outcome-preview` | [FB-154.md](FB-154.md) |
