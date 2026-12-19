@@ -163,3 +163,4 @@
 | FB-156 | OPEN | Balance | 출격 전 조리 음식의 헌터별 실제 회복량 표시 | `dot/fb-156-prep-meal-recovery` | [FB-156.md](FB-156.md) |
 | FB-157 | OPEN | Balance | 첫 25G 동료 영입 기회에 자동 출격 한 번 대기 | `dot/fb-157-auto-first-recruit` | [FB-157.md](FB-157.md) |
 | FB-158 | OPEN | Balance | 초신성 파동에 주 타격 화염 피해 포함 표기 | `dot/fb-158-nova-wave-label` | [FB-158.md](FB-158.md) |
+| FB-159 | OPEN | Balance | 1인 파티에 근거리·원거리 영입 선택지 보장 | `dot/fb-159-solo-mixed-recruit-offers` | [FB-159.md](FB-159.md) |
