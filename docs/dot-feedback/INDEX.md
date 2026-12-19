@@ -137,3 +137,4 @@
 | FB-130 | OPEN | Balance | 파티 카드에 실전 치명타 확률과 상한 표시 | `dot/fb-130-effective-crit-chance` | [FB-130.md](FB-130.md) |
 | FB-131 | OPEN | Balance | 계승 전 사라지는 요리 증강과 독항체 표시 | `dot/fb-131-inheritance-training-loss` | [FB-131.md](FB-131.md) |
 | FB-132 | OPEN | Balance | 브람의 두 번째 직접 타격도 숙성 흡혈에 반영 | `dot/fb-132-bram-direct-leech` | [FB-132.md](FB-132.md) |
+| FB-133 | OPEN | Balance | 소비한 재료의 냄비 예약만 자동 해제 | `dot/fb-133-sync-cooking-reservations` | [FB-133.md](FB-133.md) |
