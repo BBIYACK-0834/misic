@@ -133,6 +133,26 @@ function addToPot(uid) {
   renderCookTab();
 }
 
+function getCookTierMult(a, b) {
+  const tiers = (a.tierLv || 1) + (b.tierLv || 1);
+  return tiers > 2 ? 1 + (tiers - 2) * 0.18 : 1;
+}
+
+function getCookStatQuote(a, b, recipe, quality) {
+  if (a.isDish || b.isDish || a.isSpoiled || b.isSpoiled || (a.uid === b.uid && a.qty < 2)) return "";
+  const tierMult = getCookTierMult(a, b);
+  const batch = getDishBatchSpec(recipe, quality.mult, quality.label, tierMult);
+  const stored = findDishBatchStack(batch);
+  const stats = stored || getCookedDishStats(recipe, quality.mult, tierMult);
+  const sign = (value) => value > 0 ? `+${value}` : String(value);
+  const statLine = [
+    `최대HP ${sign(stats.hp || 0)}`, `ATK ${sign(stats.atk || 0)}`, `DEF ${sign(stats.def || 0)}`,
+    `공속 ${sign(stats.spdDelta || 0)}`, `치명 ${sign(Number(((stats.critDelta || 0) * 100).toFixed(1)))}%p`,
+  ].join(" · ");
+  const stackLabel = stored ? " · 기존 묶음에서 먼저 먹는 1개 기준" : "";
+  return `<br><span class="cook-stat-quote">📊 조리 후 기본 증가량: ${statLine}<br>숙성·지역·헌터 시너지와 능력치 상하한 적용 전${stackLabel}</span>`;
+}
+
 function cookNow() {
   if (state.cooksLeftThisStage <= 0) return;
   const [u0, u1] = state.potUids;
@@ -144,7 +164,7 @@ function cookNow() {
 
   const recipe = getRecipeResult(a, b);
   const q = getFreshnessQuality(a, b);
-  const tierMult = (a.tierLv || 1) + (b.tierLv || 1) > 2 ? 1 + ((a.tierLv || 1) + (b.tierLv || 1) - 2) * 0.18 : 1;
+  const tierMult = getCookTierMult(a, b);
 
   consumeOneFromStack(u0);
   consumeOneFromStack(u1);
@@ -711,7 +731,7 @@ function renderCookTab() {
     const res = getRecipeResult(a, b);
     const q = getFreshnessQuality(a, b);
     if (state.discoveredDishes.has(res.name)) {
-      el.potResultBox.innerHTML = `<strong>${res.icon} ${q.label} ${res.name}</strong><br>${res.desc}`;
+      el.potResultBox.innerHTML = `<strong>${res.icon} ${q.label} ${res.name}</strong><br>기본 레시피: ${res.desc}${getCookStatQuote(a, b, res, q)}`;
     } else {
       el.potResultBox.innerHTML = `<strong>❓ 미지의 요리 (${q.label} ???)</strong><br>아직 도감에 없는 맛 태그 조합입니다!`;
     }

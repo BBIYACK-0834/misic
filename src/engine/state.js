@@ -431,23 +431,38 @@ function addIngredientToBag(ingId, isPrime = false) {
   renderDeck();
 }
 
-function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
+function getDishBatchSpec(recipe, qualityMult, qualityLabel, tierMult = 1) {
   const sellPrice = Math.round((recipe.basePrice || 34) * qualityMult * tierMult);
-  const fullName = `${qualityLabel} ${recipe.name}`.trim();
+  const name = `${qualityLabel} ${recipe.name}`.trim();
   const isPermanent = recipe.shelfLife == null;
   const hasNav = state.party.some((p) => p.humanType === "marco");
   const freshness = isPermanent ? 99 : recipe.shelfLife + (hasNav ? 1 : 0);
   const isAgingDish = recipe.preserveType === "aging";
   const preserveType = recipe.preserveType || (isPermanent ? "permanent" : "warm");
+  return { isDish: true, name, isPermanent, freshness, isAgingDish, preserveType, sellPrice };
+}
 
-  const existing = state.bag.find(
-    (x) =>
-      x.isDish &&
-      !x.isSpoiled &&
-      x.name === fullName &&
-      !!x.isPermanent === isPermanent &&
-      x.freshness === freshness
+function findDishBatchStack(batch) {
+  return state.bag.find((x) =>
+    x.isDish && !x.isSpoiled &&
+    x.name === batch.name && !!x.isPermanent === batch.isPermanent && x.freshness === batch.freshness
   );
+}
+
+function getCookedDishStats(recipe, qualityMult, tierMult) {
+  return {
+    hp: Math.round((recipe.hp || 0) * qualityMult * tierMult),
+    atk: Math.round((recipe.atk || 0) * qualityMult * tierMult),
+    def: Math.round((recipe.def || 0) * qualityMult * tierMult),
+    spdDelta: +((recipe.spdDelta || 0) * qualityMult).toFixed(2),
+    critDelta: +((recipe.critDelta || 0) * qualityMult).toFixed(3),
+  };
+}
+
+function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
+  const batch = getDishBatchSpec(recipe, qualityMult, qualityLabel, tierMult);
+  const { name: fullName, isPermanent, freshness, isAgingDish, preserveType, sellPrice } = batch;
+  const existing = findDishBatchStack(batch);
   if (existing) {
     existing.qty += 1;
     return existing.uid;
@@ -474,11 +489,7 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
     baseDishName: recipe.name,
     qualityLabel,
     icon: recipe.icon,
-    hp: Math.round((recipe.hp || 0) * qualityMult * tierMult),
-    atk: Math.round((recipe.atk || 0) * qualityMult * tierMult),
-    def: Math.round((recipe.def || 0) * qualityMult * tierMult),
-    spdDelta: +((recipe.spdDelta || 0) * qualityMult).toFixed(2),
-    critDelta: +((recipe.critDelta || 0) * qualityMult).toFixed(3),
+    ...getCookedDishStats(recipe, qualityMult, tierMult),
     healPct,
     partyHealPct,
     sellPrice,
