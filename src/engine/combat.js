@@ -71,12 +71,19 @@ function recordBiomeHistory(prevBiomeId) {
   state.recentBiomes = next;
 }
 
+function getEnemyFloorScale(stageNum) {
+  return stageNum <= 3
+    ? 0.65 + (stageNum - 1) * 0.14
+    : (1 + (stageNum - 1) * 0.12) * Math.pow(1.012, Math.max(0, stageNum - 10));
+}
+
+function getOrdinaryEnemyCount(stageNum, subWave) {
+  return Math.min(6, 2 + Math.floor(stageNum / 6) + (subWave > 1 ? 1 : 0));
+}
+
 function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
-  const scale =
-    stageNum <= 3
-      ? 0.65 + (stageNum - 1) * 0.14
-      : (1 + (stageNum - 1) * 0.12) * Math.pow(1.012, Math.max(0, stageNum - 10));
+  const scale = getEnemyFloorScale(stageNum);
 
   const isBossFloor = stageNum % 10 === 0;
   const isMajorBoss = stageNum % 50 === 0;
@@ -140,7 +147,7 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
     return list;
   }
 
-  const count = Math.min(6, 2 + Math.floor(stageNum / 6) + (subWave > 1 ? 1 : 0));
+  const count = getOrdinaryEnemyCount(stageNum, subWave);
   const list = [];
   for (let i = 0; i < count; i++) {
     const tpl =
@@ -320,10 +327,24 @@ function beginBattle() {
   setLog(`⚔️ ${state.stage}F 전투 개시!`);
 }
 
+function getScoutEncounterPreview(biome, floor) {
+  const count = getOrdinaryEnemyCount(floor, 1);
+  const scale = getEnemyFloorScale(floor);
+  const shown = biome.monsters.slice(0, 2).map((monster) => ({
+    range: monster.rangeType === "melee" ? "근" : "원",
+    hp: Math.round(monster.hp * scale),
+    atk: Math.round(monster.atk * scale),
+  }));
+  return { count, shown, random: count - shown.length };
+}
+
 function openBiomeChoiceModal(options) {
   state.phase = "biomeChoice";
   el.biomeChoiceCards.innerHTML = "";
   options.forEach((b) => {
+    const preview = getScoutEncounterPreview(b, state.stage);
+    const opening = preview.shown.map(({ range, hp, atk }) => `[${range}] HP ${hp} / ATK ${atk}`).join(" · ");
+    const random = preview.random ? ` · 추가 ${preview.random}마리 종류 무작위` : "";
     const card = document.createElement("div");
     card.className = "biome-choice-card";
     card.innerHTML = `
@@ -331,6 +352,9 @@ function openBiomeChoiceModal(options) {
       ${b.trait ? `<div class="bc-trait">${b.trait.label}: ${b.trait.desc}</div>` : ""}
       <div class="bc-desc">${b.desc}</div>
       <div class="bc-drops">${b.dropsText}</div>
+      <div class="bc-drops bc-threat"><strong>${state.stage}F 첫 전투 · ${preview.count}마리</strong><br>
+        ${opening}${random}<br><small>확정 첫 두 마리 · 지형·방어 적용 전 기본 ATK</small>
+      </div>
       <div class="bc-btn">이 사냥터로 출발 ▶</div>
     `;
     card.addEventListener("click", () => {
