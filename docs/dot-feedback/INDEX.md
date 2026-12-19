@@ -135,3 +135,4 @@
 | FB-128 | OPEN | Balance | 폭염 선택별 부패·숙성·즉시 판매액 표시 | `dot/fb-128-heatwave-food-forecast` | [FB-128.md](FB-128.md) |
 | FB-129 | OPEN | Balance | 보스 2웨이브의 호위 구성과 기본 공격력 표시 | `dot/fb-129-final-wave-threat` | [FB-129.md](FB-129.md) |
 | FB-130 | OPEN | Balance | 파티 카드에 실전 치명타 확률과 상한 표시 | `dot/fb-130-effective-crit-chance` | [FB-130.md](FB-130.md) |
+| FB-131 | OPEN | Balance | 계승 전 사라지는 요리 증강과 독항체 표시 | `dot/fb-131-inheritance-training-loss` | [FB-131.md](FB-131.md) |
