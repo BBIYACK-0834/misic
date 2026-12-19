@@ -161,3 +161,4 @@
 | FB-154 | OPEN | Balance | 20G 계승 전 후보별 후계자 능력치 비교 | `dot/fb-154-inheritance-outcome-preview` | [FB-154.md](FB-154.md) |
 | FB-155 | OPEN | Balance | 발견한 응급 전골의 같은 맛 조합 표시 | `dot/fb-155-known-same-taste-stew` | [FB-155.md](FB-155.md) |
 | FB-156 | OPEN | Balance | 출격 전 조리 음식의 헌터별 실제 회복량 표시 | `dot/fb-156-prep-meal-recovery` | [FB-156.md](FB-156.md) |
+| FB-157 | OPEN | Balance | 첫 25G 동료 영입 기회에 자동 출격 한 번 대기 | `dot/fb-157-auto-first-recruit` | [FB-157.md](FB-157.md) |
