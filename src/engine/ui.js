@@ -525,10 +525,17 @@ function renderPartyTab() {
     const p = state.party[i];
     if (!p) {
       const cost = RECRUIT_COSTS[i] || 100;
-      const diff = cost - state.gold;
+      const laterInPrep = state.phase === "prep" && i > state.party.length;
+      const minimumBudget = laterInPrep
+        ? RECRUIT_COSTS.slice(state.party.length, i + 1).reduce((sum, fee) => sum + fee, 0)
+        : cost;
+      const shortage = minimumBudget - state.gold;
+      const note = laterInPrep
+        ? `최소 누적 ${minimumBudget}G · ${shortage > 0 ? `${shortage}G 부족` : "앞 슬롯부터 영입"}`
+        : shortage <= 0 ? "✨ 영입 가능 → 상점" : `${shortage}G 부족 · 상점 보기`;
       const empty = document.createElement("div");
-      empty.className = `party-card empty-slot${diff <= 0 ? " affordable" : ""}`;
-      empty.innerHTML = `<strong>🔒 슬롯 ${i + 1} (${cost}G)</strong><span>${diff <= 0 ? "✨ 영입 가능 → 상점" : `${diff}G 부족 · 상점 보기`}</span>`;
+      empty.className = `party-card empty-slot${!laterInPrep && shortage <= 0 ? " affordable" : ""}`;
+      empty.innerHTML = `<strong>🔒 슬롯 ${i + 1} (${cost}G)</strong><span>${note}</span>`;
       empty.addEventListener("click", () => switchTab("shop"));
       el.partyGrid.appendChild(empty);
       continue;
