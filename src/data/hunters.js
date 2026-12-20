@@ -70,7 +70,7 @@ const HUNTER_POOL = {
     spd: 1.08,
     synergyTitle: "🍄 발효 숙성가",
     synergyDesc: "아군 회복 스킬! [발효] 재료 섭취 시 효과 1.4배!",
-    legacy: { id: "leg_aura", label: "🧬 계승: 활력 향기(전투 시작 파티 HP+35)" },
+    legacy: { id: "leg_aura", label: "🧬 계승: 활력 향기(전투 시작 파티 HP+35 × 식재료 층 배율)" },
   },
   kain: {
     id: "kain",

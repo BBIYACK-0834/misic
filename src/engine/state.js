@@ -222,6 +222,10 @@ function loadRunState() {
   state.shopCandidates = s.shopCandidates || [];
   state.biomeId = s.biomeId;
   state.party = s.party;
+  state.party.forEach((p) => {
+    const aura = getPassive(p, "leg_aura");
+    if (aura) aura.label = HUNTER_POOL.serin.legacy.label;
+  });
   state.bag = (s.bag || []).map((item) => {
     if (item.isDish && item.isPermanent === undefined) {
       return { ...item, isPermanent: item.freshness === 99 };

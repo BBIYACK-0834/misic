@@ -298,7 +298,7 @@ function beginBattle() {
   state.party.forEach((p) => {
     state.battleStats[p.id] = { dmg: 0, heal: 0 };
     if (hasAura && p.hp > 0) {
-      const aHeal = Math.round(35 * healMult);
+      const aHeal = Math.round(35 * getFloorTierMult() * healMult);
       p.hp = Math.min(p.maxHp, p.hp + aHeal);
       state.battleStats[p.id].heal += aHeal;
     }
