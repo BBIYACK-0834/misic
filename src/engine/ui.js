@@ -436,7 +436,34 @@ function rerollShop() {
   renderShopTab();
 }
 
+const HEALER_SCOUT_COST = 10;
+
+function canScoutHealer() {
+  const recruitCost = getNextRecruitCost();
+  return state.phase === "prep" && state.stage < BIOME_SHIFT_INTERVAL &&
+    state.party.length === 2 && state.party.every((p) => p.hp > 0 && p.id !== "serin") &&
+    state.party.some((p) => p.hp / p.maxHp < 0.72) &&
+    !state.shopCandidates.includes("serin") && state.gold >= HEALER_SCOUT_COST + recruitCost;
+}
+
+function refreshHealerScout() {
+  el.btnScoutHealer.hidden = !canScoutHealer();
+}
+
+function scoutHealer() {
+  if (!canScoutHealer()) return;
+  state.gold -= HEALER_SCOUT_COST;
+  rollShopCandidates();
+  if (!state.shopCandidates.includes("serin")) state.shopCandidates[state.shopCandidates.length - 1] = "serin";
+  sfx.play("pickup");
+  saveRunState();
+  updateHud();
+  renderShopTab();
+  setLog("🌿 10G로 치유사 후보를 확보했습니다. 세린 영입에는 45G가 더 필요합니다.");
+}
+
 function updateHud() {
+  refreshHealerScout();
   const nextShift = Math.floor((state.stage - 1) / BIOME_SHIFT_INTERVAL) * BIOME_SHIFT_INTERVAL + BIOME_SHIFT_INTERVAL + 1;
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
   el.btnMode.textContent = state.mode === "classic" ? "🏆 클래식 200F" : "♾️ 무한 모드";
@@ -745,6 +772,7 @@ function renderCookTab() {
 }
 
 function renderShopTab() {
+  refreshHealerScout();
   const cost = getNextRecruitCost();
   const hasInheritDonor = state.party.some((p) => p.eaten >= MIN_EATEN_FOR_INHERIT);
   el.btnShopReroll.textContent = state.freeRerollAvailable ? "🎲 무료 리롤 (4세트!)" : "🎲 리롤 (10G)";
@@ -897,6 +925,7 @@ el.btnAuto.addEventListener("click", () => {
 el.btnStartBattle.addEventListener("click", beginBattle);
 el.btnCookNow.addEventListener("click", cookNow);
 el.btnShopReroll.addEventListener("click", rerollShop);
+el.btnScoutHealer.addEventListener("click", scoutHealer);
 el.btnCancelInherit.addEventListener("click", () => el.inheritModal.classList.add("hidden"));
 el.potSlot0.addEventListener("click", () => { state.potUids[0] = null; renderCookTab(); });
 el.potSlot1.addEventListener("click", () => { state.potUids[1] = null; renderCookTab(); });

@@ -111,6 +111,7 @@ const el = {
   shopCostHint: document.getElementById("shop-cost-hint"),
   shopCards: document.getElementById("shop-cards"),
   btnShopReroll: document.getElementById("btn-shop-reroll"),
+  btnScoutHealer: document.getElementById("btn-scout-healer"),
   codexGrid: document.getElementById("codex-grid"),
   biomeNextHint: document.getElementById("biome-next-hint"),
   setBonuses: document.getElementById("set-bonuses"),
