@@ -1102,6 +1102,31 @@ body {
   margin-top: 2px;
 }
 
+.course-slot.course-picks,
+.course-slot.filled {
+  cursor: default;
+}
+
+.course-food-choice {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 4px 6px;
+  border: 1px solid #665786;
+  border-radius: 6px;
+  background: #27203a;
+  color: #f1e8ff;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.course-food-choice:hover,
+.course-food-choice:focus-visible {
+  border-color: var(--frame-gold);
+  color: var(--frame-gold);
+}
+
 .sell-btn-sm {
   background: #3d2c12;
   border: 1px solid #f59f00;

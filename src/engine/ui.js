@@ -824,35 +824,64 @@ function renderCodexTab() {
   });
 }
 
+function getFullCourseKnownKeys() {
+  return new Set([
+    ...state.discoveredDishes,
+    ...state.bag.filter((x) => !x.isSpoiled).map((x) => (x.isDish ? x.baseDishName || x.name : x.baseId)),
+  ]);
+}
+
+function getFullCourseFoodLabel(key) {
+  const ingredient = INGREDIENTS[key];
+  return ingredient ? `${ingredient.icon} ${ingredient.name}` : `🍳 ${key}`;
+}
+
+function registerFullCourseFood(slot, key) {
+  if (state.fullCourse[slot.id] || !slot.accept.includes(key) || !getFullCourseKnownKeys().has(key)) return;
+  const label = getFullCourseFoodLabel(key);
+  state.fullCourse[slot.id] = label;
+  localStorage.setItem(STORAGE_COURSE_KEY, JSON.stringify(state.fullCourse));
+  sfx.play("cook");
+  setLog(`🍽️ 풀코스 [${slot.label}]에 ${label} 영구 등록!`);
+  renderDeck();
+}
+
 function renderFullCourseTab() {
   const filled = getCourseFilledCount();
   el.setBonuses.innerHTML = SET_TIERS.map((t) => `<span class="set-chip${filled >= t.count ? " active" : ""}">${t.label}</span>`).join("");
 
-  const knownKeys = new Set([
-    ...state.discoveredDishes,
-    ...state.bag.filter((x) => !x.isSpoiled).map((x) => (x.isDish ? x.baseDishName || x.name : x.baseId)),
-  ]);
-
+  const knownKeys = getFullCourseKnownKeys();
   el.courseGrid.innerHTML = "";
   FULL_COURSE_SLOTS.forEach((slot) => {
     const current = state.fullCourse[slot.id];
-    const match = slot.accept.find((k) => knownKeys.has(k));
+    const matches = slot.accept.filter((k) => knownKeys.has(k));
     const div = document.createElement("div");
     div.className = `course-slot${current ? " filled" : ""}`;
     if (current) {
       div.innerHTML = `<div class="cs-label">${slot.label}</div><div class="cs-val">${current}</div><div class="cs-hint">✅ 영구 등록</div>`;
-    } else if (match) {
-      const label = INGREDIENTS[match] ? `${INGREDIENTS[match].icon} ${INGREDIENTS[match].name}` : `🍳 ${match}`;
+    } else if (matches.length === 1) {
+      const [match] = matches;
+      const label = getFullCourseFoodLabel(match);
       div.innerHTML = `<div class="cs-label">${slot.label}</div><div class="cs-val" style="color:#69db7c">클릭해 등록!</div><div class="cs-hint">${label}</div>`;
-      div.addEventListener("click", () => {
-        state.fullCourse[slot.id] = label;
-        localStorage.setItem(STORAGE_COURSE_KEY, JSON.stringify(state.fullCourse));
-        sfx.play("cook");
-        setLog(`🍽️ 풀코스 [${slot.label}]에 ${label} 영구 등록!`);
-        renderDeck();
-      });
+      div.addEventListener("click", () => registerFullCourseFood(slot, match));
+    } else if (matches.length > 1) {
+      div.classList.add("course-picks");
+      div.innerHTML = `<div class="cs-label">${slot.label}</div><div class="cs-hint">영구 등록할 음식 선택</div>`;
+      for (const key of matches) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "course-food-choice";
+        btn.dataset.food = key;
+        const also = FULL_COURSE_SLOTS.filter((other) =>
+          other.id !== slot.id && !state.fullCourse[other.id] && other.accept.includes(key)
+        ).map((other) => other.label.slice(2)).join(", ");
+        btn.textContent = getFullCourseFoodLabel(key) + (also ? ` · ${also} 가능` : "");
+        btn.addEventListener("click", () => registerFullCourseFood(slot, key));
+        div.appendChild(btn);
+      }
     } else {
-      div.innerHTML = `<div class="cs-label">${slot.label}</div><div class="cs-val" style="color:#6c757d">비어 있음</div><div class="cs-hint">관련 음식 획득 필요</div>`;
+      const hint = "관련 음식 획득 필요";
+      div.innerHTML = `<div class="cs-label">${slot.label}</div><div class="cs-val" style="color:#6c757d">비어 있음</div><div class="cs-hint">${hint}</div>`;
     }
     el.courseGrid.appendChild(div);
   });
