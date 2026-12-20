@@ -183,3 +183,4 @@
 | FB-176 | OPEN | Balance | 보스 웨이브별 실제 전투 시간 표시 | `dot/fb-176-wave-time-meter` | [FB-176.md](FB-176.md) |
 | FB-177 | OPEN | Balance | 폭포 채집 자동 처분금과 영입비 충족 예고 | `dot/fb-177-waterfall-cash-quote` | [FB-177.md](FB-177.md) |
 | FB-178 | OPEN | Balance | 가방 만석 시 특상 전리품 마우스오버 판매 방지 | `dot/fb-178-prime-hover-protection` | [FB-178.md](FB-178.md) |
+| FB-179 | OPEN | Balance | 세린 회복에 발효 소다 가속 적용 | `dot/fb-179-serin-soda-heal-charge` | [FB-179.md](FB-179.md) |
