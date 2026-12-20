@@ -173,3 +173,4 @@
 | FB-166 | OPEN | Balance | 준비 중 후속 영입 슬롯에 최소 누적 골드 표시 | `dot/fb-166-party-slot-budget` | [FB-166.md](FB-166.md) |
 | FB-167 | OPEN | Balance | 첫 웨이브 일반 피해가 최소치에 도달한 방어력 표시 | `dot/fb-167-prep-def-floor` | [FB-167.md](FB-167.md) |
 | FB-168 | OPEN | Balance | 11층부터 무덤 금화에 식재료 층 배율 적용 | `dot/fb-168-tomb-gold-tier` | [FB-168.md](FB-168.md) |
+| FB-169 | OPEN | Balance | 한랭 지역에서 발효 식재료 한 묶음 냉장 제외 예약 | `dot/fb-169-planned-cold-ferment` | [FB-169.md](FB-169.md) |
