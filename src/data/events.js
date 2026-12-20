@@ -10,6 +10,24 @@ function pickCurrentBiomeIngredientId() {
   return keys[Math.floor(Math.random() * keys.length)];
 }
 
+function findRaiderSurrenderCurse() {
+  return state.bag.find((item) => item.isSpoiled);
+}
+
+function formatRaiderInventoryRisk(isFight) {
+  const curse = !isFight && findRaiderSurrenderCurse();
+  if (curse) return "넘기는 음식 1개: 상한 음식 · 판매가 0G";
+  if (state.bag.length === 0) return "";
+
+  const prices = state.bag.map((item) => getSellPrice(item));
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  const range = min === max ? `${min}G` : `${min}–${max}G`;
+  const recovery = state.bag.some((item) => !item.isSpoiled && item.isDish && (item.healPct > 0 || item.partyHealPct > 0));
+  const label = isFight ? "실패 시 잃는 음식 1개" : "넘기는 음식 1개";
+  return `${label}: 판매가 ${range}${recovery ? " · 회복 요리도 대상" : ""}`;
+}
+
 const SURVIVAL_EVENTS = [
   {
     id: "raiders",
@@ -21,8 +39,9 @@ const SURVIVAL_EVENTS = [
       {
         title: "식재료 1개 던져주고 도망치기",
         sub: "상한 음식이 있으면 우선 던짐! (없으면 식재료 1개 상실)",
+        inventoryRisk: () => formatRaiderInventoryRisk(false),
         run: () => {
-          const spoiled = state.bag.find((x) => x.isSpoiled);
+          const spoiled = findRaiderSurrenderCurse();
           if (spoiled) {
             consumeOneFromStack(spoiled.uid);
             sfx.play("cook");
@@ -40,6 +59,7 @@ const SURVIVAL_EVENTS = [
       {
         title: "맞서 싸워 지켜내기! (도박 50%)",
         sub: "성공: +25G & 현재 사냥터 재료 1개 / 실패: 식재료 1개 강탈 & 파티 HP -20%",
+        inventoryRisk: () => formatRaiderInventoryRisk(true),
         run: () => {
           if (Math.random() < 0.5) {
             state.gold += 25;
