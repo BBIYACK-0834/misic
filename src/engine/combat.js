@@ -187,6 +187,8 @@ function rollShopCandidates() {
 function startNewRun() {
   localStorage.removeItem(STORAGE_RUN_KEY);
   state.stage = 1;
+  state.battleTime = null;
+  renderBattleTime();
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
   state.fallenCount = 0;
@@ -287,6 +289,8 @@ function beginBattle() {
 
   snapPartyToGrid();
   state.battleStats = {};
+  state.battleTime = { stage: state.stage, waves: Array(state.maxSubWaves).fill(0), finished: false };
+  renderBattleTime();
   state.biomeTickClock = 0;
   const trait = getBiomeTrait();
   if (trait.battleStartGold) {
@@ -430,6 +434,10 @@ function stepCombat(dt) {
     state.party.forEach((p) => (p.isWalking = false));
     onBattleVictory();
     return;
+  }
+
+  if (state.phase === "battle" && state.battleTime && !state.battleTime.finished) {
+    state.battleTime.waves[state.subWave - 1] += dt * state.speed;
   }
 
   // Regional environmental hazards (Magma heat / Sulfur poison)
@@ -777,6 +785,7 @@ function enemyAct(enemy) {
 }
 
 function onBattleVictory() {
+  finishBattleTime();
   if (state.mode === "classic" && state.stage >= CLASSIC_MAX_FLOOR) {
     state.phase = "ended";
     state.discoveredDishes.add("결정수 보석육");

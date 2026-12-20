@@ -478,6 +478,28 @@ function renderDeck() {
   renderFullCourseTab();
 }
 
+function formatBattleTime(timing = state.battleTime) {
+  if (!timing?.finished) return "";
+  const total = timing.waves.reduce((seconds, wave) => seconds + wave, 0);
+  const waveText = timing.waves.length > 1
+    ? ` · ${timing.waves.map((seconds, index) => `${index + 1}웨이브 ${seconds > 0 ? `${seconds.toFixed(1)}초` : "미도달"}`).join(" / ")}`
+    : "";
+  return `${timing.stage}F 전투 시간 ${total.toFixed(1)}초 (게임 시간)${waveText}`;
+}
+
+function renderBattleTime() {
+  if (!el.battleTime) return;
+  const message = formatBattleTime();
+  el.battleTime.hidden = !message;
+  el.battleTime.textContent = message;
+}
+
+function finishBattleTime() {
+  if (!state.battleTime || state.battleTime.finished) return;
+  state.battleTime.finished = true;
+  renderBattleTime();
+}
+
 function renderDpsMeter() {
   if (!el.dpsRows) return;
   const maxVal = Math.max(1, ...state.party.map((p) => Math.max(state.battleStats[p.id]?.dmg || 0, state.battleStats[p.id]?.heal || 0)));
@@ -859,13 +881,16 @@ function renderFullCourseTab() {
 }
 
 function showEndModal(isWin) {
+  finishBattleTime();
   localStorage.removeItem(STORAGE_RUN_KEY);
   el.endIcon.textContent = isWin ? "💎" : "💀";
   el.endTitle.textContent = isWin ? "200F 정복! 결정수 보석육 획득!" : `${state.stage}F에서 파티 전멸...`;
   el.endDesc.textContent = isWin
     ? "진형 배치, 식재료 경제, 중첩 요리 증강, 연쇄 계승까지 완벽하게 해내며 200층을 정복했습니다!"
     : "생재료로 체급을 올리고, 맛 태그 요리를 중첩시켜 시너지 빌드를 완성해 보세요!";
+  const timing = formatBattleTime();
   el.endStats.innerHTML =
+    (timing ? `<div class="muted battle-time-end">${timing}</div>` : "") +
     `<div style="color:#ffd43b;font-weight:800;margin-bottom:6px;">💰 최종 골드: ${state.gold}G · 💀 전사 이탈: ${state.fallenCount}명 · 📖 도감: ${state.discoveredDishes.size + state.discoveredResonances.size}/${TAG_RECIPES.length + 1 + LEGACY_RESONANCES.length} · 🍽️ 풀코스: ${getCourseFilledCount()}/8</div>` +
     state.party.map((p) => `<strong>${p.name}</strong> — HP ${p.maxHp} / ATK ${p.atk} / DEF ${p.def}`).join("<br>");
   el.endModal.classList.remove("hidden");
