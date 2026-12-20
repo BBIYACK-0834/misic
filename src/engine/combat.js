@@ -320,10 +320,28 @@ function beginBattle() {
   setLog(`⚔️ ${state.stage}F 전투 개시!`);
 }
 
+function getBiomeChoiceSaleTotal(biome) {
+  const mult = biome.trait?.sellMult || 1;
+  return state.bag.reduce((total, item) => (
+    item.isSpoiled || item.qty <= 0 ? total : total + getSellPriceWithMultiplier(item, mult) * item.qty
+  ), 0);
+}
+
+function formatBiomeChoiceSaleQuote(sale) {
+  const cash = state.gold + sale;
+  const cost = getNextRecruitCost();
+  const recruiting = cost === null ? "" : cash >= cost
+    ? ` · ${cost}G 영입비 충당 가능`
+    : ` · ${cost}G 영입비까지 ${cost - cash}G 부족`;
+  return `<div class="bc-trait">💰 이동 직후, 이벤트 전: 판매 가능 음식 전량 판매 +${sale}G (합계 ${cash}G)${recruiting}</div>`;
+}
+
 function openBiomeChoiceModal(options) {
   state.phase = "biomeChoice";
   el.biomeChoiceCards.innerHTML = "";
-  options.forEach((b) => {
+  const saleTotals = options.map(getBiomeChoiceSaleTotal);
+  const compareSales = new Set(saleTotals).size > 1;
+  options.forEach((b, i) => {
     const card = document.createElement("div");
     card.className = "biome-choice-card";
     card.innerHTML = `
@@ -331,6 +349,7 @@ function openBiomeChoiceModal(options) {
       ${b.trait ? `<div class="bc-trait">${b.trait.label}: ${b.trait.desc}</div>` : ""}
       <div class="bc-desc">${b.desc}</div>
       <div class="bc-drops">${b.dropsText}</div>
+      ${compareSales ? formatBiomeChoiceSaleQuote(saleTotals[i]) : ""}
       <div class="bc-btn">이 사냥터로 출발 ▶</div>
     `;
     card.addEventListener("click", () => {

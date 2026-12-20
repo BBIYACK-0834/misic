@@ -159,8 +159,11 @@ function isFermentPeak(item) {
 }
 
 function getSellPrice(item) {
+  return getSellPriceWithMultiplier(item, getBiomeTrait().sellMult || 1);
+}
+
+function getSellPriceWithMultiplier(item, sellMult) {
   if (item.isSpoiled) return 0;
-  const sellMult = getBiomeTrait().sellMult || 1;
   if (item.isDish) {
     const baseDishPrice = item.sellPrice || 32;
     if (item.isPermanent) return Math.round(baseDishPrice * sellMult);
