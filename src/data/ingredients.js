@@ -633,6 +633,9 @@ const INGREDIENTS = {
 };
 
 // Tag-Based Modest Stackable Dish Augments (Unlimited eating, stacks cleanly!)
+const SODA_HASTE_ACTION_TEXT = "공격 또는 세린 회복마다 공속 가속";
+const SODA_HASTE_LABEL = "💨 질풍 가속(공격·세린 회복마다 공속+3%×중첩, 최대5회)";
+
 const TAG_RECIPES = [
   {
     pair: ["crisp", "umami"],
@@ -753,8 +756,8 @@ const TAG_RECIPES = [
     shelfLife: 5,
     preserveType: "aging",
     basePrice: 46,
-    augment: { id: "aug_haste", label: "💨 질풍 가속(공격마다 공속+3%×중첩, 최대5회)" },
-    desc: "✨ 숙성 절임(⏳5 · 포만2): ⏳1일 때 효과·가격 ×1.6! 공속 +0.07, 공격할수록 공속 가속 (중첩 가능)",
+    augment: { id: "aug_haste", label: SODA_HASTE_LABEL },
+    desc: `✨ 숙성 절임(⏳5 · 포만2): ⏳1일 때 효과·가격 ×1.6! 공속 +0.07, ${SODA_HASTE_ACTION_TEXT} (중첩 가능)`,
   },
   {
     pair: ["pungent", "rich"],

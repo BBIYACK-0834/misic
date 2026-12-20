@@ -1,5 +1,7 @@
 // Real-Time Auto-Battle Combat, Probabalistic Drops, 10F Biome Shifts & Events
 
+const serinHasteHeals = new WeakMap();
+
 function spawnGroundDrop(ingId, x, y, isPrime = false) {
   sfx.play("drop");
   state.groundDrops.push({
@@ -310,6 +312,7 @@ function beginBattle() {
       state.floatTexts.push({ x: p.x, y: p.y - 52, text: `🍲+${fHeal}`, color: "#69db7c", life: 1.0 });
     }
     p.hitCount = 0;
+    serinHasteHeals.delete(p);
     p.atb = 65 + Math.random() * 15;
     p.isWalking = false;
   });
@@ -492,7 +495,7 @@ function stepCombat(dt) {
       const swift = hasPassive(p, "leg_swift") ? 1.25 : 1;
       const stormSpd = hasPassive(p, "res_storm") ? 1.35 : 1;
       const hasteStacks = getPassiveStacks(p, "aug_haste");
-      const hasteMult = hasteStacks > 0 ? 1 + Math.min(5, p.hitCount || 0) * 0.03 * hasteStacks : 1;
+      const hasteMult = hasteStacks > 0 ? 1 + Math.min(5, (p.hitCount || 0) + (serinHasteHeals.get(p) || 0)) * 0.03 * hasteStacks : 1;
       const rangedSpd = p.rangeType === "ranged" ? (trait.rangedSpdMult || 1) : 1;
       const slow = p.upsetStomach ? 0.72 : 1;
       p.atb += rate * p.spd * swift * stormSpd * hasteMult * globalSpdMult * rangedSpd * slow;
@@ -581,6 +584,7 @@ function partyAct(unit) {
   if (unit.humanType === "serin") {
     const hurt = [...aliveParty].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
     if (hurt && hurt.hp / hurt.maxHp < 0.72) {
+      serinHasteHeals.set(unit, Math.min(5, (serinHasteHeals.get(unit) || 0) + 1));
       const heal = Math.round(unit.atk * 1.7 * (trait.healMult || 1));
       hurt.hp = Math.min(hurt.maxHp, hurt.hp + heal);
       if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += heal;

@@ -556,7 +556,8 @@ function renderPartyTab() {
               .map((ps) => {
                 const cls = ps.isPrismatic ? " prismatic" : ps.id.startsWith("aug_") ? " augment" : "";
                 const st = ps.stacks && ps.stacks > 1 ? ` ×${ps.stacks}` : "";
-                return `<span class="p-chip${cls}">${ps.label}${st}</span>`;
+                const label = ps.id === "aug_haste" ? SODA_HASTE_LABEL : ps.label;
+                return `<span class="p-chip${cls}">${label}${st}</span>`;
               })
               .join("")
           : ""
@@ -654,7 +655,7 @@ function renderBagTab() {
     el.bagDetailPanel.innerHTML = `
       <div class="detail-title">${sel.icon} ${sel.name}</div>
       ${expInfo}
-      <div class="detail-desc">${sel.desc}</div>
+      <div class="detail-desc">${!sel.isSpoiled && sel.augment?.id === "aug_haste" ? (sel.desc || "").replace("공격할수록 공속 가속", SODA_HASTE_ACTION_TEXT) : sel.desc}</div>
       <button id="btn-sell-sel" class="sell-btn-sm" ${sel.isSpoiled ? "disabled" : ""}>
         ${sel.isSpoiled ? "🚫 상한 음식은 판매 불가 (0G)" : `💰 상점에 1개 팔기 (+${price}G)`}
       </button>
