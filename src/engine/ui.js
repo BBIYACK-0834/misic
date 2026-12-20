@@ -419,6 +419,7 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
   saveRunState();
   updateHud();
   renderDeck();
+  renderDpsMeter();
   setLog(`🧬 계승 완료! [${freshNew.name}] 50% 스탯 + [${legacy?.label}] 획득!${resMsg}`);
 }
 
@@ -478,17 +479,28 @@ function renderDeck() {
   renderFullCourseTab();
 }
 
+function getBattleMeterRoster() {
+  const current = new Set(state.party.map((p) => p.id));
+  const rows = state.party.map((p) => ({ id: p.id, name: p.name, former: false }));
+  for (const [id, stats] of Object.entries(state.battleStats)) {
+    if (current.has(id) || (!stats.dmg && !stats.heal) || !Object.hasOwn(HUNTER_POOL, id)) continue;
+    rows.push({ id, name: HUNTER_POOL[id].name, former: true });
+  }
+  return rows;
+}
+
 function renderDpsMeter() {
   if (!el.dpsRows) return;
-  const maxVal = Math.max(1, ...state.party.map((p) => Math.max(state.battleStats[p.id]?.dmg || 0, state.battleStats[p.id]?.heal || 0)));
-  el.dpsRows.innerHTML = state.party
+  const roster = getBattleMeterRoster();
+  const maxVal = Math.max(1, ...roster.map((p) => Math.max(state.battleStats[p.id]?.dmg || 0, state.battleStats[p.id]?.heal || 0)));
+  el.dpsRows.innerHTML = roster
     .map((p) => {
       const st = state.battleStats[p.id] || { dmg: 0, heal: 0 };
       const isH = st.heal > st.dmg;
       const val = isH ? st.heal : st.dmg;
       return `
         <div class="dps-row">
-          <div class="dps-row-head"><span>${p.name.split(" ").pop()}</span><span>${isH ? `💚${st.heal}` : `⚔️${st.dmg}`}</span></div>
+          <div class="dps-row-head"><span>${p.name.split(" ").pop()}${p.former ? " · 이전 편성" : ""}</span><span>${isH ? `💚${st.heal}` : `⚔️${st.dmg}`}</span></div>
           <div class="dps-bar-track"><div class="dps-bar-fill${isH ? " heal" : ""}" style="width:${Math.round((val / maxVal) * 100)}%"></div></div>
         </div>
       `;

@@ -189,6 +189,7 @@ function startNewRun() {
   state.stage = 1;
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
+  state.battleStats = {};
   state.fallenCount = 0;
   state.biomeTickClock = 0;
   state.cooksLeftThisStage = 1;
@@ -219,6 +220,7 @@ function startNewRun() {
   el.biomeModal.classList.add("hidden");
 
   enterPrepStage(1);
+  renderDpsMeter();
 }
 
 function enterPrepStage(stageNum) {
@@ -829,5 +831,6 @@ function onBattleVictory() {
       setLog(`🎉 ${state.stage}F 승리! (+${clearGold}G)${fallenNote}`);
     }
     enterPrepStage(state.stage + 1);
+    renderDpsMeter();
   }, 750);
 }
