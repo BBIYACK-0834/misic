@@ -191,3 +191,4 @@
 | FB-184 | OPEN | Balance | Explain shock as every fourth attack action without changing combat | `dot/fb-184-shock-attack-cadence` | [FB-184.md](FB-184.md) |
 | FB-185 | OPEN | Balance | Show direct hit losses and actual defensive trait savings | `dot/fb-185-direct-hit-defense-meter` | [FB-185.md](FB-185.md) |
 | FB-186 | OPEN | Balance | Show Redwood protection on hunters assigned to the front | `dot/fb-186-formation-guard-label` | [FB-186.md](FB-186.md) |
+| FB-187 | OPEN | Balance | Show discovered local dishes on Marco destination cards | `dot/fb-187-marco-known-hunt-dish` | [FB-187.md](FB-187.md) |
