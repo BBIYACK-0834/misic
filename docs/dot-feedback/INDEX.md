@@ -181,3 +181,4 @@
 | FB-174 | OPEN | Balance | 돌발 이벤트 피해 선택지에 헌터별 잔여 HP 표시 | `dot/fb-174-event-injury-forecast` | [FB-174.md](FB-174.md) |
 | FB-175 | OPEN | Balance | 숙성 절정 요리가 있으면 자동 출격만 보류 | `dot/fb-175-auto-ripe-dish` | [FB-175.md](FB-175.md) |
 | FB-176 | OPEN | Balance | 보스 웨이브별 실제 전투 시간 표시 | `dot/fb-176-wave-time-meter` | [FB-176.md](FB-176.md) |
+| FB-177 | OPEN | Balance | 폭포 채집 자동 처분금과 영입비 충족 예고 | `dot/fb-177-waterfall-cash-quote` | [FB-177.md](FB-177.md) |
