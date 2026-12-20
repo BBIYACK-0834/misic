@@ -167,3 +167,4 @@
 | FB-160 | OPEN | Balance | 파티 카드에 제자리 행동 게이지 충전량 표시 | `dot/fb-160-party-action-charge` | [FB-160.md](FB-160.md) |
 | FB-161 | OPEN | Balance | 6·7층 클리어 보상 중 4G를 3·4층으로 앞당김 | `dot/fb-161-early-clear-gold-timing` | [FB-161.md](FB-161.md) |
 | FB-162 | OPEN | Balance | 수란 탕의 탕국 장갑으로 헌터 용암 화상 일부 완화 | `dot/fb-162-broth-volcanic-burn` | [FB-162.md](FB-162.md) |
+| FB-163 | OPEN | Balance | 계승·전사로 빠진 헌터의 같은 전투 기여 표시 | `dot/fb-163-former-battle-contribution` | [FB-163.md](FB-163.md) |
