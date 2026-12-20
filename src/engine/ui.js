@@ -486,10 +486,12 @@ function renderDpsMeter() {
       const st = state.battleStats[p.id] || { dmg: 0, heal: 0 };
       const isH = st.heal > st.dmg;
       const val = isH ? st.heal : st.dmg;
+      const direct = state.incomingDamageStats.get(p);
       return `
         <div class="dps-row">
           <div class="dps-row-head"><span>${p.name.split(" ").pop()}</span><span>${isH ? `💚${st.heal}` : `⚔️${st.dmg}`}</span></div>
           <div class="dps-bar-track"><div class="dps-bar-fill${isH ? " heal" : ""}" style="width:${Math.round((val / maxVal) * 100)}%"></div></div>
+          ${direct ? `<div class="muted" title="적의 직접 공격만 집계. 방어 특성은 탕국 장갑·빙결 외피·불멸의 성채만 포함합니다. 기본 방어력으로 줄인 양은 보호 수치에서 제외하며, 지형·이벤트 피해는 집계하지 않습니다.">직격 HP −${direct.lost} · 방어 특성으로 ${direct.prevented} HP 보호</div>` : ""}
         </div>
       `;
     })
@@ -895,6 +897,7 @@ el.btnAuto.addEventListener("click", () => {
 });
 
 el.btnStartBattle.addEventListener("click", beginBattle);
+el.dpsPanel?.addEventListener("toggle", renderDpsMeter);
 el.btnCookNow.addEventListener("click", cookNow);
 el.btnShopReroll.addEventListener("click", rerollShop);
 el.btnCancelInherit.addEventListener("click", () => el.inheritModal.classList.add("hidden"));

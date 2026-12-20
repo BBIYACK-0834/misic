@@ -61,6 +61,7 @@ const state = {
   discoveredResonances: new Set(loadJSON(STORAGE_RESONANCE_KEY, [])),
   fullCourse: loadJSON(STORAGE_COURSE_KEY, {}),
   battleStats: {},
+  incomingDamageStats: new WeakMap(),
   uidCounter: 1,
   fallenCount: 0,
   biomeTickClock: 0,

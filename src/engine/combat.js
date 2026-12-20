@@ -287,6 +287,7 @@ function beginBattle() {
 
   snapPartyToGrid();
   state.battleStats = {};
+  state.incomingDamageStats = new WeakMap();
   state.biomeTickClock = 0;
   const trait = getBiomeTrait();
   if (trait.battleStartGold) {
@@ -723,6 +724,25 @@ function partyAct(unit) {
   renderDpsMeter();
 }
 
+function applyDirectHitTerrain(damage, enemy, target, trait) {
+  return Math.max(
+    2,
+    Math.round(
+      damage *
+        (enemy.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) *
+        (trait.allDmgTakenMult || 1) *
+        (target.gridCol === 1 ? (trait.frontDmgMult || 1) : 1)
+    )
+  );
+}
+
+function trackIncomingDirectHit(target, hpBefore, damageWithTraits, damageWithoutTraits) {
+  const row = state.incomingDamageStats.get(target) || { lost: 0, prevented: 0 };
+  row.lost += hpBefore - target.hp;
+  row.prevented += Math.max(0, Math.min(hpBefore, damageWithoutTraits) - Math.min(hpBefore, damageWithTraits));
+  state.incomingDamageStats.set(target, row);
+}
+
 function enemyAct(enemy) {
   const trait = getBiomeTrait();
   const aliveParty = state.party.filter((p) => p.hp > 0);
@@ -731,22 +751,19 @@ function enemyAct(enemy) {
   const target = findClosestTarget(enemy, aliveParty);
   const effEnemyAtk = Math.round(enemy.atk * (trait.allAtkMult || 1));
   const effDef = Math.max(0, target.def + (trait.allDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0));
-  let dmg = Math.max(3, effEnemyAtk - effDef + Math.floor(Math.random() * 4 - 2));
+  const damageWithoutTraits = Math.max(3, effEnemyAtk - effDef + Math.floor(Math.random() * 4 - 2));
+  let dmg = damageWithoutTraits;
   const fortifyStacks = getPassiveStacks(target, "aug_fortify");
   if (fortifyStacks > 0) dmg = Math.max(2, dmg - 2 * fortifyStacks);
   if (hasPassive(target, "res_fortress")) dmg = Math.max(2, Math.round(dmg * 0.65));
   else if (hasPassive(target, "leg_armor")) dmg = Math.max(2, Math.round(dmg * 0.75));
-  dmg = Math.max(
-    2,
-    Math.round(
-      dmg *
-        (enemy.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) *
-        (trait.allDmgTakenMult || 1) *
-        (target.gridCol === 1 ? (trait.frontDmgMult || 1) : 1)
-    )
-  );
+  const finalDamage = applyDirectHitTerrain(dmg, enemy, target, trait);
+  const unmitigated = dmg === damageWithoutTraits ? finalDamage : applyDirectHitTerrain(damageWithoutTraits, enemy, target, trait);
+  dmg = finalDamage;
 
+  const hpBefore = target.hp;
   target.hp = Math.max(0, target.hp - dmg);
+  trackIncomingDirectHit(target, hpBefore, dmg, unmitigated);
   target.hitFlash = 1;
 
   if (hasPassive(target, "res_fortress") && enemy.hp > 0) {
@@ -774,6 +791,7 @@ function enemyAct(enemy) {
 
   state.floatTexts.push({ x: target.x, y: target.y - 50, text: `-${dmg}`, color: "#ff6b6b", life: 0.9 });
   renderPartyTab();
+  if (el.dpsPanel?.open) renderDpsMeter();
 }
 
 function onBattleVictory() {
