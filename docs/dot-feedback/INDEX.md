@@ -177,3 +177,4 @@
 | FB-170 | OPEN | Balance | 보스 2웨이브 진입 시 생존 헌터 행동 게이지 최소 50 비교 | `dot/fb-170-reinforcement-charge-floor` | [FB-170.md](FB-170.md) |
 | FB-171 | OPEN | Balance | 마르코 사냥터 선택에 목적지별 식재료 판매액 비교 | `dot/fb-171-marco-destination-prices` | [FB-171.md](FB-171.md) |
 | FB-172 | OPEN | Balance | 약탈자 선택별 음식 한 개의 손실 판매가 표시 | `dot/fb-172-raider-loss-risk` | [FB-172.md](FB-172.md) |
+| FB-173 | OPEN | Balance | 세린 계승 시작 회복에 식재료 층 배율 적용 비교 | `dot/fb-173-aura-floor-scaling` | [FB-173.md](FB-173.md) |
