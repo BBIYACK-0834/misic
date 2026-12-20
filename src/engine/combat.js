@@ -723,15 +723,33 @@ function partyAct(unit) {
   renderDpsMeter();
 }
 
+const ENEMY_HIT_JITTER_MIN = -2;
+const ENEMY_HIT_JITTER_MAX = 1;
+const ENEMY_RAW_HIT_MIN = 3;
+
+function getRawEnemyHitDamage(enemy, target, roll, trait = getBiomeTrait()) {
+  const effEnemyAtk = Math.round(enemy.atk * (trait.allAtkMult || 1));
+  const effDef = Math.max(0, target.def + (trait.allDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0));
+  return Math.max(ENEMY_RAW_HIT_MIN, effEnemyAtk - effDef + roll);
+}
+
+function isPrepDefenseAtFloor(unit) {
+  if (state.phase !== "prep" || state.subWave !== 1 || unit.hp <= 0) return false;
+  const enemies = state.enemies.filter((e) => e.hp > 0);
+  const trait = getBiomeTrait();
+  return enemies.length > 0 && enemies.every((enemy) =>
+    getRawEnemyHitDamage(enemy, unit, ENEMY_HIT_JITTER_MAX, trait) === ENEMY_RAW_HIT_MIN
+  );
+}
+
 function enemyAct(enemy) {
   const trait = getBiomeTrait();
   const aliveParty = state.party.filter((p) => p.hp > 0);
   if (aliveParty.length === 0) return;
 
   const target = findClosestTarget(enemy, aliveParty);
-  const effEnemyAtk = Math.round(enemy.atk * (trait.allAtkMult || 1));
-  const effDef = Math.max(0, target.def + (trait.allDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0));
-  let dmg = Math.max(3, effEnemyAtk - effDef + Math.floor(Math.random() * 4 - 2));
+  const roll = Math.floor(Math.random() * (ENEMY_HIT_JITTER_MAX - ENEMY_HIT_JITTER_MIN + 1) + ENEMY_HIT_JITTER_MIN);
+  let dmg = getRawEnemyHitDamage(enemy, target, roll, trait);
   const fortifyStacks = getPassiveStacks(target, "aug_fortify");
   if (fortifyStacks > 0) dmg = Math.max(2, dmg - 2 * fortifyStacks);
   if (hasPassive(target, "res_fortress")) dmg = Math.max(2, Math.round(dmg * 0.65));

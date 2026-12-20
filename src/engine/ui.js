@@ -550,6 +550,7 @@ function renderPartyTab() {
       <div class="p-hp-bar"><div class="p-hp-fill" style="width:${hpPct}%"></div></div>
       <div class="p-stats"><span>${p.hp <= 0 ? `<strong style="color:#ff8787;">💀 전투 불능 (종료 시 영구 이탈)</strong>` : `HP ${p.hp}/${p.maxHp}`}</span><span>ATK ${p.atk} · DEF ${p.def}</span></div>
       <div class="p-stats"><span>SPD ${p.spd}</span><span>CRIT ${Math.round((p.crit || 0.05) * 100)}%</span></div>
+      ${isPrepDefenseAtFloor(p) ? `<div class="p-stats"><span title="현재 적의 일반 공격 기준. 환경 피해, 반격 피해와 다음 웨이브는 별도입니다.">1웨이브: 추가 DEF로 일반 피해 감소 없음</span></div>` : ""}
       <div class="p-passives">${
         p.passives.length
           ? p.passives
