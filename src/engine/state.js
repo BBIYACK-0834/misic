@@ -370,30 +370,32 @@ function getFloorTierMult(floor = state.stage) {
   return 1 + Math.floor((floor - 1) / 10) * 0.35;
 }
 
-function addIngredientToBag(ingId, isPrime = false) {
+function getIngredientPickupPlan(ingId, isPrime = false, bag = state.bag) {
   const base = INGREDIENTS[ingId];
-  if (!base) return;
+  if (!base) return null;
   const hasNav = state.party.some((p) => p.humanType === "marco");
   const courseBonus = getCourseFilledCount() >= 6 ? 1 : 0;
   const fresh = base.shelfLife + (hasNav ? 1 : 0) + courseBonus + (isPrime ? 1 : 0) + (getBiomeTrait().bonusFresh || 0);
   const tierMult = getFloorTierMult();
   const tierLv = 1 + Math.floor((state.stage - 1) / 10);
   const primeMult = isPrime ? 1.35 : 1;
+  const stack = { baseId: base.id, freshness: fresh, tierLv, isPrime: !!isPrime };
+  const key = getStackKey(stack);
+  const existing = bag.find((item) => getStackKey(item) === key);
+  const autoGold = !existing && bag.length >= MAX_BAG_SLOTS
+    ? Math.round(base.basePrice * tierMult * primeMult * 0.5)
+    : null;
+  return { base, fresh, tierMult, tierLv, primeMult, stack, existing, autoGold };
+}
 
-  const existing = state.bag.find(
-    (x) =>
-      !x.isDish &&
-      !x.isSpoiled &&
-      x.baseId === base.id &&
-      x.freshness === fresh &&
-      (x.tierLv || 1) === tierLv &&
-      !!x.isPrime === !!isPrime
-  );
+function addIngredientToBag(ingId, isPrime = false) {
+  const plan = getIngredientPickupPlan(ingId, isPrime);
+  if (!plan) return;
+  const { base, fresh, tierMult, tierLv, primeMult, existing, autoGold } = plan;
   if (existing) {
     existing.qty += 1;
   } else {
-    if (state.bag.length >= MAX_BAG_SLOTS) {
-      const autoGold = Math.round(base.basePrice * tierMult * primeMult * 0.5);
+    if (autoGold !== null) {
       state.gold += autoGold;
       setLog(`🎒 가방(8칸)이 가득 차 [${isPrime ? "✨특상 " : ""}${base.name}] 자동 처분(+${autoGold}G)!`);
       updateHud();

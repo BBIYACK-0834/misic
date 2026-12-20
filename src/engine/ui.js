@@ -65,18 +65,36 @@ function handleCanvasClick(evt) {
   }
 }
 
-function checkCanvasPickup(evt) {
+let lastProtectedPrimeHover = null;
+
+function checkCanvasPickup(evt, explicit = false) {
   const rect = canvas.getBoundingClientRect();
   const mx = ((evt.clientX - rect.left) / rect.width) * canvas.width;
   const my = ((evt.clientY - rect.top) / rect.height) * canvas.height;
+  const protectPrime = !explicit && (state.phase === "battle" || state.phase === "transition") &&
+    !(state.mode === "classic" && state.stage >= CLASSIC_MAX_FLOOR);
+  let held = null;
   state.groundDrops.forEach((d) => {
-    if (!d.collected && Math.hypot(mx - d.x, my - d.y) < 38) collectDrop(d);
+    if (d.collected || Math.hypot(mx - d.x, my - d.y) >= 38) return;
+    if (protectPrime && d.isPrime && state.bag.length >= MAX_BAG_SLOTS) {
+      const plan = getIngredientPickupPlan(d.ingId, true);
+      if (plan && plan.autoGold !== null) {
+        held ||= d;
+        return;
+      }
+    }
+    collectDrop(d);
   });
+  if (held && held.uid !== lastProtectedPrimeHover) {
+    setLog(`✨ [${INGREDIENTS[held.ingId].name}] 보류: 가방이 가득 찼습니다. 빈칸을 만들거나 클릭해 처분하세요 (미회수 시 기존 승리 정산).`);
+  }
+  lastProtectedPrimeHover = held?.uid ?? null;
 }
 
 canvas.addEventListener("mousemove", checkCanvasPickup);
+canvas.addEventListener("mouseleave", () => { lastProtectedPrimeHover = null; });
 canvas.addEventListener("click", (evt) => {
-  checkCanvasPickup(evt);
+  checkCanvasPickup(evt, true);
   handleCanvasClick(evt);
 });
 
