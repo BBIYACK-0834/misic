@@ -320,10 +320,21 @@ function beginBattle() {
   setLog(`⚔️ ${state.stage}F 전투 개시!`);
 }
 
+function getKnownLocalHuntDish(biome) {
+  const species = biome.monsters || [];
+  if (species.length < 2) return null;
+  const [a, b] = species.slice(0, 2).map((monster) => INGREDIENTS[monster.dropTable?.common]);
+  if (!a || !b || a.id === b.id) return null;
+  const recipe = getRecipeResult(a, b);
+  return recipe && state.discoveredDishes.has(recipe.name) ? recipe : null;
+}
+
 function openBiomeChoiceModal(options) {
   state.phase = "biomeChoice";
   el.biomeChoiceCards.innerHTML = "";
   options.forEach((b) => {
+    const knownDish = getKnownLocalHuntDish(b);
+    const knownDishRole = knownDish?.partyHealPct ? "파티 회복" : knownDish?.healPct ? "개인 회복" : "";
     const card = document.createElement("div");
     card.className = "biome-choice-card";
     card.innerHTML = `
@@ -331,6 +342,7 @@ function openBiomeChoiceModal(options) {
       ${b.trait ? `<div class="bc-trait">${b.trait.label}: ${b.trait.desc}</div>` : ""}
       <div class="bc-desc">${b.desc}</div>
       <div class="bc-drops">${b.dropsText}</div>
+      ${knownDish ? `<div class="bc-desc"><strong>${knownDish.icon} 발견한 현지 조합: ${knownDish.name}${knownDishRole ? ` · ${knownDishRole}` : ""}</strong><br>두 종류의 전리품을 하나씩 모아 조리</div>` : ""}
       <div class="bc-btn">이 사냥터로 출발 ▶</div>
     `;
     card.addEventListener("click", () => {
