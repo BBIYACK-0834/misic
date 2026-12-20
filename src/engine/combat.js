@@ -421,6 +421,8 @@ function stepCombat(dt) {
     if (state.subWave < state.maxSubWaves) {
       state.subWave += 1;
       state.enemies = spawnEnemiesForSubWave(state.stage, state.subWave, true);
+      // Catch up exhausted survivors without resetting charge they already earned.
+      aliveParty.forEach((p) => { p.atb = Math.max(50, p.atb); });
       sfx.play("drop");
       state.floatTexts.push({ x: 530, y: 110, text: `⚠️ 증원 출현! WAVE ${state.subWave}/${state.maxSubWaves}`, color: "#ff922b", life: 1.25 });
       setLog(`⚠️ 몬스터 증원! (${state.stage}F — WAVE ${state.subWave}/${state.maxSubWaves})`);
