@@ -25,6 +25,7 @@ function selectFormationCell(c, r) {
         state.selectedHunterId = null;
         saveRunState();
         renderFormationControls();
+        if (tc !== sel.gridCol && getBiomeTrait().frontDmgMult) renderPartyTab();
         return;
       }
     }
@@ -36,12 +37,14 @@ function selectFormationCell(c, r) {
   if (state.selectedHunterId) {
     const sel = state.party.find((p) => p.id === state.selectedHunterId);
     if (sel) {
+      const formerCol = sel.gridCol;
       sel.gridCol = c;
       sel.gridRow = r;
       snapPartyToGrid();
       sfx.play("pickup");
       saveRunState();
       renderFormationControls();
+      if (formerCol !== c && getBiomeTrait().frontDmgMult) renderPartyTab();
       setLog(`📍 ${sel.name}을(를) ${c === 1 ? "전열" : "후열"}로 이동했습니다!`);
     }
   }
@@ -518,6 +521,7 @@ function renderFormationControls() {
 }
 
 function renderPartyTab() {
+  const formationGuard = getBiomeTrait().frontDmgMult;
   const selFood = state.bag.find((x) => x.uid === state.selectedBagUid);
   el.partyGrid.innerHTML = "";
 
@@ -536,6 +540,9 @@ function renderPartyTab() {
 
     const hpPct = Math.max(0, Math.round((p.hp / p.maxHp) * 100));
     const rLabel = p.rangeType === "melee" ? "근" : "원";
+    const formationGuardTag = formationGuard && p.hp > 0 && p.gridCol === 1
+      ? `<span class="p-chip" title="전열 칸 배치 기준. 전투 중 위치가 바뀌어도 유지됩니다.">🌲 전열 배치 · 직접 피격 -${Math.round((1 - formationGuard) * 100)}%</span>`
+      : "";
     const card = document.createElement("div");
     card.className = `party-card${selFood ? " feedable" : ""}`;
     card.innerHTML = `
@@ -550,7 +557,7 @@ function renderPartyTab() {
       <div class="p-hp-bar"><div class="p-hp-fill" style="width:${hpPct}%"></div></div>
       <div class="p-stats"><span>${p.hp <= 0 ? `<strong style="color:#ff8787;">💀 전투 불능 (종료 시 영구 이탈)</strong>` : `HP ${p.hp}/${p.maxHp}`}</span><span>ATK ${p.atk} · DEF ${p.def}</span></div>
       <div class="p-stats"><span>SPD ${p.spd}</span><span>CRIT ${Math.round((p.crit || 0.05) * 100)}%</span></div>
-      <div class="p-passives">${
+      <div class="p-passives">${formationGuardTag}${
         p.passives.length
           ? p.passives
               .map((ps) => {

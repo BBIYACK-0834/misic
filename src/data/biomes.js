@@ -607,7 +607,7 @@ const BIOMES = {
     floor: "#241911",
     floorLine: "#ecf39e",
     accent: "#ffd166",
-    trait: { label: "🌲 거목의 비호", desc: "아군 전열(앞줄) 피격 피해 -15%", frontDmgMult: 0.85 },
+    trait: { label: "🌲 거목의 비호", desc: "전열 칸에 배치한 아군의 직접 피격 피해 -15% (전투 중 이동해도 유지)", frontDmgMult: 0.85 },
     desc: "구름을 뚫고 솟은 거대 세쿼이아의 수관 위 생태계. 묵직한 어깨 목살과 초고속 송진 젖샘육을 얻습니다.",
     dropsText: "드랍: [근] 거목 나무늘보수→🍖 숙성 어깨 목살(감칠맛) · [원] 수관 날다람쥐→🌰 송진 향기 젖샘육(청량)",
     monsters: [
