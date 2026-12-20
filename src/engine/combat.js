@@ -776,6 +776,14 @@ function enemyAct(enemy) {
   renderPartyTab();
 }
 
+// Move two small payments earlier without adding gold over floors 1–7.
+const EARLY_CLEAR_GOLD_TIMING = { 3: 2, 4: 2, 6: -2, 7: -2 };
+
+function getStageClearGold(floor = state.stage, trait = getBiomeTrait()) {
+  const ordinaryGold = Math.round((6 + Math.floor(floor / 4)) * getFloorTierMult(floor) * (trait.goldMult || 1));
+  return ordinaryGold + (EARLY_CLEAR_GOLD_TIMING[floor] || 0);
+}
+
 function onBattleVictory() {
   if (state.mode === "classic" && state.stage >= CLASSIC_MAX_FLOOR) {
     state.phase = "ended";
@@ -787,7 +795,7 @@ function onBattleVictory() {
   }
 
   const trait = getBiomeTrait();
-  const clearGold = Math.round((6 + Math.floor(state.stage / 4)) * getFloorTierMult() * (trait.goldMult || 1));
+  const clearGold = getStageClearGold(state.stage, trait);
   state.gold += clearGold;
 
   if (state.party.some((p) => p.humanType === "luna" && p.hp > 0)) {
