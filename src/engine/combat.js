@@ -221,6 +221,28 @@ function startNewRun() {
   enterPrepStage(1);
 }
 
+const RIPE_DISH_AUTO_NOTICE = "✨ 자동 출격 대기: [";
+
+function getCampPrepMessage() {
+  return state.stage % 10 === 0
+    ? `🔥 ${state.stage}F 보스 층! (2웨이브 증원) — 진형과 먹방을 정비하고 도전하세요!`
+    : `🛠️ ${state.stage}F 준비! 진형·요리·영입을 세팅하고 전투를 시작하세요!`;
+}
+
+function tryAutoStartWithRipeDish() {
+  if (state.phase !== "prep") return;
+  if (!state.autoAdvance) {
+    if (el.prepMsg.textContent.startsWith(RIPE_DISH_AUTO_NOTICE)) el.prepMsg.textContent = getCampPrepMessage();
+    return;
+  }
+  const ripeDish = state.bag.find((item) => item.isDish && !item.isPermanent && isFermentPeak(item));
+  if (ripeDish) {
+    el.prepMsg.textContent = `${RIPE_DISH_AUTO_NOTICE}${ripeDish.name}] 숙성 절정 (⏳1). 정리하거나 직접 출격하세요.`;
+    return;
+  }
+  beginBattle();
+}
+
 function enterPrepStage(stageNum) {
   state.stage = stageNum;
 
@@ -260,9 +282,7 @@ function enterPrepStage(stageNum) {
   rollShopCandidates();
 
   const isBossFloor = stageNum % 10 === 0;
-  el.prepMsg.textContent = isBossFloor
-    ? `🔥 ${stageNum}F 보스 층! (2웨이브 증원) — 진형과 먹방을 정비하고 도전하세요!`
-    : `🛠️ ${stageNum}F 준비! 진형·요리·영입을 세팅하고 전투를 시작하세요!`;
+  el.prepMsg.textContent = getCampPrepMessage();
   el.btnStartBattle.disabled = false;
   el.btnStartBattle.textContent = "⚔️ 전투 시작!";
 
@@ -271,9 +291,7 @@ function enterPrepStage(stageNum) {
   renderDeck();
 
   if (state.autoAdvance && !isBossFloor && !isBiomeShift && state.bag.length < MAX_BAG_SLOTS) {
-    setTimeout(() => {
-      if (state.phase === "prep" && state.autoAdvance) beginBattle();
-    }, 350);
+    setTimeout(tryAutoStartWithRipeDish, 350);
   }
 }
 
