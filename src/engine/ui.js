@@ -162,11 +162,12 @@ function cookNow() {
   renderDeck();
 }
 
-function sellItem(uid) {
+function sellItem(uid, quantity = 1) {
   const item = state.bag.find((x) => x.uid === uid);
-  if (!item || item.isSpoiled) return;
-  const price = getSellPrice(item);
-  consumeOneFromStack(uid);
+  if (!item || item.isSpoiled || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > item.qty) return;
+  if (quantity > 1 && item.isDish) return;
+  const price = getSellPrice(item) * quantity;
+  for (let i = 0; i < quantity; i++) consumeOneFromStack(uid);
   state.gold += price;
   if (!state.bag.some((x) => x.uid === state.selectedBagUid)) {
     state.selectedBagUid = state.bag.length ? state.bag[0].uid : null;
@@ -175,7 +176,31 @@ function sellItem(uid) {
   saveRunState();
   updateHud();
   renderDeck();
-  setLog(`💰 [${item.icon} ${item.name}]을(를) ${price}G에 판매했습니다!`);
+  const soldName = quantity > 1 ? `${item.name} ×${quantity}` : item.name;
+  setLog(`💰 [${item.icon} ${soldName}]을(를) ${price}G에 판매했습니다!`);
+}
+
+function getSelectedHireFundingQuote(item) {
+  if (state.phase !== "prep" || !item || item.isDish || item.isSpoiled || item.qty < 2) return null;
+  const hasOffer = state.shopCandidates.some((id) => Object.hasOwn(HUNTER_POOL, id) && !state.party.some((p) => p.id === id));
+  const cost = getNextRecruitCost();
+  if (!hasOffer || cost === null || state.gold >= cost) return null;
+  const price = getSellPrice(item);
+  if (price <= 0) return null;
+  const quantity = Math.ceil((cost - state.gold) / price);
+  if (quantity < 2 || quantity > item.qty) return null;
+  return { stage: state.stage, uid: item.uid, cost, price, quantity };
+}
+
+function sellSelectedHireFunding(quoted) {
+  const item = state.bag.find((x) => x.uid === state.selectedBagUid);
+  const current = getSelectedHireFundingQuote(item);
+  if (!current || Object.keys(quoted).some((key) => quoted[key] !== current[key])) {
+    renderBagTab();
+    setLog("💰 영입 자금 견적이 바뀌었습니다. 판매 수량을 다시 확인하세요.");
+    return;
+  }
+  sellItem(current.uid, current.quantity);
 }
 
 function feedMember(memberId, foodUid = state.selectedBagUid) {
@@ -638,6 +663,7 @@ function renderBagTab() {
     el.bagDetailPanel.innerHTML = `<div class="detail-empty">가방에서 식재료나 요리를 클릭하면<br>판매(💰) 또는 먹이기(🍽️)가 가능합니다.</div>`;
   } else {
     const price = getSellPrice(sel);
+    const funding = getSelectedHireFundingQuote(sel);
     const peak = isFermentPeak(sel);
     const expInfo = sel.isSpoiled
       ? `<div class="detail-exp" style="color:#b2f2bb">🤢 상한 음식 (판매·폐기 불가! 먹어서 치워야 함)</div>`
@@ -658,8 +684,12 @@ function renderBagTab() {
       <button id="btn-sell-sel" class="sell-btn-sm" ${sel.isSpoiled ? "disabled" : ""}>
         ${sel.isSpoiled ? "🚫 상한 음식은 판매 불가 (0G)" : `💰 상점에 1개 팔기 (+${price}G)`}
       </button>
+      ${funding ? `<button id="btn-sell-recruit-funding" class="sell-btn-sm">💰 영입비 마련: ${funding.quantity}개 팔기 (+${funding.quantity * funding.price}G)</button>` : ""}
       <div class="detail-feed-btns" id="detail-feed-btns"></div>
     `;
+    if (funding) {
+      document.getElementById("btn-sell-recruit-funding").addEventListener("click", () => sellSelectedHireFunding(funding));
+    }
     if (!sel.isSpoiled) {
       document.getElementById("btn-sell-sel").addEventListener("click", () => sellItem(sel.uid));
     }
