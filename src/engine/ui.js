@@ -178,6 +178,35 @@ function sellItem(uid) {
   setLog(`💰 [${item.icon} ${item.name}]을(를) ${price}G에 판매했습니다!`);
 }
 
+function canDrinkEmergencyBroth(member, food) {
+  return (state.phase === "prep" || state.phase === "battle") &&
+    member?.hp > 0 && member.fullness === MAX_FULLNESS - 1 &&
+    food?.isDish && !food.isSpoiled && food.freshness > 0 && food.qty > 0 &&
+    food.baseDishName === GENERIC_STEW_NAME && food.healPct > 0;
+}
+
+function drinkEmergencyBroth(memberId, foodUid) {
+  const member = state.party.find((p) => p.id === memberId);
+  const food = state.bag.find((x) => x.uid === foodUid);
+  if (!canDrinkEmergencyBroth(member, food)) return;
+  const amount = Math.min(member.maxHp - member.hp, Math.max(6,
+    Math.round(member.maxHp * food.healPct * (getBiomeTrait().healMult || 1) * 0.5)));
+  if (amount <= 0) {
+    setLog("💚 체력이 가득 차 전골을 사용하지 않았습니다.");
+    return;
+  }
+  member.hp += amount;
+  member.fullness += 1;
+  member.eaten += 1;
+  consumeOneFromStack(foodUid);
+  if (!state.bag.some((x) => x.uid === state.selectedBagUid)) state.selectedBagUid = state.bag[0]?.uid || null;
+  sfx.play("eat");
+  state.floatTexts.push({ x: member.x, y: member.y - 68, text: `💚+${amount}`, color: "#69db7c", life: 1 });
+  setLog(`🍲 ${member.name} 전골 국물 +${amount} HP · 포만 1 · 전골 한 그릇 소모 (능력치 증가 없음)`);
+  saveRunState();
+  renderDeck();
+}
+
 function feedMember(memberId, foodUid = state.selectedBagUid) {
   if (!foodUid) return;
   const food = state.bag.find((x) => x.uid === foodUid);
@@ -670,6 +699,14 @@ function renderBagTab() {
       b.textContent = `🍽️ ${p.name} 먹이기 (포만 ${p.fullness}/${MAX_FULLNESS})`;
       b.addEventListener("click", () => feedMember(p.id, sel.uid));
       box.appendChild(b);
+      if (canDrinkEmergencyBroth(p, sel)) {
+        const broth = document.createElement("button");
+        broth.className = "feed-btn-sm";
+        broth.textContent = `🍲 ${p.name} 국물만 (회복 절반 · 포만 1 · 전골 1개 소모)`;
+        broth.title = "남은 전골은 버립니다. 능력치나 파티 회복은 얻지 않습니다.";
+        broth.addEventListener("click", () => drinkEmergencyBroth(p.id, sel.uid));
+        box.appendChild(broth);
+      }
     });
   }
 }
