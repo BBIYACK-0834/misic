@@ -187,3 +187,4 @@
 | FB-180 | OPEN | Balance | 10층 보스 완주에 일회성 골드 보너스 | `dot/fb-180-first-boss-clear-gold` | [FB-180.md](FB-180.md) |
 | FB-181 | OPEN | Balance | 칼데라 현지 재료로 온천 수란탕 선택 가능 | `dot/fb-181-caldera-local-broth` | [FB-181.md](FB-181.md) |
 | FB-182 | OPEN | Balance | Offer a paid Serin scout to wounded early teams | `dot/fb-182-early-healer-scout` | [FB-182.md](FB-182.md) |
+| FB-183 | OPEN | Balance | Offer emergency broth when a full field stew will not fit | `dot/fb-183-emergency-stew-broth` | [FB-183.md](FB-183.md) |
