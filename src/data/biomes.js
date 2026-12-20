@@ -292,7 +292,7 @@ const BIOMES = {
     floor: "#261111",
     floorLine: "#ff6d00",
     accent: "#ffbe0b",
-    trait: { label: "🌋 용암 복사열", desc: "전투 중 4초마다 양측 최대HP 3% 화상 피해", hazardInterval: 4, hazardPct: 0.03, hazardKind: "burn" },
+    trait: { label: "🌋 용암 복사열", desc: "전투 중 4초마다 양측 최대HP 3% 화상 피해 · 수란 탕의 탕국 장갑으로 헌터 화상 완화(최대 절반)", hazardInterval: 4, hazardPct: 0.03, hazardKind: "burn" },
     desc: "시뻘건 용암 폭포가 절벽을 타고 쏟아지는 지옥 계곡. 방어를 깎는 대신 화력이 폭발하는 부위가 나옵니다.",
     dropsText: "드랍: [근] 흑요석 도마뱀수→🍖 훈연 갈빗살(신랄) · [원] 재구름 뿔매미→🍯 화산재 밀랍즙(발효)",
     monsters: [

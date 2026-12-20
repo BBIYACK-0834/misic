@@ -445,7 +445,11 @@ function stepCombat(dt) {
           state.floatTexts.push({ x: p.x, y: p.y - 46, text: "🧬독면역", color: "#69db7c", life: 0.8 });
           return;
         }
-        const hd = Math.max(2, Math.round(p.maxHp * trait.hazardPct));
+        const baseHazardDamage = Math.max(2, Math.round(p.maxHp * trait.hazardPct));
+        const heatGuard = trait.hazardKind === "burn"
+          ? Math.min(2 * getPassiveStacks(p, "aug_fortify"), Math.floor(baseHazardDamage / 2))
+          : 0;
+        const hd = Math.max(2, baseHazardDamage - heatGuard);
         p.hp = Math.max(0, p.hp - hd);
         p.hitFlash = 0.7;
         state.floatTexts.push({ x: p.x, y: p.y - 46, text: `${hIcon}-${hd}`, color: hCol, life: 0.85 });
