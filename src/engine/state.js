@@ -36,6 +36,7 @@ const state = {
   maxSubWaves: 1,
   dropsThisStage: 0,
   gold: 15,
+  firstBossPremiumPaid: false,
   cooksLeftThisStage: 1,
   freeRerollAvailable: false,
   visitedEvents: new Set(),
@@ -188,6 +189,7 @@ function saveRunState() {
         mode: state.mode,
         stage: state.stage,
         gold: state.gold,
+        firstBossPremiumPaid: state.firstBossPremiumPaid,
         autoAdvance: state.autoAdvance,
         cooksLeftThisStage: state.cooksLeftThisStage,
         freeRerollAvailable: state.freeRerollAvailable,
@@ -213,6 +215,7 @@ function loadRunState() {
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.stage = s.stage;
   state.gold = s.gold ?? 15;
+  state.firstBossPremiumPaid = s.firstBossPremiumPaid === true;
   state.autoAdvance = !!s.autoAdvance;
   state.cooksLeftThisStage = s.cooksLeftThisStage ?? 1;
   state.freeRerollAvailable = !!s.freeRerollAvailable;

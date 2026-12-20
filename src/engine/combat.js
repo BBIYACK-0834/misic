@@ -189,6 +189,7 @@ function startNewRun() {
   state.stage = 1;
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
+  state.firstBossPremiumPaid = false;
   state.fallenCount = 0;
   state.biomeTickClock = 0;
   state.cooksLeftThisStage = 1;
@@ -787,8 +788,10 @@ function onBattleVictory() {
   }
 
   const trait = getBiomeTrait();
-  const clearGold = Math.round((6 + Math.floor(state.stage / 4)) * getFloorTierMult() * (trait.goldMult || 1));
+  const firstBossPremiumBase = state.stage === 10 && state.subWave === 2 && state.maxSubWaves === 2 && !state.firstBossPremiumPaid ? 6 : 0;
+  const clearGold = Math.round((6 + firstBossPremiumBase + Math.floor(state.stage / 4)) * getFloorTierMult() * (trait.goldMult || 1));
   state.gold += clearGold;
+  if (firstBossPremiumBase) state.firstBossPremiumPaid = true;
 
   if (state.party.some((p) => p.humanType === "luna" && p.hp > 0)) {
     const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
