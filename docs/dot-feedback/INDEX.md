@@ -180,3 +180,4 @@
 | FB-173 | OPEN | Balance | 세린 계승 시작 회복에 식재료 층 배율 적용 비교 | `dot/fb-173-aura-floor-scaling` | [FB-173.md](FB-173.md) |
 | FB-174 | OPEN | Balance | 돌발 이벤트 피해 선택지에 헌터별 잔여 HP 표시 | `dot/fb-174-event-injury-forecast` | [FB-174.md](FB-174.md) |
 | FB-175 | OPEN | Balance | 숙성 절정 요리가 있으면 자동 출격만 보류 | `dot/fb-175-auto-ripe-dish` | [FB-175.md](FB-175.md) |
+| FB-176 | OPEN | Balance | 보스 웨이브별 실제 전투 시간 표시 | `dot/fb-176-wave-time-meter` | [FB-176.md](FB-176.md) |
