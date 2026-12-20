@@ -174,3 +174,4 @@
 | FB-167 | OPEN | Balance | 첫 웨이브 일반 피해가 최소치에 도달한 방어력 표시 | `dot/fb-167-prep-def-floor` | [FB-167.md](FB-167.md) |
 | FB-168 | OPEN | Balance | 11층부터 무덤 금화에 식재료 층 배율 적용 | `dot/fb-168-tomb-gold-tier` | [FB-168.md](FB-168.md) |
 | FB-169 | OPEN | Balance | 한랭 지역에서 발효 식재료 한 묶음 냉장 제외 예약 | `dot/fb-169-planned-cold-ferment` | [FB-169.md](FB-169.md) |
+| FB-170 | OPEN | Balance | 보스 2웨이브 진입 시 생존 헌터 행동 게이지 최소 50 비교 | `dot/fb-170-reinforcement-charge-floor` | [FB-170.md](FB-170.md) |
