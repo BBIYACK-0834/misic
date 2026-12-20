@@ -10,6 +10,11 @@ function pickCurrentBiomeIngredientId() {
   return keys[Math.floor(Math.random() * keys.length)];
 }
 
+function getTombCashReward(deep = false) {
+  const safeReward = Math.round(15 * getFloorTierMult());
+  return deep ? 2 * safeReward : safeReward;
+}
+
 const SURVIVAL_EVENTS = [
   {
     id: "raiders",
@@ -106,17 +111,18 @@ const SURVIVAL_EVENTS = [
     choices: [
       {
         title: "깊숙이 도굴하기! (성공 60%)",
-        sub: "성공: +30G & 희귀 식재료 2개 / 실패: 독가스 (HP -25%)",
+        sub: () => `성공: +${getTombCashReward(true)}G & 희귀 식재료 2개 / 실패: 독가스 (HP -25%)`,
         run: () => {
           if (Math.random() < 0.6) {
-            state.gold += 30;
+            const reward = getTombCashReward(true);
+            state.gold += reward;
             const keys = Object.keys(INGREDIENTS);
             const k1 = pickCurrentBiomeIngredientId();
             const k2 = keys[Math.floor(Math.random() * keys.length)];
             addIngredientToBag(k1);
             addIngredientToBag(k2);
             sfx.play("cook");
-            return `💎 도굴 대성공! +30G & [${INGREDIENTS[k1].name}], [${INGREDIENTS[k2].name}] 획득!`;
+            return `💎 도굴 대성공! +${reward}G & [${INGREDIENTS[k1].name}], [${INGREDIENTS[k2].name}] 획득!`;
           }
           state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.25))));
           sfx.play("rot");
@@ -125,11 +131,12 @@ const SURVIVAL_EVENTS = [
       },
       {
         title: "입구 금화만 살짝 챙기기 (안전)",
-        sub: "안전하게 +15G 획득",
+        sub: () => `안전하게 +${getTombCashReward()}G 획득`,
         run: () => {
-          state.gold += 15;
+          const reward = getTombCashReward();
+          state.gold += reward;
           sfx.play("pickup");
-          return "💰 안전하게 +15G를 챙겼습니다!";
+          return `💰 안전하게 +${reward}G를 챙겼습니다!`;
         },
       },
     ],
