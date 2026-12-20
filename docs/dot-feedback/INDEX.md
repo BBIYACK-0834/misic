@@ -176,3 +176,4 @@
 | FB-169 | OPEN | Balance | 한랭 지역에서 발효 식재료 한 묶음 냉장 제외 예약 | `dot/fb-169-planned-cold-ferment` | [FB-169.md](FB-169.md) |
 | FB-170 | OPEN | Balance | 보스 2웨이브 진입 시 생존 헌터 행동 게이지 최소 50 비교 | `dot/fb-170-reinforcement-charge-floor` | [FB-170.md](FB-170.md) |
 | FB-171 | OPEN | Balance | 마르코 사냥터 선택에 목적지별 식재료 판매액 비교 | `dot/fb-171-marco-destination-prices` | [FB-171.md](FB-171.md) |
+| FB-172 | OPEN | Balance | 약탈자 선택별 음식 한 개의 손실 판매가 표시 | `dot/fb-172-raider-loss-risk` | [FB-172.md](FB-172.md) |
