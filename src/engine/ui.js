@@ -596,6 +596,17 @@ function renderPartyTab() {
   }
 }
 
+function setColdFermentAging(uid) {
+  if (state.phase !== "prep" || state.selectedBagUid !== uid) return;
+  const item = state.bag.find((x) => x.uid === uid);
+  if (!canPlanColdFermentAging(item)) return;
+  state.coldFermentAging = getColdFermentAgingItem()?.uid === uid
+    ? null
+    : { floor: state.stage, biomeId: state.biomeId, uid };
+  saveRunState();
+  renderBagTab();
+}
+
 function renderBagTab() {
   el.invGrid.innerHTML = "";
   for (let i = 0; i < MAX_BAG_SLOTS; i++) {
@@ -651,6 +662,8 @@ function renderBagTab() {
       ? `<div class="detail-exp" style="color:#ffd43b">✨ 발효 숙성 절정! (효과·판매가 ×1.8 · ⏳${sel.freshness})</div>`
       : `<div class="detail-exp" style="color:${sel.freshness <= 1 ? "#ff6b6b" : "#ffd8a8"}">⏳ 유통기한: ${sel.freshness} 스테이지 · 보유 ${sel.qty}개</div>`;
 
+    const canPlanAging = state.phase === "prep" && canPlanColdFermentAging(sel);
+    const plannedAging = canPlanAging && getColdFermentAgingItem()?.uid === sel.uid;
     el.bagDetailPanel.innerHTML = `
       <div class="detail-title">${sel.icon} ${sel.name}</div>
       ${expInfo}
@@ -658,10 +671,17 @@ function renderBagTab() {
       <button id="btn-sell-sel" class="sell-btn-sm" ${sel.isSpoiled ? "disabled" : ""}>
         ${sel.isSpoiled ? "🚫 상한 음식은 판매 불가 (0G)" : `💰 상점에 1개 팔기 (+${price}G)`}
       </button>
+      ${canPlanAging ? `<button id="btn-cold-ferment-aging" class="sell-btn-sm" aria-pressed="${plannedAging}"
+        title="이번 전투가 끝나면 선택한 묶음만 냉장 여부와 상관없이 2→1로 숙성됩니다. 다른 음식은 기존 규칙을 따릅니다.">
+        ${plannedAging ? "✨ 이번 숙성 예약 취소" : "✨ 이 묶음만 이번 냉장 제외"}
+      </button>` : ""}
       <div class="detail-feed-btns" id="detail-feed-btns"></div>
     `;
     if (!sel.isSpoiled) {
       document.getElementById("btn-sell-sel").addEventListener("click", () => sellItem(sel.uid));
+    }
+    if (canPlanAging) {
+      document.getElementById("btn-cold-ferment-aging").addEventListener("click", () => setColdFermentAging(sel.uid));
     }
     const box = document.getElementById("detail-feed-btns");
     state.party.forEach((p) => {

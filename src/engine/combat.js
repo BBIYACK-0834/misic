@@ -211,6 +211,7 @@ function startNewRun() {
   state.selectedBagUid = null;
   state.selectedHunterId = state.party[0].id;
   state.potUids = [null, null];
+  state.coldFermentAging = null;
 
   rollShopCandidates();
 

@@ -56,6 +56,7 @@ const state = {
   floatTexts: [],
   bag: [],
   selectedBagUid: null,
+  coldFermentAging: null,
   potUids: [null, null],
   discoveredDishes: new Set(loadJSON(STORAGE_CODEX_KEY, [])),
   discoveredResonances: new Set(loadJSON(STORAGE_RESONANCE_KEY, [])),
@@ -190,6 +191,7 @@ function saveRunState() {
         gold: state.gold,
         autoAdvance: state.autoAdvance,
         cooksLeftThisStage: state.cooksLeftThisStage,
+        ...(getColdFermentAgingItem() ? { coldFermentAging: state.coldFermentAging } : {}),
         freeRerollAvailable: state.freeRerollAvailable,
         visitedEvents: [...state.visitedEvents],
         biomeTransitionDone: [...state.biomeTransitionDone],
@@ -228,6 +230,8 @@ function loadRunState() {
     }
     return item;
   });
+  state.coldFermentAging = s.coldFermentAging || null;
+  if (!getColdFermentAgingItem()) state.coldFermentAging = null;
   state.uidCounter = s.uidCounter || 100;
   state.fallenCount = s.fallenCount || 0;
   return true;
@@ -506,10 +510,30 @@ function removeRandomOneFromBag(rawOnly = false) {
   return pick;
 }
 
+function canPlanColdFermentAging(item) {
+  return !!item && item.qty > 0 && !item.isDish && !item.isSpoiled &&
+    item.cat === "ferment" && item.freshness === 2 && (getBiomeTrait().freezeChance || 0) > 0;
+}
+
+function getColdFermentAgingItem() {
+  const plan = state.coldFermentAging;
+  if (!plan || plan.floor !== state.stage || plan.biomeId !== state.biomeId) return null;
+  const item = state.bag.find((x) => x.uid === plan.uid);
+  return canPlanColdFermentAging(item) ? item : null;
+}
+
 function decayIngredientFreshness() {
   const trait = getBiomeTrait();
+  const planned = getColdFermentAgingItem();
+  state.coldFermentAging = null;
   if ((trait.freezeChance || 0) > 0 && Math.random() < trait.freezeChance) {
-    setLog(`❄️ [${trait.label}] 냉기 덕분에 가방 음식의 유통기한이 유지되었습니다!`);
+    if (planned) {
+      planned.freshness -= 1;
+      normalizeBagStacks();
+      setLog(`✨ [${planned.name}] 묶음만 숙성! 다른 음식은 냉기로 보존되었습니다.`);
+    } else {
+      setLog(`❄️ [${trait.label}] 냉기 덕분에 가방 음식의 유통기한이 유지되었습니다!`);
+    }
     return;
   }
   const spoiled = [];
