@@ -110,6 +110,20 @@ function getRecipeResult(a, b) {
   };
 }
 
+function getCalderaBrothPlan(a, b) {
+  if (state.biomeId !== "caldera" || !a || !b || a.isDish || b.isDish || a.isSpoiled || b.isSpoiled || a.qty <= 0 || b.qty <= 0) return null;
+  if (![a.baseId, b.baseId].includes("onsen_yolk") || ![a.baseId, b.baseId].includes("ember_husk")) return null;
+  const recipe = TAG_RECIPES.find((r) => r.augment?.id === "aug_fortify");
+  if (!recipe) return null;
+  const quality = getFreshnessQuality(a, b);
+  const fresh = recipe.shelfLife + (state.party.some((p) => p.humanType === "marco") ? 1 : 0);
+  const sameStack = state.bag.some((dish) => dish.isDish && !dish.isSpoiled && !dish.isPermanent &&
+    dish.name === `${quality.label} ${recipe.name}` && dish.freshness === fresh);
+  const nextSlots = state.bag.length - Number(a.qty === 1) - Number(b.qty === 1) + Number(!sameStack);
+  const hasSpace = nextSlots <= MAX_BAG_SLOTS || nextSlots < state.bag.length;
+  return { recipe, quality, hasSpace };
+}
+
 function getFreshnessQuality(a, b) {
   const scoreA = isFermentPeak(a) ? 4 : a.freshness;
   const scoreB = isFermentPeak(b) ? 4 : b.freshness;
@@ -133,7 +147,7 @@ function addToPot(uid) {
   renderCookTab();
 }
 
-function cookNow() {
+function cookNow(useCalderaBroth = false) {
   if (state.cooksLeftThisStage <= 0) return;
   const [u0, u1] = state.potUids;
   if (!u0 || !u1) return;
@@ -142,8 +156,10 @@ function cookNow() {
   if (!a || !b) return;
   if (u0 === u1 && a.qty < 2) return;
 
-  const recipe = getRecipeResult(a, b);
-  const q = getFreshnessQuality(a, b);
+  const local = useCalderaBroth === true ? getCalderaBrothPlan(a, b) : null;
+  if (useCalderaBroth === true && !local?.hasSpace) return;
+  const recipe = local?.recipe || getRecipeResult(a, b);
+  const q = local?.quality || getFreshnessQuality(a, b);
   const tierMult = (a.tierLv || 1) + (b.tierLv || 1) > 2 ? 1 + ((a.tierLv || 1) + (b.tierLv || 1) - 2) * 0.18 : 1;
 
   consumeOneFromStack(u0);
@@ -675,6 +691,7 @@ function renderBagTab() {
 }
 
 function renderCookTab() {
+  el.potResultBox.style.flexWrap = "";
   el.potTitle.textContent = `🔥 구르메 냄비 (이번 스테이지 남은 요리: ${state.cooksLeftThisStage}회)`;
   const raws = state.bag.filter((x) => !x.isDish && !x.isSpoiled);
   el.cookIngGrid.innerHTML = "";
@@ -716,6 +733,21 @@ function renderCookTab() {
       el.potResultBox.innerHTML = `<strong>❓ 미지의 요리 (${q.label} ???)</strong><br>아직 도감에 없는 맛 태그 조합입니다!`;
     }
     el.btnCookNow.disabled = false;
+    const local = getCalderaBrothPlan(a, b);
+    if (local) {
+      el.potResultBox.style.flexWrap = "wrap";
+      const localBtn = document.createElement("button");
+      localBtn.type = "button";
+      localBtn.className = "gold-btn full-w caldera-broth-cook";
+      localBtn.style.flexBasis = "100%";
+      localBtn.textContent = state.discoveredDishes.has(local.recipe.name)
+        ? `♨️ 온천식: ${local.quality.label} ${local.recipe.name}`
+        : "♨️ 온천식 조리 (미발견)";
+      localBtn.disabled = !local.hasSpace;
+      if (!local.hasSpace) localBtn.title = "가방에 빈 칸이 필요합니다.";
+      localBtn.addEventListener("click", () => cookNow(true));
+      el.potResultBox.appendChild(localBtn);
+    }
   } else {
     el.potResultBox.textContent = "서로 다른 맛 태그의 생재료 2개를 넣어 새로운 증강 요리를 발견하세요!";
     el.btnCookNow.disabled = true;
