@@ -10,6 +10,47 @@ function pickCurrentBiomeIngredientId() {
   return keys[Math.floor(Math.random() * keys.length)];
 }
 
+const WATERFALL_RUSH = { count: 2, gold: 15 };
+const WATERFALL_SAFE = { count: 1, gold: 10 };
+
+function grantWaterfallReward({ count, gold }) {
+  state.gold += gold;
+  const ids = Array.from({ length: count }, () => pickCurrentBiomeIngredientId());
+  ids.forEach((id) => addIngredientToBag(id));
+  return ids.map((id) => `[${INGREDIENTS[id].name}]`).join(", ");
+}
+
+function describeWaterfallCashQuote({ count, gold }) {
+  if (state.bag.length + count <= MAX_BAG_SLOTS) return "";
+  const monsters = BIOMES[state.biomeId]?.monsters;
+  const ids = monsters?.length
+    ? [...new Set(monsters.flatMap(({ dropTable }) => [dropTable.common, dropTable.rare]))]
+    : Object.keys(INGREDIENTS);
+  let low = Infinity;
+  let high = -Infinity;
+  function collectPaths(bag, remaining, payout) {
+    if (remaining === 0) {
+      low = Math.min(low, payout);
+      high = Math.max(high, payout);
+      return;
+    }
+    for (const id of ids) {
+      const plan = getIngredientPickupPlan(id, false, bag);
+      if (!plan || plan.existing) collectPaths(bag, remaining - 1, payout);
+      else if (plan.autoGold !== null) collectPaths(bag, remaining - 1, payout + plan.autoGold);
+      else collectPaths([...bag, plan.stack], remaining - 1, payout);
+    }
+  }
+  collectPaths(state.bag, count, gold);
+  if (high <= gold) return "";
+  const cost = getNextRecruitCost();
+  const hire = cost !== null && state.gold < cost && state.gold + high >= cost
+    ? ` · ${cost}G 영입비 ${state.gold + low >= cost ? "확정" : "충족 가능"}`
+    : "";
+  const range = low === high ? `+${high}G` : `+${low}~${high}G`;
+  return `즉시 골드 ${range} (자동 처분 포함)${hire}`;
+}
+
 const SURVIVAL_EVENTS = [
   {
     id: "raiders",
@@ -144,26 +185,22 @@ const SURVIVAL_EVENTS = [
       {
         title: "급류를 뚫고 채집하기 (HP -18%)",
         sub: "파티 현재 HP -18% 대신 현재 사냥터 식재료 2개 & +15G!",
+        waterfallCashQuote: WATERFALL_RUSH,
         run: () => {
           state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.hp * 0.18))));
-          state.gold += 15;
-          const k1 = pickCurrentBiomeIngredientId();
-          const k2 = pickCurrentBiomeIngredientId();
-          addIngredientToBag(k1);
-          addIngredientToBag(k2);
+          const loot = grantWaterfallReward(WATERFALL_RUSH);
           sfx.play("cook");
-          return `🌊 급류 돌파 성공! +15G & [${INGREDIENTS[k1].name}], [${INGREDIENTS[k2].name}] 수확!`;
+          return `🌊 급류 돌파 성공! +${WATERFALL_RUSH.gold}G & ${loot} 수확!`;
         },
       },
       {
         title: "폭포 주변 안전 채집 (안전)",
         sub: "현재 사냥터 식재료 1개 & +10G 획득 (체력 손실 없음)",
+        waterfallCashQuote: WATERFALL_SAFE,
         run: () => {
-          state.gold += 10;
-          const k = pickCurrentBiomeIngredientId();
-          addIngredientToBag(k);
+          const loot = grantWaterfallReward(WATERFALL_SAFE);
           sfx.play("pickup");
-          return `🌈 안전한 폭포 가장자리에서 +10G & [${INGREDIENTS[k].name}] 1개를 채집했습니다!`;
+          return `🌈 안전한 폭포 가장자리에서 +${WATERFALL_SAFE.gold}G & ${loot} ${WATERFALL_SAFE.count}개를 채집했습니다!`;
         },
       },
     ],
