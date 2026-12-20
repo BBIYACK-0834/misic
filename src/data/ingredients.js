@@ -633,6 +633,8 @@ const INGREDIENTS = {
 };
 
 // Tag-Based Modest Stackable Dish Augments (Unlimited eating, stacks cleanly!)
+const SHOCK_ATTACK_ACTION_COUNT = 4;
+const SHOCK_ATTACK_CADENCE = `공격 행동 ${SHOCK_ATTACK_ACTION_COUNT}회마다`;
 const TAG_RECIPES = [
   {
     pair: ["crisp", "umami"],
@@ -646,8 +648,8 @@ const TAG_RECIPES = [
     shelfLife: 2,
     preserveType: "fresh",
     basePrice: 44,
-    augment: { id: "aug_shock", label: "⚡ 4타 충격파·보호막(최대HP 4%×중첩)" },
-    desc: "🔥 단기 신선(⏳2 · 포만2): 공속 +0.08, 4타마다 최대 HP 4% 충격파+보호막 (중첩 가능)",
+    augment: { id: "aug_shock", label: `⚡ ${SHOCK_ATTACK_CADENCE} 충격파·보호막(최대HP 4%×중첩)` },
+    desc: `🔥 단기 신선(⏳2 · 포만2): 공속 +0.08, ${SHOCK_ATTACK_CADENCE} 최대 HP 4% 충격파+보호막 (중첩 가능)`,
   },
   {
     pair: ["pungent", "umami"],

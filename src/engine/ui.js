@@ -517,6 +517,12 @@ function renderFormationControls() {
   });
 }
 
+function formatStoredShockCadence(text, augmentId) {
+  return augmentId === "aug_shock" && typeof text === "string"
+    ? text.replace(/4타(?:마다)?/g, SHOCK_ATTACK_CADENCE)
+    : text;
+}
+
 function renderPartyTab() {
   const selFood = state.bag.find((x) => x.uid === state.selectedBagUid);
   el.partyGrid.innerHTML = "";
@@ -556,7 +562,7 @@ function renderPartyTab() {
               .map((ps) => {
                 const cls = ps.isPrismatic ? " prismatic" : ps.id.startsWith("aug_") ? " augment" : "";
                 const st = ps.stacks && ps.stacks > 1 ? ` ×${ps.stacks}` : "";
-                return `<span class="p-chip${cls}">${ps.label}${st}</span>`;
+                return `<span class="p-chip${cls}">${formatStoredShockCadence(ps.label, ps.id)}${st}</span>`;
               })
               .join("")
           : ""
@@ -654,7 +660,7 @@ function renderBagTab() {
     el.bagDetailPanel.innerHTML = `
       <div class="detail-title">${sel.icon} ${sel.name}</div>
       ${expInfo}
-      <div class="detail-desc">${sel.desc}</div>
+      <div class="detail-desc">${formatStoredShockCadence(sel.desc, sel.augment?.id)}</div>
       <button id="btn-sell-sel" class="sell-btn-sm" ${sel.isSpoiled ? "disabled" : ""}>
         ${sel.isSpoiled ? "🚫 상한 음식은 판매 불가 (0G)" : `💰 상점에 1개 팔기 (+${price}G)`}
       </button>

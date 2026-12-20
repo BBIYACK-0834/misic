@@ -654,7 +654,7 @@ function partyAct(unit) {
   state.floatTexts.push({ x: target.x, y: target.y - 52, text: `${prefix}-${dmg}`, color: isCrit ? "#ff922b" : "#ffd43b", life: 0.9 });
 
   const shockStacks = getPassiveStacks(unit, "aug_shock");
-  if (shockStacks > 0 && unit.hitCount % 4 === 0) {
+  if (shockStacks > 0 && unit.hitCount % SHOCK_ATTACK_ACTION_COUNT === 0) {
     const shockVal = Math.max(6, Math.round(unit.maxHp * 0.04 * shockStacks));
     unit.hp = Math.min(unit.maxHp, unit.hp + shockVal);
     if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += shockVal;
