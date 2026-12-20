@@ -365,7 +365,8 @@ function openSurvivalEvent(stageNum) {
   ev.choices.forEach((ch) => {
     const btn = document.createElement("button");
     btn.className = "event-choice-btn";
-    btn.innerHTML = `<strong>${ch.title}</strong><span>${ch.sub}</span>`;
+    const injury = ch.describeInjury?.();
+    btn.innerHTML = `<strong>${ch.title}</strong><span>${ch.sub}</span>${injury ? `<br><span>${injury}</span>` : ""}`;
     btn.addEventListener("click", () => {
       const msg = ch.run();
       el.eventChoices.classList.add("hidden");

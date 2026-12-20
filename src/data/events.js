@@ -10,6 +10,30 @@ function pickCurrentBiomeIngredientId() {
   return keys[Math.floor(Math.random() * keys.length)];
 }
 
+const EVENT_INJURY = {
+  fleeWithoutFood: { rate: 0.15, label: "빈 가방으로 도망칠 때 HP" },
+  failedRaid: { rate: 0.20, label: "전투 실패 시 HP" },
+  heatwaveMarch: { rate: 0.18, label: "강행군 후 HP" },
+  tombGas: { rate: 0.25, label: "도굴 실패 시 HP" },
+  waterfallRush: { rate: 0.18, useCurrentHp: true, label: "급류 돌파 후 HP" },
+};
+
+function getEventInjuryHp(hunter, injury) {
+  const basis = injury.useCurrentHp ? hunter.hp : hunter.maxHp;
+  return Math.max(10, hunter.hp - Math.round(basis * injury.rate));
+}
+
+function applyEventInjury(injury) {
+  state.party.forEach((hunter) => { hunter.hp = getEventInjuryHp(hunter, injury); });
+}
+
+function describeEventInjury(injury) {
+  const changes = state.party
+    .filter((hunter) => hunter.hp > 0)
+    .map((hunter) => `${hunter.name.split(" ").pop()} ${hunter.hp}→${getEventInjuryHp(hunter, injury)}`);
+  return changes.length ? `${injury.label}: ${changes.join(" · ")}` : "";
+}
+
 const SURVIVAL_EVENTS = [
   {
     id: "raiders",
@@ -21,6 +45,7 @@ const SURVIVAL_EVENTS = [
       {
         title: "식재료 1개 던져주고 도망치기",
         sub: "상한 음식이 있으면 우선 던짐! (없으면 식재료 1개 상실)",
+        describeInjury: () => state.bag.length === 0 ? describeEventInjury(EVENT_INJURY.fleeWithoutFood) : "",
         run: () => {
           const spoiled = state.bag.find((x) => x.isSpoiled);
           if (spoiled) {
@@ -33,13 +58,14 @@ const SURVIVAL_EVENTS = [
             sfx.play("rot");
             return `😢 [${lost.icon} ${lost.name}] 1개를 던져주고 무사히 빠져나왔습니다.`;
           }
-          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.15))));
+          applyEventInjury(EVENT_INJURY.fleeWithoutFood);
           return "줄 음식이 없어 조금 얻어맞고 도망쳤습니다! (파티 HP -15%)";
         },
       },
       {
         title: "맞서 싸워 지켜내기! (도박 50%)",
         sub: "성공: +25G & 현재 사냥터 재료 1개 / 실패: 식재료 1개 강탈 & 파티 HP -20%",
+        describeInjury: () => describeEventInjury(EVENT_INJURY.failedRaid),
         run: () => {
           if (Math.random() < 0.5) {
             state.gold += 25;
@@ -49,7 +75,7 @@ const SURVIVAL_EVENTS = [
             return `🔥 도굴단 격퇴! 전리품 +25G & [${INGREDIENTS[k].name}] 획득!`;
           }
           const lost = removeRandomOneFromBag();
-          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.2))));
+          applyEventInjury(EVENT_INJURY.failedRaid);
           sfx.play("rot");
           return `💀 역습! 파티 HP -20%${lost ? ` & [${lost.name}] 강탈` : ""}!`;
         },
@@ -84,8 +110,9 @@ const SURVIVAL_EVENTS = [
       {
         title: "얼음 협곡까지 강행군 (HP -18%)",
         sub: "파티 체력 소모로 유통기한 감소 -1로 방어",
+        describeInjury: () => describeEventInjury(EVENT_INJURY.heatwaveMarch),
         run: () => {
-          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.18))));
+          applyEventInjury(EVENT_INJURY.heatwaveMarch);
           state.bag.forEach((item) => {
             if (item.isPermanent || item.isSpoiled) return;
             item.freshness -= 1;
@@ -107,6 +134,7 @@ const SURVIVAL_EVENTS = [
       {
         title: "깊숙이 도굴하기! (성공 60%)",
         sub: "성공: +30G & 희귀 식재료 2개 / 실패: 독가스 (HP -25%)",
+        describeInjury: () => describeEventInjury(EVENT_INJURY.tombGas),
         run: () => {
           if (Math.random() < 0.6) {
             state.gold += 30;
@@ -118,7 +146,7 @@ const SURVIVAL_EVENTS = [
             sfx.play("cook");
             return `💎 도굴 대성공! +30G & [${INGREDIENTS[k1].name}], [${INGREDIENTS[k2].name}] 획득!`;
           }
-          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.25))));
+          applyEventInjury(EVENT_INJURY.tombGas);
           sfx.play("rot");
           return "☠️ 독가스 함정 발동! 파티 HP -25%!";
         },
@@ -144,8 +172,9 @@ const SURVIVAL_EVENTS = [
       {
         title: "급류를 뚫고 채집하기 (HP -18%)",
         sub: "파티 현재 HP -18% 대신 현재 사냥터 식재료 2개 & +15G!",
+        describeInjury: () => describeEventInjury(EVENT_INJURY.waterfallRush),
         run: () => {
-          state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.hp * 0.18))));
+          applyEventInjury(EVENT_INJURY.waterfallRush);
           state.gold += 15;
           const k1 = pickCurrentBiomeIngredientId();
           const k2 = pickCurrentBiomeIngredientId();
