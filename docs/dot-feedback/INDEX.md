@@ -190,3 +190,4 @@
 | FB-183 | OPEN | Balance | Offer emergency broth when a full field stew will not fit | `dot/fb-183-emergency-stew-broth` | [FB-183.md](FB-183.md) |
 | FB-184 | OPEN | Balance | Explain shock as every fourth attack action without changing combat | `dot/fb-184-shock-attack-cadence` | [FB-184.md](FB-184.md) |
 | FB-185 | OPEN | Balance | Show direct hit losses and actual defensive trait savings | `dot/fb-185-direct-hit-defense-meter` | [FB-185.md](FB-185.md) |
+| FB-186 | OPEN | Balance | Show Redwood protection on hunters assigned to the front | `dot/fb-186-formation-guard-label` | [FB-186.md](FB-186.md) |
