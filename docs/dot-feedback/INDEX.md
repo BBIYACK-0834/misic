@@ -172,3 +172,4 @@
 | FB-165 | OPEN | Balance | 풀코스 영구 등록 시 후보 음식 직접 선택 | `dot/fb-165-course-food-choice` | [FB-165.md](FB-165.md) |
 | FB-166 | OPEN | Balance | 준비 중 후속 영입 슬롯에 최소 누적 골드 표시 | `dot/fb-166-party-slot-budget` | [FB-166.md](FB-166.md) |
 | FB-167 | OPEN | Balance | 첫 웨이브 일반 피해가 최소치에 도달한 방어력 표시 | `dot/fb-167-prep-def-floor` | [FB-167.md](FB-167.md) |
+| FB-168 | OPEN | Balance | 11층부터 무덤 금화에 식재료 층 배율 적용 | `dot/fb-168-tomb-gold-tier` | [FB-168.md](FB-168.md) |
