@@ -744,6 +744,13 @@ function renderCookTab() {
   }
 }
 
+function getSerinShopHealNotice(template, cost) {
+  if (template.id !== "serin" || cost === null) return "";
+  const heal = getSerinHealAmount(getRecruitStartingAttack(template));
+  const threshold = Math.round(SERIN_HEAL_HP_THRESHOLD * 100);
+  return `<div class="muted serin-shop-heal">신규 영입: HP 비율이 가장 낮은 생존 아군이 ${threshold}% 미만이면 공격 대신 최대 ${heal} HP 회복 (현재 지역·풀코스 기준).</div>`;
+}
+
 function renderShopTab() {
   const cost = getNextRecruitCost();
   const hasInheritDonor = state.party.some((p) => p.eaten >= MIN_EATEN_FOR_INHERIT);
@@ -768,6 +775,7 @@ function renderShopTab() {
         </div>
         <div class="p-trait" style="margin-top:6px;">${h.synergyTitle}</div>
         <div class="muted">${h.synergyDesc}</div>
+        ${getSerinShopHealNotice(h, cost)}
       </div>
       <div class="shop-actions">
         ${cost !== null ? `<button class="shop-buy-btn" ${state.gold < cost ? "disabled" : ""}>💰 ${cost}G 신규 영입</button>` : ""}

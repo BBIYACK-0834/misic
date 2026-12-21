@@ -407,6 +407,17 @@ function moveUnitToward(unit, target, dt, allies) {
   unit.walkPhase += dt * 13 * state.speed;
 }
 
+const SERIN_HEAL_HP_THRESHOLD = 0.72;
+
+function getSerinHealTarget(livingParty) {
+  const lowest = [...livingParty].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+  return lowest && lowest.hp / lowest.maxHp < SERIN_HEAL_HP_THRESHOLD ? lowest : null;
+}
+
+function getSerinHealAmount(attack, trait = getBiomeTrait()) {
+  return Math.round(attack * 1.7 * (trait.healMult || 1));
+}
+
 function stepCombat(dt) {
   const trait = getBiomeTrait();
   let aliveParty = state.party.filter((p) => p.hp > 0);
@@ -476,11 +487,7 @@ function stepCombat(dt) {
     const target = findClosestTarget(p, aliveEnemies);
     if (!target) continue;
 
-    let healingAlly = false;
-    if (p.humanType === "serin") {
-      const hurt = [...aliveParty].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-      if (hurt && hurt.hp / hurt.maxHp < 0.72) healingAlly = true;
-    }
+    const healingAlly = p.humanType === "serin" && getSerinHealTarget(aliveParty);
 
     const effRange = p.attackRange + (p.rangeType === "ranged" ? (trait.rangedRangeBonus || 0) : 0);
     const dist = Math.hypot(target.x - p.x, target.y - p.y);
@@ -579,9 +586,9 @@ function partyAct(unit) {
   if (aliveEnemies.length === 0) return;
 
   if (unit.humanType === "serin") {
-    const hurt = [...aliveParty].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-    if (hurt && hurt.hp / hurt.maxHp < 0.72) {
-      const heal = Math.round(unit.atk * 1.7 * (trait.healMult || 1));
+    const hurt = getSerinHealTarget(aliveParty);
+    if (hurt) {
+      const heal = getSerinHealAmount(unit.atk, trait);
       hurt.hp = Math.min(hurt.maxHp, hurt.hp + heal);
       if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += heal;
       sfx.play("pickup");
