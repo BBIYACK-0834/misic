@@ -328,6 +328,64 @@ function buyHunter(hunterId) {
   setLog(`🤝 [${tpl.name}]을(를) ${cost}G에 영입했습니다! (${state.party.length}/${MAX_PARTY_SIZE}명)`);
 }
 
+const LEGACY_CARRY_LIMIT = 3;
+
+function getInheritanceCarryOptions(donor) {
+  return (donor.passives || []).filter((passive) => passive.id.startsWith("leg_") || passive.isPrismatic);
+}
+
+function chooseInheritanceCarry(donor, successorId, cost) {
+  const options = getInheritanceCarryOptions(donor);
+  if (options.length <= LEGACY_CARRY_LIMIT) {
+    executeInheritance(donor.id, successorId, cost);
+    return;
+  }
+  const stage = state.stage;
+  const phase = state.phase;
+  const kept = new Set(options.slice(0, LEGACY_CARRY_LIMIT).map((effect) => effect.id));
+  const repaint = () => {
+    el.inheritTitle.textContent = `이어갈 기존 계승·공명 3개 선택 (${kept.size}/3 · ${cost}G)`;
+    el.inheritList.innerHTML = "";
+    const note = document.createElement("div");
+    note.className = "inh-stats";
+    note.textContent = "기본 순서가 미리 선택됩니다. 하나를 빼고 바꿀 수 있으며, 떠나는 헌터의 고유 계승은 별도로 이어집니다.";
+    el.inheritList.appendChild(note);
+    options.forEach((effect) => {
+      const isKept = kept.has(effect.id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "inherit-card";
+      btn.setAttribute("aria-pressed", String(isKept));
+      btn.textContent = `${isKept ? "✓ 유지" : "＋ 교체"} · ${effect.label}`;
+      btn.disabled = !isKept && kept.size >= LEGACY_CARRY_LIMIT;
+      btn.addEventListener("click", () => {
+        if (kept.has(effect.id)) kept.delete(effect.id);
+        else if (kept.size < LEGACY_CARRY_LIMIT) kept.add(effect.id);
+        repaint();
+      });
+      el.inheritList.appendChild(btn);
+    });
+    const confirm = document.createElement("button");
+    confirm.type = "button";
+    confirm.className = "inherit-card";
+    confirm.textContent = `🧬 선택한 3개로 계승 (${cost}G)`;
+    confirm.disabled = kept.size !== LEGACY_CARRY_LIMIT;
+    confirm.addEventListener("click", () => {
+      if (kept.size !== LEGACY_CARRY_LIMIT || el.inheritModal.classList.contains("hidden")) return;
+      if (state.stage !== stage || state.phase !== phase || !state.party.includes(donor) ||
+          donor.hp <= 0 || donor.eaten < MIN_EATEN_FOR_INHERIT || !state.shopCandidates.includes(successorId) ||
+          state.party.some((member) => member.id === successorId) || state.gold < cost) {
+        el.inheritModal.classList.add("hidden");
+        setLog("⚠️ 계승 조건이 바뀌었습니다. 현재 상점에서 다시 선택하세요.");
+        return;
+      }
+      executeInheritance(donor.id, successorId, cost, kept);
+    });
+    el.inheritList.appendChild(confirm);
+  };
+  repaint();
+}
+
 function openInheritModal(newHunterId) {
   const newTpl = HUNTER_POOL[newHunterId];
   const inheritCost = 20;
@@ -360,7 +418,7 @@ function openInheritModal(newHunterId) {
       <div class="inh-legacy">${legacy ? legacy.label : "🧬 계승 능력"}</div>
     `;
     if (eligible) {
-      card.addEventListener("click", () => executeInheritance(oldH.id, newHunterId, inheritCost));
+      card.addEventListener("click", () => chooseInheritanceCarry(oldH, newHunterId, inheritCost));
     }
     el.inheritList.appendChild(card);
   });
@@ -368,11 +426,17 @@ function openInheritModal(newHunterId) {
   el.inheritModal.classList.remove("hidden");
 }
 
-function executeInheritance(oldHunterId, newHunterId, cost) {
+function executeInheritance(oldHunterId, newHunterId, cost, chosenCarry = null) {
   const idx = state.party.findIndex((p) => p.id === oldHunterId);
   if (idx === -1 || state.gold < cost) return;
 
   const oldH = state.party[idx];
+  const options = getInheritanceCarryOptions(oldH);
+  let carried = options.slice(0, LEGACY_CARRY_LIMIT);
+  if (chosenCarry) {
+    carried = options.filter((effect) => chosenCarry.has(effect.id));
+    if (chosenCarry.size !== LEGACY_CARRY_LIMIT || carried.length !== LEGACY_CARRY_LIMIT) return;
+  }
   const inhHp = Math.round((oldH.foodHp || 0) * 0.5);
   const inhAtk = Math.round((oldH.foodAtk || 0) * 0.5);
   const inhDef = Math.round((oldH.foodDef || 0) * 0.5);
@@ -394,7 +458,6 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
   freshNew.foodSpd = inhSpd;
   freshNew.foodCrit = inhCrit;
 
-  const carried = (oldH.passives || []).filter((p) => p.id.startsWith("leg_") || p.isPrismatic).slice(0, 3);
   carried.forEach((p) => freshNew.passives.push({ ...p }));
   if (legacy && !hasPassive(freshNew, legacy.id)) freshNew.passives.push({ ...legacy });
 
