@@ -985,6 +985,14 @@ body {
   font-size: 10px;
 }
 
+.dps-hazard-note {
+  margin: 3px 0 4px;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #ffd8a8;
+  overflow-wrap: anywhere;
+}
+
 .dps-row-head {
   display: flex;
   justify-content: space-between;

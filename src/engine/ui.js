@@ -478,6 +478,22 @@ function renderDeck() {
   renderFullCourseTab();
 }
 
+function renderBattleHazardStats() {
+  const note = el.hazardDamageNote;
+  if (!note) return;
+  const st = state.battleHazardStats;
+  const visible = !!st?.pulses;
+  note.classList.toggle("hidden", !visible);
+  if (!visible) {
+    note.textContent = "";
+    return;
+  }
+  const hazard = st.kind === "poison" ? "☣️ 독기" : "🔥 화상";
+  const falls = st.partyKOs || st.enemyKOs ? ` · 쓰러짐 아군 ${st.partyKOs} / 적 ${st.enemyKOs}` : "";
+  const immune = st.immunePulses ? ` · 독면역 ${st.immunePulses}회` : "";
+  note.textContent = `${st.floor}F ${hazard} 실제 피해: 아군 ${st.partyHp}HP / 적 ${st.enemyHp}HP${falls}${immune}`;
+}
+
 function renderDpsMeter() {
   if (!el.dpsRows) return;
   const maxVal = Math.max(1, ...state.party.map((p) => Math.max(state.battleStats[p.id]?.dmg || 0, state.battleStats[p.id]?.heal || 0)));

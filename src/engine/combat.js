@@ -191,6 +191,8 @@ function startNewRun() {
   state.gold = 15;
   state.fallenCount = 0;
   state.biomeTickClock = 0;
+  state.battleHazardStats = null;
+  renderBattleHazardStats();
   state.cooksLeftThisStage = 1;
   state.freeRerollAvailable = getCourseFilledCount() >= 4;
 
@@ -289,6 +291,10 @@ function beginBattle() {
   state.battleStats = {};
   state.biomeTickClock = 0;
   const trait = getBiomeTrait();
+  state.battleHazardStats = trait.hazardInterval
+    ? { floor: state.stage, kind: trait.hazardKind, pulses: 0, partyHp: 0, enemyHp: 0, partyKOs: 0, enemyKOs: 0, immunePulses: 0 }
+    : null;
+  renderBattleHazardStats();
   if (trait.battleStartGold) {
     state.gold += trait.battleStartGold;
     state.floatTexts.push({ x: 530, y: 120, text: `🌀 +${trait.battleStartGold}G`, color: "#ffe066", life: 1.1 });
@@ -440,23 +446,39 @@ function stepCombat(dt) {
       const isPoison = trait.hazardKind === "poison";
       const hIcon = isPoison ? "☣️" : "🔥";
       const hCol = isPoison ? "#94d82d" : "#ff6b6b";
+      const weather = state.battleHazardStats;
       aliveParty.forEach((p) => {
         if (isPoison && hasPassive(p, "antibody")) {
+          if (weather) weather.immunePulses += 1;
           state.floatTexts.push({ x: p.x, y: p.y - 46, text: "🧬독면역", color: "#69db7c", life: 0.8 });
           return;
         }
         const hd = Math.max(2, Math.round(p.maxHp * trait.hazardPct));
+        const before = p.hp;
         p.hp = Math.max(0, p.hp - hd);
+        if (weather) {
+          weather.partyHp += before - p.hp;
+          if (p.hp === 0) weather.partyKOs += 1;
+        }
         p.hitFlash = 0.7;
         state.floatTexts.push({ x: p.x, y: p.y - 46, text: `${hIcon}-${hd}`, color: hCol, life: 0.85 });
       });
       aliveEnemies.forEach((e) => {
         const hd = Math.max(2, Math.round(e.maxHp * trait.hazardPct));
+        const before = e.hp;
         e.hp = Math.max(0, e.hp - hd);
+        if (weather) {
+          weather.enemyHp += before - e.hp;
+          if (e.hp === 0) weather.enemyKOs += 1;
+        }
         e.hitFlash = 0.7;
         state.floatTexts.push({ x: e.x, y: e.y - 46, text: `${hIcon}-${hd}`, color: hCol, life: 0.85 });
         checkMonsterDeath(e);
       });
+      if (weather) {
+        weather.pulses += 1;
+        renderBattleHazardStats();
+      }
       aliveParty = state.party.filter((p) => p.hp > 0);
       aliveEnemies = state.enemies.filter((e) => e.hp > 0);
       renderPartyTab();
