@@ -204,3 +204,4 @@
 | FB-197 | OPEN | Balance | 준비 상점에 클리어 기본 골드와 영입비 충족 여부 표시 | `dot/fb-197-prep-clear-gold-forecast` | [FB-197.md](FB-197.md) |
 | FB-198 | OPEN | Balance | 세린 영입 전에 회복 발동 조건과 1회 최대 회복량 표시 | `dot/fb-198-serin-shop-heal` | [FB-198.md](FB-198.md) |
 | FB-199 | OPEN | Balance | 마르코 사냥터 카드에 첫 무리 전체 처치 기준 특상 드랍 확률 표시 | `dot/fb-199-marco-prime-odds` | [FB-199.md](FB-199.md) |
+| FB-200 | OPEN | Balance | 발견한 회복 요리에서 고품질 재료 선택과 두 조합 판매가 비교 | `dot/fb-200-recovery-grade-fill` | [FB-200.md](FB-200.md) |
