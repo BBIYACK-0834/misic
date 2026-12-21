@@ -197,3 +197,4 @@
 | FB-190 | OPEN | Balance | 화상·독기로 잃은 실제 체력과 쓰러진 수 표시 | `dot/fb-190-hazard-damage-meter` | [FB-190.md](FB-190.md) |
 | FB-191 | OPEN | Balance | 전투 중 계승 직후 행동 게이지 60을 선택 전에 표시 | `dot/fb-191-inherit-gauge-note` | [FB-191.md](FB-191.md) |
 | FB-192 | OPEN | Balance | 보스 두 웨이브의 포만감·조리 횟수 공유를 출격 전에 표시 | `dot/fb-192-boss-food-budget-note` | [FB-192.md](FB-192.md) |
+| FB-193 | OPEN | Balance | 전사 직후 보충 영입 가능 시 다음 일반층 자동 출격 보류 | `dot/fb-193-affordable-replacement-hold` | [FB-193.md](FB-193.md) |
