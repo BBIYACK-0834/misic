@@ -280,6 +280,7 @@ function enterPrepStage(stageNum) {
 function beginBattle() {
   if (state.phase !== "prep") return;
   state.phase = "battle";
+  renderShopFundingQuote();
   state.selectedHunterId = null;
   el.prepMsg.textContent = `⚔️ ${state.stage}F 실시간 자동전투 진행 중! 바닥 드랍 식재료를 클릭/마우스오버로 회수하세요.`;
   el.btnStartBattle.disabled = true;

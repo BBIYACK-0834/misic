@@ -744,8 +744,47 @@ function renderCookTab() {
   }
 }
 
+function getTwoStackRecruitQuote() {
+  const cost = getNextRecruitCost();
+  if (state.phase !== "prep" || cost === null || state.gold >= cost || !state.shopCandidates.length) return null;
+  const shortfall = cost - state.gold;
+  const rows = state.bag
+    .filter((item) => !item.isDish && !item.isPrime && !item.isSpoiled)
+    .map((item) => ({
+      item,
+      price: getSellPrice(item),
+      available: item.qty - state.potUids.filter((uid) => uid === item.uid).length,
+    }))
+    .filter(({ available }) => available > 0);
+  if (rows.some(({ price, available }) => price * available >= shortfall)) return null;
+
+  let cheapest = null;
+  for (let i = 0; i < rows.length; i++) {
+    for (let j = i + 1; j < rows.length; j++) {
+      const total = rows[i].price + rows[j].price;
+      if (total >= shortfall && (!cheapest || total < cheapest.total)) {
+        cheapest = { first: rows[i], second: rows[j], total, cost };
+      }
+    }
+  }
+  return cheapest;
+}
+
+function renderShopFundingQuote() {
+  const box = el.shopFundingQuote;
+  const quote = getTwoStackRecruitQuote();
+  box.hidden = !quote;
+  if (!quote) {
+    box.textContent = "";
+    return;
+  }
+  const label = ({ item, price }) => `${item.name} (⏳${item.freshness}, ${price}G)`;
+  box.textContent = `💰 예산을 채우는 일반 생재료 판매 예시: ${label(quote.first)} + ${label(quote.second)} 각 1개 → +${quote.total}G · 영입 후 ${state.gold + quote.total - quote.cost}G. 가방에서 직접 판매하세요.`;
+}
+
 function renderShopTab() {
   const cost = getNextRecruitCost();
+  renderShopFundingQuote();
   const hasInheritDonor = state.party.some((p) => p.eaten >= MIN_EATEN_FOR_INHERIT);
   el.btnShopReroll.textContent = state.freeRerollAvailable ? "🎲 무료 리롤 (4세트!)" : "🎲 리롤 (10G)";
   el.btnShopReroll.disabled = !state.freeRerollAvailable && state.gold < 10;
