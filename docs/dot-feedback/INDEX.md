@@ -199,3 +199,4 @@
 | FB-192 | OPEN | Balance | 보스 두 웨이브의 포만감·조리 횟수 공유를 출격 전에 표시 | `dot/fb-192-boss-food-budget-note` | [FB-192.md](FB-192.md) |
 | FB-193 | OPEN | Balance | 전사 직후 보충 영입 가능 시 다음 일반층 자동 출격 보류 | `dot/fb-193-affordable-replacement-hold` | [FB-193.md](FB-193.md) |
 | FB-194 | OPEN | Balance | 출격 전 첫 웨이브 상대 일반타 피해 범위 표시 | `dot/fb-194-camp-primary-hit-forecast` | [FB-194.md](FB-194.md) |
+| FB-195 | OPEN | Balance | 전투 중 전사 슬롯에 생존 인원 기준으로 층당 한 번 유료 보충 선택 | `dot/fb-195-midbattle-casualty-reinforcement` | [FB-195.md](FB-195.md) |
