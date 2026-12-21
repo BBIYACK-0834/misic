@@ -221,7 +221,7 @@ function startNewRun() {
   enterPrepStage(1);
 }
 
-function enterPrepStage(stageNum) {
+function enterPrepStage(stageNum, { fallenOnClear = 0 } = {}) {
   state.stage = stageNum;
 
   const isBiomeShift = stageNum > 1 && (stageNum - 1) % BIOME_SHIFT_INTERVAL === 0;
@@ -271,6 +271,11 @@ function enterPrepStage(stageNum) {
   renderDeck();
 
   if (state.autoAdvance && !isBossFloor && !isBiomeShift && state.bag.length < MAX_BAG_SLOTS) {
+    const recruitCost = getNextRecruitCost();
+    if (fallenOnClear > 0 && recruitCost !== null && state.gold >= recruitCost && state.shopCandidates.length > 0) {
+      el.prepMsg.textContent = `⏸️ 전사 ${fallenOnClear}명 · ${recruitCost}G로 보충 영입 가능. 영입하거나 전투 시작을 눌러 진행하세요.`;
+      return;
+    }
     setTimeout(() => {
       if (state.phase === "prep" && state.autoAdvance) beginBattle();
     }, 350);
@@ -828,6 +833,6 @@ function onBattleVictory() {
     } else {
       setLog(`🎉 ${state.stage}F 승리! (+${clearGold}G)${fallenNote}`);
     }
-    enterPrepStage(state.stage + 1);
+    enterPrepStage(state.stage + 1, { fallenOnClear: fallen.length });
   }, 750);
 }
