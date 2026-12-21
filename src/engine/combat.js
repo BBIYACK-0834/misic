@@ -190,6 +190,7 @@ function startNewRun() {
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
   state.fallenCount = 0;
+  state.defeatCause = null;
   state.biomeTickClock = 0;
   state.cooksLeftThisStage = 1;
   state.freeRerollAvailable = getCourseFilledCount() >= 4;
@@ -287,6 +288,7 @@ function beginBattle() {
 
   snapPartyToGrid();
   state.battleStats = {};
+  state.defeatCause = null;
   state.biomeTickClock = 0;
   const trait = getBiomeTrait();
   if (trait.battleStartGold) {
@@ -438,6 +440,7 @@ function stepCombat(dt) {
     if (state.biomeTickClock >= trait.hazardInterval) {
       state.biomeTickClock = 0;
       const isPoison = trait.hazardKind === "poison";
+      const livingBeforePulse = aliveParty.length;
       const hIcon = isPoison ? "☣️" : "🔥";
       const hCol = isPoison ? "#94d82d" : "#ff6b6b";
       aliveParty.forEach((p) => {
@@ -461,6 +464,7 @@ function stepCombat(dt) {
       aliveEnemies = state.enemies.filter((e) => e.hp > 0);
       renderPartyTab();
       if (aliveParty.length === 0) {
+        state.defeatCause = { kind: isPoison ? "poison" : "burn", livingBeforePulse, wave: state.subWave };
         state.phase = "ended";
         showEndModal(false);
         return;
@@ -746,7 +750,14 @@ function enemyAct(enemy) {
     )
   );
 
+  const hpBefore = target.hp;
   target.hp = Math.max(0, target.hp - dmg);
+  if (target.hp === 0 && aliveParty.length === 1) {
+    state.defeatCause = {
+      kind: "enemy", name: enemy.name, rangeType: enemy.rangeType,
+      hunterName: target.name, hpBefore, damage: dmg, wave: state.subWave,
+    };
+  }
   target.hitFlash = 1;
 
   if (hasPassive(target, "res_fortress") && enemy.hp > 0) {

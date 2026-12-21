@@ -858,13 +858,27 @@ function renderFullCourseTab() {
   });
 }
 
+function getDefeatCauseText(cause) {
+  if (!cause) return "";
+  const wave = state.maxSubWaves > 1 ? `${cause.wave}/${state.maxSubWaves} 웨이브 · ` : "";
+  if (cause.kind === "poison" || cause.kind === "burn") {
+    const hazard = cause.kind === "poison" ? "유황 독기로" : "용암 화상으로";
+    return `마지막 피해: ${wave}${hazard} 남은 헌터 ${cause.livingBeforePulse}명 쓰러짐.`;
+  }
+  if (cause.kind === "enemy") {
+    const range = cause.rangeType === "ranged" ? "원거리" : "근거리";
+    return `마지막 피해: ${wave}${cause.name}의 ${range} 공격 ${cause.damage}. ${cause.hunterName}의 피격 전 HP ${cause.hpBefore}.`;
+  }
+  return "";
+}
+
 function showEndModal(isWin) {
   localStorage.removeItem(STORAGE_RUN_KEY);
   el.endIcon.textContent = isWin ? "💎" : "💀";
   el.endTitle.textContent = isWin ? "200F 정복! 결정수 보석육 획득!" : `${state.stage}F에서 파티 전멸...`;
   el.endDesc.textContent = isWin
     ? "진형 배치, 식재료 경제, 중첩 요리 증강, 연쇄 계승까지 완벽하게 해내며 200층을 정복했습니다!"
-    : "생재료로 체급을 올리고, 맛 태그 요리를 중첩시켜 시너지 빌드를 완성해 보세요!";
+    : getDefeatCauseText(state.defeatCause) || "생재료로 체급을 올리고, 맛 태그 요리를 중첩시켜 시너지 빌드를 완성해 보세요!";
   el.endStats.innerHTML =
     `<div style="color:#ffd43b;font-weight:800;margin-bottom:6px;">💰 최종 골드: ${state.gold}G · 💀 전사 이탈: ${state.fallenCount}명 · 📖 도감: ${state.discoveredDishes.size + state.discoveredResonances.size}/${TAG_RECIPES.length + 1 + LEGACY_RESONANCES.length} · 🍽️ 풀코스: ${getCourseFilledCount()}/8</div>` +
     state.party.map((p) => `<strong>${p.name}</strong> — HP ${p.maxHp} / ATK ${p.atk} / DEF ${p.def}`).join("<br>");
