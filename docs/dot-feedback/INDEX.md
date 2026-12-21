@@ -194,3 +194,4 @@
 | FB-187 | OPEN | Balance | Show discovered local dishes on Marco destination cards | `dot/fb-187-marco-known-hunt-dish` | [FB-187.md](FB-187.md) |
 | FB-188 | OPEN | Balance | Show surviving guards after the named boss falls | `dot/fb-188-boss-down-guards-active` | [FB-188.md](FB-188.md) |
 | FB-189 | OPEN | Balance | Offer optional faster ripening and expiry for discovered fermented stew | `dot/fb-189-optional-quick-aged-stew` | [FB-189.md](FB-189.md) |
+| FB-190 | OPEN | Balance | 화상·독기로 잃은 실제 체력과 쓰러진 수 표시 | `dot/fb-190-hazard-damage-meter` | [FB-190.md](FB-190.md) |
