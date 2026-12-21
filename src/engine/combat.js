@@ -776,6 +776,11 @@ function enemyAct(enemy) {
   renderPartyTab();
 }
 
+function getStageClearGold(stage = state.stage) {
+  const goldMult = getBiomeTrait().goldMult || 1;
+  return Math.round((6 + Math.floor(stage / 4)) * getFloorTierMult(stage) * goldMult);
+}
+
 function onBattleVictory() {
   if (state.mode === "classic" && state.stage >= CLASSIC_MAX_FLOOR) {
     state.phase = "ended";
@@ -786,8 +791,7 @@ function onBattleVictory() {
     return;
   }
 
-  const trait = getBiomeTrait();
-  const clearGold = Math.round((6 + Math.floor(state.stage / 4)) * getFloorTierMult() * (trait.goldMult || 1));
+  const clearGold = getStageClearGold();
   state.gold += clearGold;
 
   if (state.party.some((p) => p.humanType === "luna" && p.hp > 0)) {

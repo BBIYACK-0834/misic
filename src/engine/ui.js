@@ -436,6 +436,23 @@ function rerollShop() {
   renderShopTab();
 }
 
+function getPrepClearBudgetText() {
+  if (state.phase !== "prep") return "";
+  if (state.mode === "classic" && state.stage >= CLASSIC_MAX_FLOOR) {
+    return "🏆 200층은 원정의 끝입니다. 클리어 후 사용할 영입 자금은 없습니다.";
+  }
+
+  const reward = getStageClearGold();
+  const projected = state.gold + reward;
+  const price = getNextRecruitCost();
+  const result = state.maxSubWaves > 1 ? "두 웨이브 모두 격파" : "이 층 클리어";
+  const budget = `💰 ${result} 시 기본 +${reward}G: ${state.gold}G → ${projected}G`;
+  const priceHint = price !== null && state.gold < price
+    ? ` · 다음 영입비 ${price}G 기준 ${projected >= price ? "충족" : `${price - projected}G 부족`} (인원 유지 시)`
+    : "";
+  return `${budget}${priceHint} · 출격·처치·전리품 골드 및 지출 제외`;
+}
+
 function updateHud() {
   const nextShift = Math.floor((state.stage - 1) / BIOME_SHIFT_INTERVAL) * BIOME_SHIFT_INTERVAL + BIOME_SHIFT_INTERVAL + 1;
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
@@ -445,6 +462,11 @@ function updateHud() {
   el.hudBiome.textContent = biome.name;
   el.hudWave.textContent = state.mode === "classic" ? `${state.stage}F / 200F` : `${state.stage}F (무한)`;
   el.hudGold.textContent = `💰 ${state.gold}G`;
+  if (el.shopClearBudget) {
+    const budget = getPrepClearBudgetText();
+    el.shopClearBudget.textContent = budget;
+    el.shopClearBudget.hidden = !budget;
+  }
   el.waveProgressFill.style.width = state.mode === "classic" ? `${Math.min(100, (state.stage / CLASSIC_MAX_FLOOR) * 100)}%` : "100%";
   el.hudStatus.textContent =
     state.phase === "prep"

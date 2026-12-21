@@ -109,6 +109,7 @@ const el = {
   btnCookNow: document.getElementById("btn-cook-now"),
   recipeList: document.getElementById("recipe-list"),
   shopCostHint: document.getElementById("shop-cost-hint"),
+  shopClearBudget: document.getElementById("shop-clear-budget"),
   shopCards: document.getElementById("shop-cards"),
   btnShopReroll: document.getElementById("btn-shop-reroll"),
   codexGrid: document.getElementById("codex-grid"),
