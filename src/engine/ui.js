@@ -436,6 +436,21 @@ function rerollShop() {
   renderShopTab();
 }
 
+function updateBattlePhaseStatus() {
+  let text;
+  if (state.phase === "battle") {
+    text = `⚔️ AI 전투 (W${state.subWave}/${state.maxSubWaves})`;
+    if (state.subWave > 1 && state.enemies.some((e) => e.isBoss && e.hp <= 0)) {
+      const guardsLeft = state.enemies.filter((e) => !e.isBoss && e.hp > 0).length;
+      if (guardsLeft > 0) text += ` · 보스 쓰러짐, 호위 ${guardsLeft}마리 남음`;
+    }
+  } else if (state.phase === "prep") text = "🛠️ 진형·요리·영입 세팅 중";
+  else if (state.phase === "event") text = "⚠️ 돌발 이벤트!";
+  else if (state.phase === "biomeChoice") text = "🧭 사냥터 선택!";
+  else text = "🏁 종료";
+  if (el.hudStatus.textContent !== text) el.hudStatus.textContent = text;
+}
+
 function updateHud() {
   const nextShift = Math.floor((state.stage - 1) / BIOME_SHIFT_INTERVAL) * BIOME_SHIFT_INTERVAL + BIOME_SHIFT_INTERVAL + 1;
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
@@ -446,16 +461,7 @@ function updateHud() {
   el.hudWave.textContent = state.mode === "classic" ? `${state.stage}F / 200F` : `${state.stage}F (무한)`;
   el.hudGold.textContent = `💰 ${state.gold}G`;
   el.waveProgressFill.style.width = state.mode === "classic" ? `${Math.min(100, (state.stage / CLASSIC_MAX_FLOOR) * 100)}%` : "100%";
-  el.hudStatus.textContent =
-    state.phase === "prep"
-      ? "🛠️ 진형·요리·영입 세팅 중"
-      : state.phase === "battle"
-      ? `⚔️ AI 전투 (W${state.subWave}/${state.maxSubWaves})`
-      : state.phase === "event"
-      ? "⚠️ 돌발 이벤트!"
-      : state.phase === "biomeChoice"
-      ? "🧭 사냥터 선택!"
-      : "🏁 종료";
+  updateBattlePhaseStatus();
   const traitText = biome.trait ? ` · ${biome.trait.label}(${biome.trait.desc})` : "";
   el.biomeNextHint.textContent = `🗺️ 현재: ${biome.name}${traitText} · 다음 이동: ${nextShift}F`;
 }
@@ -859,6 +865,7 @@ function renderFullCourseTab() {
 }
 
 function showEndModal(isWin) {
+  updateBattlePhaseStatus();
   localStorage.removeItem(STORAGE_RUN_KEY);
   el.endIcon.textContent = isWin ? "💎" : "💀";
   el.endTitle.textContent = isWin ? "200F 정복! 결정수 보석육 획득!" : `${state.stage}F에서 파티 전멸...`;

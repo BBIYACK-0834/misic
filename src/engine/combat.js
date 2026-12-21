@@ -528,6 +528,7 @@ function stepCombat(dt) {
 function checkMonsterDeath(monster) {
   if (monster.hp <= 0 && !monster.dropped) {
     monster.dropped = true;
+    if (state.phase === "battle" && state.subWave > 1) updateBattlePhaseStatus();
     const dt = monster.dropTable || { none: 0.4, common: "aged_loin", commonP: 0.5, rare: "salt_scallop", rareP: 0.1 };
     const aliveLeft = state.enemies.filter((e) => e.hp > 0).length;
     const isLastOfStage = state.subWave >= state.maxSubWaves && aliveLeft === 0;
