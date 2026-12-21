@@ -261,7 +261,7 @@ function enterPrepStage(stageNum) {
 
   const isBossFloor = stageNum % 10 === 0;
   el.prepMsg.textContent = isBossFloor
-    ? `🔥 ${stageNum}F 보스 층! (2웨이브 증원) — 진형과 먹방을 정비하고 도전하세요!`
+    ? `🔥 ${stageNum}F 보스 2웨이브 · 포만감과 조리 횟수 공유. 증원전에서 완성 요리를 먹이려면 위장 ${MAX_FULLNESS}칸을 비워 두세요.`
     : `🛠️ ${stageNum}F 준비! 진형·요리·영입을 세팅하고 전투를 시작하세요!`;
   el.btnStartBattle.disabled = false;
   el.btnStartBattle.textContent = "⚔️ 전투 시작!";
