@@ -1199,7 +1199,7 @@ body {
   gap: 5px;
 }
 
-.shop-inherit-btn {
+.shop-inherit-btn, .shop-replace-btn {
   width: 100%;
   background: linear-gradient(135deg, #5f3dc4, #862e9c);
   color: #fff;
@@ -1211,7 +1211,7 @@ body {
   cursor: pointer;
 }
 
-.shop-inherit-btn:disabled {
+.shop-inherit-btn:disabled, .shop-replace-btn:disabled {
   opacity: 0.38;
   cursor: not-allowed;
 }

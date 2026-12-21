@@ -328,6 +328,28 @@ function buyHunter(hunterId) {
   setLog(`🤝 [${tpl.name}]을(를) ${cost}G에 영입했습니다! (${state.party.length}/${MAX_PARTY_SIZE}명)`);
 }
 
+function buyBattleReplacement(hunterId, quotedOffer) {
+  const offer = getBattleReplacementOffer();
+  if (!offer || !quotedOffer || offer.floor !== quotedOffer.floor || offer.donorId !== quotedOffer.donorId ||
+      offer.cost !== quotedOffer.cost || state.gold < offer.cost || !state.shopCandidates.includes(hunterId) ||
+      !HUNTER_POOL[hunterId] || state.party.some(p => p.id === hunterId)) return;
+  const old = state.party[offer.idx];
+  const fresh = instantiateHunter(hunterId, old.gridCol, old.gridRow, offer.cost);
+  state.gold -= offer.cost;
+  state.party[offer.idx] = fresh;
+  state.fallenCount += 1;
+  state.battleReplacementFloor = state.stage;
+  state.battleReplacementLostId = old.id;
+  state.battleStats[fresh.id] = { dmg: 0, heal: 0 };
+  state.shopCandidates = state.shopCandidates.filter(id => id !== hunterId);
+  saveRunState();
+  sfx.play("cook");
+  updateHud();
+  renderDeck();
+  renderDpsMeter();
+  setLog(`🩹 ${old.name} 영구 이탈 · ${fresh.name} ${offer.cost}G 보충 영입 (층당 1회)`);
+}
+
 function openInheritModal(newHunterId) {
   const newTpl = HUNTER_POOL[newHunterId];
   const inheritCost = 20;
@@ -445,6 +467,7 @@ function updateHud() {
   el.hudBiome.textContent = biome.name;
   el.hudWave.textContent = state.mode === "classic" ? `${state.stage}F / 200F` : `${state.stage}F (무한)`;
   el.hudGold.textContent = `💰 ${state.gold}G`;
+  refreshBattleReplacementShop();
   el.waveProgressFill.style.width = state.mode === "classic" ? `${Math.min(100, (state.stage / CLASSIC_MAX_FLOOR) * 100)}%` : "100%";
   el.hudStatus.textContent =
     state.phase === "prep"
@@ -744,7 +767,21 @@ function renderCookTab() {
   }
 }
 
+let battleReplacementShopKey = "";
+
+function getBattleReplacementShopKey(offer) {
+  return offer ? `${offer.floor}/${offer.donorId}/${offer.cost}/${state.gold >= offer.cost}` : "";
+}
+
+function refreshBattleReplacementShop() {
+  if (state.activeTab === "shop" && battleReplacementShopKey !== getBattleReplacementShopKey(getBattleReplacementOffer())) {
+    renderShopTab();
+  }
+}
+
 function renderShopTab() {
+  const replacement = getBattleReplacementOffer();
+  battleReplacementShopKey = getBattleReplacementShopKey(replacement);
   const cost = getNextRecruitCost();
   const hasInheritDonor = state.party.some((p) => p.eaten >= MIN_EATEN_FOR_INHERIT);
   el.btnShopReroll.textContent = state.freeRerollAvailable ? "🎲 무료 리롤 (4세트!)" : "🎲 리롤 (10G)";
@@ -771,6 +808,7 @@ function renderShopTab() {
       </div>
       <div class="shop-actions">
         ${cost !== null ? `<button class="shop-buy-btn" ${state.gold < cost ? "disabled" : ""}>💰 ${cost}G 신규 영입</button>` : ""}
+        ${replacement ? `<button class="shop-replace-btn" title="전사자는 영구 이탈 · 현재 층에서 보충 1회" ${state.gold < replacement.cost ? "disabled" : ""}>🩹 ${replacement.cost}G 전사 슬롯 보충</button>` : ""}
         <button class="shop-inherit-btn" ${!hasInheritDonor || state.gold < 20 ? "disabled" : ""}>
           🧬 20G 연쇄 계승 ${hasInheritDonor ? "(50% 승계)" : `(먹방 ${MIN_EATEN_FOR_INHERIT}회+ 필요)`}
         </button>
@@ -778,6 +816,7 @@ function renderShopTab() {
     `;
     const buyBtn = card.querySelector(".shop-buy-btn");
     if (buyBtn) buyBtn.addEventListener("click", () => buyHunter(id));
+    if (replacement) card.querySelector(".shop-replace-btn").addEventListener("click", () => buyBattleReplacement(id, replacement));
     card.querySelector(".shop-inherit-btn").addEventListener("click", () => openInheritModal(id));
     el.shopCards.appendChild(card);
   });

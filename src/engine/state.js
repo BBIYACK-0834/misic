@@ -63,6 +63,8 @@ const state = {
   battleStats: {},
   uidCounter: 1,
   fallenCount: 0,
+  battleReplacementFloor: 0,
+  battleReplacementLostId: null,
   biomeTickClock: 0,
   shake: 0,
   lastTime: 0,
@@ -143,6 +145,15 @@ function getCourseFilledCount() {
   return Object.keys(state.fullCourse).filter((k) => !!state.fullCourse[k]).length;
 }
 
+function getBattleReplacementOffer() {
+  if (state.phase !== "battle" || state.battleReplacementFloor === state.stage ||
+      !state.enemies.some(e => e.hp > 0)) return null;
+  const liveCount = state.party.filter(p => p.hp > 0).length;
+  const idx = state.party.findIndex(p => p.hp <= 0);
+  if (liveCount === 0 || liveCount >= MAX_PARTY_SIZE || idx === -1) return null;
+  return { idx, donorId: state.party[idx].id, floor: state.stage, cost: RECRUIT_COSTS[liveCount] };
+}
+
 function getNextRecruitCost() {
   if (state.party.length >= MAX_PARTY_SIZE) return null;
   return RECRUIT_COSTS[state.party.length] || 100;
@@ -200,6 +211,8 @@ function saveRunState() {
         bag: state.bag,
         uidCounter: state.uidCounter,
         fallenCount: state.fallenCount,
+        battleReplacementFloor: state.battleReplacementFloor,
+        battleReplacementLostId: state.battleReplacementLostId,
       })
     );
   } catch (_) {}
@@ -230,6 +243,8 @@ function loadRunState() {
   });
   state.uidCounter = s.uidCounter || 100;
   state.fallenCount = s.fallenCount || 0;
+  state.battleReplacementFloor = s.battleReplacementFloor || 0;
+  state.battleReplacementLostId = s.battleReplacementLostId || null;
   return true;
 }
 

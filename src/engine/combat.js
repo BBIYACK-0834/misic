@@ -180,7 +180,8 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
 
 function rollShopCandidates() {
   const owned = state.party.map((p) => p.id);
-  const avail = Object.values(HUNTER_POOL).filter((h) => !owned.includes(h.id));
+  const avail = Object.values(HUNTER_POOL).filter((h) => !owned.includes(h.id) &&
+    !(state.battleReplacementFloor === state.stage && h.id === state.battleReplacementLostId));
   state.shopCandidates = [...avail].sort(() => Math.random() - 0.5).slice(0, 3).map((h) => h.id);
 }
 
@@ -190,6 +191,8 @@ function startNewRun() {
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
   state.fallenCount = 0;
+  state.battleReplacementFloor = 0;
+  state.battleReplacementLostId = null;
   state.biomeTickClock = 0;
   state.cooksLeftThisStage = 1;
   state.freeRerollAvailable = getCourseFilledCount() >= 4;
@@ -459,6 +462,7 @@ function stepCombat(dt) {
       });
       aliveParty = state.party.filter((p) => p.hp > 0);
       aliveEnemies = state.enemies.filter((e) => e.hp > 0);
+      refreshBattleReplacementShop();
       renderPartyTab();
       if (aliveParty.length === 0) {
         state.phase = "ended";
@@ -773,6 +777,7 @@ function enemyAct(enemy) {
   if (enemy.isBoss) state.shake = 11;
 
   state.floatTexts.push({ x: target.x, y: target.y - 50, text: `-${dmg}`, color: "#ff6b6b", life: 0.9 });
+  if (target.hp <= 0 || enemy.hp <= 0) refreshBattleReplacementShop();
   renderPartyTab();
 }
 
@@ -798,6 +803,7 @@ function onBattleVictory() {
 
   const isBossClear = state.stage % 10 === 0;
   state.phase = "transition";
+  refreshBattleReplacementShop();
   setTimeout(() => {
     state.groundDrops.forEach((d) => {
       if (!d.collected) collectDrop(d);
