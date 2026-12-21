@@ -370,7 +370,7 @@ function getFloorTierMult(floor = state.stage) {
   return 1 + Math.floor((floor - 1) / 10) * 0.35;
 }
 
-function addIngredientToBag(ingId, isPrime = false) {
+function getIngredientPickupTerms(ingId, isPrime = false) {
   const base = INGREDIENTS[ingId];
   if (!base) return;
   const hasNav = state.party.some((p) => p.humanType === "marco");
@@ -380,20 +380,28 @@ function addIngredientToBag(ingId, isPrime = false) {
   const tierLv = 1 + Math.floor((state.stage - 1) / 10);
   const primeMult = isPrime ? 1.35 : 1;
 
-  const existing = state.bag.find(
-    (x) =>
-      !x.isDish &&
-      !x.isSpoiled &&
-      x.baseId === base.id &&
-      x.freshness === fresh &&
-      (x.tierLv || 1) === tierLv &&
-      !!x.isPrime === !!isPrime
-  );
+  const autoGold = Math.round(base.basePrice * tierMult * primeMult * 0.5);
+  return { base, isPrime: !!isPrime, fresh, tierMult, tierLv, primeMult, autoGold };
+}
+
+function matchesIngredientPickup(item, pickup) {
+  return !item.isDish &&
+    !item.isSpoiled &&
+    item.baseId === pickup.base.id &&
+    item.freshness === pickup.fresh &&
+    (item.tierLv || 1) === pickup.tierLv &&
+    !!item.isPrime === pickup.isPrime;
+}
+
+function addIngredientToBag(ingId, isPrime = false) {
+  const pickup = getIngredientPickupTerms(ingId, isPrime);
+  if (!pickup) return;
+  const { base, fresh, tierMult, tierLv, primeMult, autoGold } = pickup;
+  const existing = state.bag.find((item) => matchesIngredientPickup(item, pickup));
   if (existing) {
     existing.qty += 1;
   } else {
     if (state.bag.length >= MAX_BAG_SLOTS) {
-      const autoGold = Math.round(base.basePrice * tierMult * primeMult * 0.5);
       state.gold += autoGold;
       setLog(`🎒 가방(8칸)이 가득 차 [${isPrime ? "✨특상 " : ""}${base.name}] 자동 처분(+${autoGold}G)!`);
       updateHud();

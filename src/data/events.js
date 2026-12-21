@@ -1,13 +1,70 @@
 // 60 Seconds!-Style Survival & Wilderness Gourmet Events
 
+const LOCAL_LOOT_RARE_CHANCE = 0.35;
+const TOMB_SUCCESS_CHANCE = 0.6;
+const TOMB_SUCCESS_GOLD = 30;
+const TOMB_SAFE_GOLD = 15;
+
 function pickCurrentBiomeIngredientId() {
   const biome = BIOMES[state.biomeId];
   if (biome && biome.monsters && biome.monsters.length > 0) {
     const m = biome.monsters[Math.floor(Math.random() * biome.monsters.length)];
-    return Math.random() < 0.35 ? m.dropTable.rare : m.dropTable.common;
+    return Math.random() < LOCAL_LOOT_RARE_CHANCE ? m.dropTable.rare : m.dropTable.common;
   }
   const keys = Object.keys(INGREDIENTS);
   return keys[Math.floor(Math.random() * keys.length)];
+}
+
+function getTombLocalLootWeights(keys) {
+  const monsters = BIOMES[state.biomeId]?.monsters;
+  if (!monsters?.length) return keys.map((id) => [id, 1 / keys.length]);
+  const weights = new Map();
+  for (const { dropTable } of monsters) {
+    for (const [id, chance] of [[dropTable.common, 1 - LOCAL_LOOT_RARE_CHANCE], [dropTable.rare, LOCAL_LOOT_RARE_CHANCE]]) {
+      weights.set(id, (weights.get(id) || 0) + chance / monsters.length);
+    }
+  }
+  return [...weights];
+}
+
+function getTombProjectedAutoGold(first, second) {
+  const bag = [...state.bag];
+  let extraGold = 0;
+  for (const item of [first, second]) {
+    if (bag.some((slot) => matchesIngredientPickup(slot, item))) continue;
+    if (bag.length >= MAX_BAG_SLOTS) {
+      extraGold += item.autoGold;
+    } else {
+      bag.push({ baseId: item.base.id, freshness: item.fresh, tierLv: item.tierLv, isPrime: item.isPrime });
+    }
+  }
+  return extraGold;
+}
+
+function getTombHireFundingQuote() {
+  const cost = getNextRecruitCost();
+  const shortfall = cost - state.gold - TOMB_SUCCESS_GOLD;
+  if (cost === null || shortfall <= 0 || state.bag.length < MAX_BAG_SLOTS - 1) return null;
+
+  const keys = Object.keys(INGREDIENTS);
+  const projections = new Map(keys.map((id) => [id, getIngredientPickupTerms(id)]));
+  let chance = 0;
+  for (const [local, probability] of getTombLocalLootWeights(keys)) {
+    for (const global of keys) {
+      if (getTombProjectedAutoGold(projections.get(local), projections.get(global)) >= shortfall) {
+        chance += probability / keys.length;
+      }
+    }
+  }
+  if (chance === 0) return null;
+  return { cost, chance: Math.min(TOMB_SUCCESS_CHANCE, chance * TOMB_SUCCESS_CHANCE), safeMissing: cost - state.gold - TOMB_SAFE_GOLD };
+}
+
+function describeTombHireFunding() {
+  const quote = getTombHireFundingQuote();
+  if (!quote) return "";
+  const pct = Math.round(quote.chance * 1000) / 10;
+  return `자동 처분 포함, 실패까지 총 ${pct}%로 ${quote.cost}G 영입비 충족 · 안전 선택은 ${quote.safeMissing}G 부족 (영입 후보·직접 판매 별도)`;
 }
 
 const SURVIVAL_EVENTS = [
@@ -105,18 +162,19 @@ const SURVIVAL_EVENTS = [
     desc: "봉인된 고대 지하 창고를 발견했습니다. 금화와 희귀 특수부위가 보이지만 함정 냄새도 강합니다...",
     choices: [
       {
-        title: "깊숙이 도굴하기! (성공 60%)",
-        sub: "성공: +30G & 희귀 식재료 2개 / 실패: 독가스 (HP -25%)",
+        title: `깊숙이 도굴하기! (성공 ${TOMB_SUCCESS_CHANCE * 100}%)`,
+        sub: `성공: +${TOMB_SUCCESS_GOLD}G & 희귀 식재료 2개 / 실패: 독가스 (HP -25%)`,
+        getFundingNote: describeTombHireFunding,
         run: () => {
-          if (Math.random() < 0.6) {
-            state.gold += 30;
+          if (Math.random() < TOMB_SUCCESS_CHANCE) {
+            state.gold += TOMB_SUCCESS_GOLD;
             const keys = Object.keys(INGREDIENTS);
             const k1 = pickCurrentBiomeIngredientId();
             const k2 = keys[Math.floor(Math.random() * keys.length)];
             addIngredientToBag(k1);
             addIngredientToBag(k2);
             sfx.play("cook");
-            return `💎 도굴 대성공! +30G & [${INGREDIENTS[k1].name}], [${INGREDIENTS[k2].name}] 획득!`;
+            return `💎 도굴 대성공! +${TOMB_SUCCESS_GOLD}G & [${INGREDIENTS[k1].name}], [${INGREDIENTS[k2].name}] 획득!`;
           }
           state.party.forEach((p) => (p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.25))));
           sfx.play("rot");
@@ -125,11 +183,11 @@ const SURVIVAL_EVENTS = [
       },
       {
         title: "입구 금화만 살짝 챙기기 (안전)",
-        sub: "안전하게 +15G 획득",
+        sub: `안전하게 +${TOMB_SAFE_GOLD}G 획득`,
         run: () => {
-          state.gold += 15;
+          state.gold += TOMB_SAFE_GOLD;
           sfx.play("pickup");
-          return "💰 안전하게 +15G를 챙겼습니다!";
+          return `💰 안전하게 +${TOMB_SAFE_GOLD}G를 챙겼습니다!`;
         },
       },
     ],
