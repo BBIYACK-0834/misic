@@ -207,3 +207,4 @@
 | FB-200 | OPEN | Balance | 발견한 회복 요리에서 고품질 재료 선택과 두 조합 판매가 비교 | `dot/fb-200-recovery-grade-fill` | [FB-200.md](FB-200.md) |
 | FB-201 | OPEN | Balance | 패배 화면에 마지막 공격 또는 지형 피해 출처 표시 | `dot/fb-201-defeat-finishing-source` | [FB-201.md](FB-201.md) |
 | FB-202 | OPEN | Balance | 일반 생재료 두 묶음에서 하나씩 팔아 영입비를 채우는 예시 표시 | `dot/fb-202-two-stack-recruit-quote` | [FB-202.md](FB-202.md) |
+| FB-203 | OPEN | Balance | 빈 위장 저체력 헌터에게 전골 조리가 가능하면 자동 출격 보류 | `dot/fb-203-auto-cookable-stew-hold` | [FB-203.md](FB-203.md) |
