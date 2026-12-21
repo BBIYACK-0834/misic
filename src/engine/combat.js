@@ -71,6 +71,10 @@ function recordBiomeHistory(prevBiomeId) {
   state.recentBiomes = next;
 }
 
+function getOrdinaryWaveSize(stageNum, subWave = 1) {
+  return Math.min(6, 2 + Math.floor(stageNum / 6) + (subWave > 1 ? 1 : 0));
+}
+
 function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
   const scale =
@@ -140,7 +144,7 @@ function spawnEnemiesForSubWave(stageNum, subWave, isReinforcement = false) {
     return list;
   }
 
-  const count = Math.min(6, 2 + Math.floor(stageNum / 6) + (subWave > 1 ? 1 : 0));
+  const count = getOrdinaryWaveSize(stageNum, subWave);
   const list = [];
   for (let i = 0; i < count; i++) {
     const tpl =
@@ -320,17 +324,40 @@ function beginBattle() {
   setLog(`⚔️ ${state.stage}F 전투 개시!`);
 }
 
+function getRareDropProbability(dropTable, trait) {
+  const bonus = dropTable.rarePrime ? (trait.primeBonus || 0) : 0;
+  return Math.min(0.45, dropTable.rareP + bonus);
+}
+
+function getBiomePrimeForecast(biome, stageNum) {
+  if (stageNum % 10 === 0 || !biome.monsters?.length) return "";
+  const rates = biome.monsters.map(({ dropTable }) =>
+    dropTable?.rarePrime ? getRareDropProbability(dropTable, biome.trait || {}) : 0
+  );
+  const count = getOrdinaryWaveSize(stageNum);
+  const extrasStart = Math.min(rates.length, 2);
+  const avg = rates.reduce((sum, rate) => sum + rate, 0) / rates.length;
+  const noPrime = rates.slice(0, extrasStart).reduce((p, rate) => p * (1 - rate), 1) *
+    (1 - avg) ** (count - extrasStart);
+  const min = Math.round(Math.min(...rates) * 100);
+  const max = Math.round(Math.max(...rates) * 100);
+  const perMonster = min === max ? `${min}%` : `${min}~${max}%`;
+  return `✨ 특상: 1마리 ${perMonster} · 첫 전투 ${count}마리 모두 처치 시 1개 이상 드랍 약 ${Math.round((1 - noPrime) * 100)}%`;
+}
+
 function openBiomeChoiceModal(options) {
   state.phase = "biomeChoice";
   el.biomeChoiceCards.innerHTML = "";
   options.forEach((b) => {
     const card = document.createElement("div");
     card.className = "biome-choice-card";
+    const primeForecast = getBiomePrimeForecast(b, state.stage);
     card.innerHTML = `
       <div class="bc-name">${b.name}</div>
       ${b.trait ? `<div class="bc-trait">${b.trait.label}: ${b.trait.desc}</div>` : ""}
       <div class="bc-desc">${b.desc}</div>
       <div class="bc-drops">${b.dropsText}</div>
+      ${primeForecast ? `<div class="bc-drops">${primeForecast}</div>` : ""}
       <div class="bc-btn">이 사냥터로 출발 ▶</div>
     `;
     card.addEventListener("click", () => {
@@ -532,8 +559,7 @@ function checkMonsterDeath(monster) {
     const aliveLeft = state.enemies.filter((e) => e.hp > 0).length;
     const isLastOfStage = state.subWave >= state.maxSubWaves && aliveLeft === 0;
 
-    const primeBonus = dt.rarePrime ? (getBiomeTrait().primeBonus || 0) : 0;
-    const effRareP = Math.min(0.45, dt.rareP + primeBonus);
+    const effRareP = getRareDropProbability(dt, getBiomeTrait());
     const r = Math.random();
     if (r < effRareP) {
       state.dropsThisStage += 1;
