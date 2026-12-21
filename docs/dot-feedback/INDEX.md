@@ -210,3 +210,4 @@
 | FB-203 | OPEN | Balance | 빈 위장 저체력 헌터에게 전골 조리가 가능하면 자동 출격 보류 | `dot/fb-203-auto-cookable-stew-hold` | [FB-203.md](FB-203.md) |
 | FB-204 | OPEN | Architecture/Progression | 클래식·무한 모드 전환 시 각 원정의 정비 상태 보관 | `dot/fb-204-parked-mode` | [FB-204.md](FB-204.md) |
 | FB-205 | OPEN | Balance | 선택한 회복 요리의 다음 보스층 섭취 가능 여부 표시 | `dot/fb-205-boss-meal-window` | [FB-205.md](FB-205.md) |
+| FB-206 | OPEN | Balance | 무덤 도굴 성공률과 즉시 영입비 충족 확률을 구분 | `dot/fb-206-tomb-hire-odds` | [FB-206.md](FB-206.md) |
