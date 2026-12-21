@@ -674,6 +674,40 @@ function renderBagTab() {
   }
 }
 
+function getKnownRecipeDefaultPair(recipe) {
+  if (state.cooksLeftThisStage <= 0) return null;
+  const available = state.bag.filter((item) => !item.isDish && !item.isSpoiled && item.qty > 0);
+  const a = available.find((item) => item.cat === recipe.pair[0]);
+  const b = available.find((item) => item.cat === recipe.pair[1] && (item.uid !== a?.uid || item.qty >= 2));
+  return a && b ? [a, b] : null;
+}
+
+function getRecoveryGradeUpgrade(recipe, current = getKnownRecipeDefaultPair(recipe)) {
+  if (!current || !state.discoveredDishes.has(recipe.name) ||
+      !((recipe.healPct || 0) > 0 || (recipe.partyHealPct || 0) > 0)) return null;
+  const selectedGrade = getFreshnessQuality(...current);
+  const selectedValue = current.reduce((sum, item) => sum + getSellPrice(item), 0);
+  const available = state.bag.filter((item) => !item.isDish && !item.isSpoiled && item.qty > 0);
+  let best = null;
+  for (const a of available) {
+    if (a.cat !== recipe.pair[0]) continue;
+    for (const b of available) {
+      const shared = a.uid === b.uid;
+      if (b.cat !== recipe.pair[1] || (shared && a.qty < 2)) continue;
+      const opened = shared ? Number(a.qty === 2) : Number(a.qty === 1) + Number(b.qty === 1);
+      // Do not promote a pair that cannot fit a separate finished dish.
+      if (state.bag.length >= MAX_BAG_SLOTS && state.bag.length - opened >= MAX_BAG_SLOTS) continue;
+      const q = getFreshnessQuality(a, b);
+      if (q.mult <= selectedGrade.mult) continue;
+      const value = getSellPrice(a) + getSellPrice(b);
+      if (!best || q.mult > best.q.mult || (q.mult === best.q.mult && value < best.value)) {
+        best = { uids: [a.uid, b.uid], q, value, selectedGrade, selectedValue };
+      }
+    }
+  }
+  return best;
+}
+
 function renderCookTab() {
   el.potTitle.textContent = `🔥 구르메 냄비 (이번 스테이지 남은 요리: ${state.cooksLeftThisStage}회)`;
   const raws = state.bag.filter((x) => !x.isDish && !x.isSpoiled);
@@ -731,14 +765,26 @@ function renderCookTab() {
       row.className = "recipe-row";
       row.innerHTML = `<div class="r-top">${r.icon} ${r.name}</div><div class="r-need">[${TASTE_LABELS[r.pair[0]]}] + [${TASTE_LABELS[r.pair[1]]}]</div>`;
       row.addEventListener("click", () => {
-        if (state.cooksLeftThisStage <= 0) return;
-        const m0 = state.bag.find((x) => !x.isDish && !x.isSpoiled && x.cat === r.pair[0]);
-        const m1 = state.bag.find((x) => !x.isDish && !x.isSpoiled && x.cat === r.pair[1] && (x.uid !== (m0 && m0.uid) || x.qty >= 2));
-        if (m0 && m1) {
-          state.potUids = [m0.uid, m1.uid];
+        const pair = getKnownRecipeDefaultPair(r);
+        if (pair) {
+          state.potUids = pair.map((item) => item.uid);
           renderCookTab();
         }
       });
+      const upgrade = getRecoveryGradeUpgrade(r);
+      if (upgrade) {
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.className = "qf-pill recipe-recovery-grade";
+        choice.textContent = `회복 품질 ${upgrade.selectedGrade.label} → ${upgrade.q.label} 재료 선택 · 재료 판매가 합 ${upgrade.selectedValue} → ${upgrade.value}G`;
+        choice.addEventListener("click", (event) => {
+          event?.stopPropagation();
+          const latest = getRecoveryGradeUpgrade(r);
+          if (latest) state.potUids = latest.uids;
+          renderCookTab();
+        });
+        row.appendChild(choice);
+      }
       el.recipeList.appendChild(row);
     });
   }
