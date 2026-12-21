@@ -337,6 +337,9 @@ function openInheritModal(newHunterId) {
   }
 
   el.inheritTitle.textContent = `[${newTpl.name}]에게 누구의 미식을 계승할까요? (${inheritCost}G)`;
+  if (el.inheritGaugeNote) {
+    el.inheritGaugeNote.textContent = `전투 중 교체 직후 행동 게이지: ${HUNTER_JOIN_ACTION_GAUGE}/100 (전임자 게이지는 이어받지 않음)`;
+  }
   el.inheritList.innerHTML = "";
 
   state.party.forEach((oldH) => {

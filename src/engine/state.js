@@ -9,6 +9,7 @@ const MAX_BAG_SLOTS = 8;
 const MAX_FULLNESS = 2;
 const MAX_PARTY_SIZE = 5;
 const MIN_EATEN_FOR_INHERIT = 3;
+const HUNTER_JOIN_ACTION_GAUGE = 60;
 const CLASSIC_MAX_FLOOR = 200;
 
 // 2x3 (6-slot) Player Formation Grid
@@ -119,6 +120,7 @@ const el = {
   biomeChoiceCards: document.getElementById("biome-choice-cards"),
   inheritModal: document.getElementById("inherit-modal"),
   inheritTitle: document.getElementById("inherit-title"),
+  inheritGaugeNote: document.getElementById("inherit-gauge-note"),
   inheritList: document.getElementById("inherit-list"),
   btnCancelInherit: document.getElementById("btn-cancel-inherit"),
   eventModal: document.getElementById("event-modal"),
@@ -261,7 +263,7 @@ function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25) {
     foodCrit: 0,
     attackRange: tpl.rangeType === "melee" ? 76 : 330,
     moveSpeed: tpl.rangeType === "melee" ? 135 : 115,
-    atb: 60,
+    atb: HUNTER_JOIN_ACTION_GAUGE,
     swingT: 0,
     recoil: 0,
     hitFlash: 0,
