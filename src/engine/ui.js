@@ -133,7 +133,23 @@ function addToPot(uid) {
   renderCookTab();
 }
 
-function cookNow() {
+function getQuickAgingStew(recipe, a, b, qualityLabel) {
+  if (recipe.name !== "삭힌 발효 찜" || !state.discoveredDishes.has(recipe.name) ||
+      a.isDish || b.isDish || a.isSpoiled || b.isSpoiled ||
+      (a.uid === b.uid && a.qty < 2)) return null;
+  const quick = {
+    ...recipe,
+    displayName: `${recipe.name} (빠른 숙성)`,
+    shelfLife: recipe.shelfLife - 1,
+    desc: recipe.desc.replace(`⏳${recipe.shelfLife}`, `⏳${recipe.shelfLife - 1}`),
+  };
+  const freesSlot = a.uid === b.uid ? a.qty === 2 : a.qty === 1 || b.qty === 1;
+  if (state.bag.length >= MAX_BAG_SLOTS && !freesSlot &&
+      !findDishStack(getDishIdentity(quick, qualityLabel))) return null;
+  return quick;
+}
+
+function cookNow(quickAge = false) {
   if (state.cooksLeftThisStage <= 0) return;
   const [u0, u1] = state.potUids;
   if (!u0 || !u1) return;
@@ -142,8 +158,10 @@ function cookNow() {
   if (!a || !b) return;
   if (u0 === u1 && a.qty < 2) return;
 
-  const recipe = getRecipeResult(a, b);
+  const standard = getRecipeResult(a, b);
   const q = getFreshnessQuality(a, b);
+  const recipe = quickAge === true ? getQuickAgingStew(standard, a, b, q.label) : standard;
+  if (!recipe) return;
   const tierMult = (a.tierLv || 1) + (b.tierLv || 1) > 2 ? 1 + ((a.tierLv || 1) + (b.tierLv || 1) - 2) * 0.18 : 1;
 
   consumeOneFromStack(u0);
@@ -704,6 +722,9 @@ function renderCookTab() {
   el.potSlot1.innerHTML = b ? `<span style="font-size:20px">${b.icon}</span><span>[${TASTE_LABELS[b.cat]}] ${b.name}</span>` : "재료 2";
   el.potSlot1.className = `pot-slot${b ? " filled" : ""}`;
 
+  const quickButton = el.btnCookQuickAge;
+  quickButton.classList.add("hidden");
+  quickButton.disabled = true;
   if (state.cooksLeftThisStage <= 0) {
     el.potResultBox.textContent = "이번 스테이지 요리 횟수(1회)를 모두 사용했습니다!";
     el.btnCookNow.disabled = true;
@@ -712,6 +733,10 @@ function renderCookTab() {
     const q = getFreshnessQuality(a, b);
     if (state.discoveredDishes.has(res.name)) {
       el.potResultBox.innerHTML = `<strong>${res.icon} ${q.label} ${res.name}</strong><br>${res.desc}`;
+      if (getQuickAgingStew(res, a, b, q.label)) {
+        quickButton.classList.remove("hidden");
+        quickButton.disabled = false;
+      }
     } else {
       el.potResultBox.innerHTML = `<strong>❓ 미지의 요리 (${q.label} ???)</strong><br>아직 도감에 없는 맛 태그 조합입니다!`;
     }
@@ -896,6 +921,7 @@ el.btnAuto.addEventListener("click", () => {
 
 el.btnStartBattle.addEventListener("click", beginBattle);
 el.btnCookNow.addEventListener("click", cookNow);
+el.btnCookQuickAge.addEventListener("click", () => cookNow(true));
 el.btnShopReroll.addEventListener("click", rerollShop);
 el.btnCancelInherit.addEventListener("click", () => el.inheritModal.classList.add("hidden"));
 el.potSlot0.addEventListener("click", () => { state.potUids[0] = null; renderCookTab(); });

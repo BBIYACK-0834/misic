@@ -107,6 +107,7 @@ const el = {
   potSlot1: document.getElementById("pot-slot-1"),
   potResultBox: document.getElementById("pot-result-box"),
   btnCookNow: document.getElementById("btn-cook-now"),
+  btnCookQuickAge: document.getElementById("btn-cook-quick-age"),
   recipeList: document.getElementById("recipe-list"),
   shopCostHint: document.getElementById("shop-cost-hint"),
   shopCards: document.getElementById("shop-cards"),
@@ -431,23 +432,32 @@ function addIngredientToBag(ingId, isPrime = false) {
   renderDeck();
 }
 
-function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
-  const sellPrice = Math.round((recipe.basePrice || 34) * qualityMult * tierMult);
-  const fullName = `${qualityLabel} ${recipe.name}`.trim();
+function getDishIdentity(recipe, qualityLabel) {
+  const name = `${qualityLabel} ${recipe.displayName || recipe.name}`.trim();
   const isPermanent = recipe.shelfLife == null;
   const hasNav = state.party.some((p) => p.humanType === "marco");
   const freshness = isPermanent ? 99 : recipe.shelfLife + (hasNav ? 1 : 0);
-  const isAgingDish = recipe.preserveType === "aging";
-  const preserveType = recipe.preserveType || (isPermanent ? "permanent" : "warm");
+  return { name, isPermanent, freshness };
+}
 
-  const existing = state.bag.find(
+function findDishStack({ name, isPermanent, freshness }) {
+  return state.bag.find(
     (x) =>
       x.isDish &&
       !x.isSpoiled &&
-      x.name === fullName &&
+      x.name === name &&
       !!x.isPermanent === isPermanent &&
       x.freshness === freshness
   );
+}
+
+function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
+  const sellPrice = Math.round((recipe.basePrice || 34) * qualityMult * tierMult);
+  const identity = getDishIdentity(recipe, qualityLabel);
+  const { name: fullName, isPermanent, freshness } = identity;
+  const isAgingDish = recipe.preserveType === "aging";
+  const preserveType = recipe.preserveType || (isPermanent ? "permanent" : "warm");
+  const existing = findDishStack(identity);
   if (existing) {
     existing.qty += 1;
     return existing.uid;
