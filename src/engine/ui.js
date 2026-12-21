@@ -596,6 +596,36 @@ function renderPartyTab() {
   }
 }
 
+function getBossDishWindow(food) {
+  if (state.phase !== "prep" || state.stage % 10 === 0 || !food?.isDish || food.isSpoiled || food.isPermanent
+      || !(food.healPct > 0 || food.partyHealPct > 0) || !Number.isInteger(food.freshness) || food.freshness <= 0) return null;
+  const wins = 10 - (state.stage % 10);
+  const freeze = getBiomeTrait().freezeChance || 0;
+  const steps = Array(wins + 1).fill(0);
+  steps[0] = 1;
+  for (let n = 1; n <= wins; n += 1) {
+    for (let age = n; age > 0; age -= 1) steps[age] = steps[age] * freeze + steps[age - 1] * (1 - freeze);
+    steps[0] *= freeze;
+  }
+  const usable = steps.slice(0, food.freshness).reduce((a, b) => a + b, 0);
+  const peak = food.isAgingDish ? steps[food.freshness - 1] || 0 : 0;
+  return { floor: state.stage + wins, wins, freeze, usable, peak, normalFreshness: Math.max(0, food.freshness - wins) };
+}
+
+function formatBossDishWindow(food) {
+  const q = getBossDishWindow(food);
+  if (!q) return "";
+  const when = `${q.floor}F 보스 도달 시`;
+  if (q.freeze) {
+    const pct = (value) => value > 0 && value < 0.01 ? "1% 미만"
+      : value > 0.99 && value < 1 ? "99% 초과" : `${Math.round(value * 100)}%`;
+    const peak = food.isAgingDish && q.peak > 0 ? ` · 숙성 절정 ${pct(q.peak)}` : "";
+    return `${when} 섭취 가능 ${pct(q.usable)}${peak} (폭염 등 이벤트 제외)`;
+  }
+  if (!q.usable) return `${when} 이미 부패 (일반 노화 기준)`;
+  return `${when} ⏳${q.normalFreshness}${q.peak ? " · 숙성 절정" : ""} (폭염 등 이벤트 제외)`;
+}
+
 function renderBagTab() {
   el.invGrid.innerHTML = "";
   for (let i = 0; i < MAX_BAG_SLOTS; i++) {
@@ -639,6 +669,7 @@ function renderBagTab() {
   } else {
     const price = getSellPrice(sel);
     const peak = isFermentPeak(sel);
+    const bossWindow = formatBossDishWindow(sel);
     const expInfo = sel.isSpoiled
       ? `<div class="detail-exp" style="color:#b2f2bb">🤢 상한 음식 (판매·폐기 불가! 먹어서 치워야 함)</div>`
       : sel.isDish && sel.isPermanent
@@ -654,6 +685,7 @@ function renderBagTab() {
     el.bagDetailPanel.innerHTML = `
       <div class="detail-title">${sel.icon} ${sel.name}</div>
       ${expInfo}
+      ${bossWindow ? `<div class="detail-exp">${bossWindow}</div>` : ""}
       <div class="detail-desc">${sel.desc}</div>
       <button id="btn-sell-sel" class="sell-btn-sm" ${sel.isSpoiled ? "disabled" : ""}>
         ${sel.isSpoiled ? "🚫 상한 음식은 판매 불가 (0G)" : `💰 상점에 1개 팔기 (+${price}G)`}

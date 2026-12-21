@@ -317,6 +317,7 @@ function beginBattle() {
   updateHud();
   renderDpsMeter();
   renderFormationControls();
+  if (state.activeTab === "bag") renderBagTab();
   setLog(`⚔️ ${state.stage}F 전투 개시!`);
 }
 
