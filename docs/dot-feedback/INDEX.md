@@ -201,3 +201,4 @@
 | FB-194 | OPEN | Balance | 출격 전 첫 웨이브 상대 일반타 피해 범위 표시 | `dot/fb-194-camp-primary-hit-forecast` | [FB-194.md](FB-194.md) |
 | FB-195 | OPEN | Balance | 전투 중 전사 슬롯에 생존 인원 기준으로 층당 한 번 유료 보충 선택 | `dot/fb-195-midbattle-casualty-reinforcement` | [FB-195.md](FB-195.md) |
 | FB-196 | OPEN | Balance | 기존 계승 효과가 넷 이상이면 이어갈 세 개를 직접 선택 | `dot/fb-196-select-inherited-traits` | [FB-196.md](FB-196.md) |
+| FB-197 | OPEN | Balance | 준비 상점에 클리어 기본 골드와 영입비 충족 여부 표시 | `dot/fb-197-prep-clear-gold-forecast` | [FB-197.md](FB-197.md) |
