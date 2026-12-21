@@ -891,7 +891,7 @@ el.btnMode.addEventListener("click", () => {
 el.btnAuto.addEventListener("click", () => {
   state.autoAdvance = !state.autoAdvance;
   updateHud();
-  if (state.autoAdvance && state.phase === "prep") beginBattle();
+  if (state.autoAdvance && state.phase === "prep") tryAutoBattleWithCookableStew();
 });
 
 el.btnStartBattle.addEventListener("click", beginBattle);

@@ -272,9 +272,40 @@ function enterPrepStage(stageNum) {
 
   if (state.autoAdvance && !isBossFloor && !isBiomeShift && state.bag.length < MAX_BAG_SLOTS) {
     setTimeout(() => {
-      if (state.phase === "prep" && state.autoAdvance) beginBattle();
+      tryAutoBattleWithCookableStew();
     }, 350);
   }
+}
+
+function getCookableStewHold() {
+  if (state.phase !== "prep" || state.stage % 10 === 0 || state.bag.length >= MAX_BAG_SLOTS ||
+      state.cooksLeftThisStage <= 0 || !state.discoveredDishes.has(GENERIC_STEW_NAME)) return null;
+  const hunter = state.party.find((p) => p.hp > 0 && p.hp * 4 <= p.maxHp && p.fullness === 0);
+  if (!hunter || state.bag.some((item) => item.isDish && !item.isSpoiled && (item.healPct > 0 || item.partyHealPct > 0))) return null;
+
+  const raw = state.bag.filter((item) => !item.isDish && !item.isSpoiled && item.qty > 0);
+  const pot = state.potUids.filter((uid) => uid != null);
+  for (let i = 0; i < raw.length; i++) {
+    for (let j = i; j < raw.length; j++) {
+      const a = raw[i], b = raw[j];
+      if (a.cat !== b.cat || (i === j && a.qty < 2)) continue;
+      const pair = [a.uid, b.uid];
+      if (!pot.every((uid) => pair.includes(uid)) ||
+          (pot.length === 2 && pot[0] === pot[1] && i !== j)) continue;
+      if (getRecipeResult(a, b)?.name === GENERIC_STEW_NAME) return { hunter, a, b };
+    }
+  }
+  return null;
+}
+
+function tryAutoBattleWithCookableStew() {
+  if (!state.autoAdvance || state.phase !== "prep") return;
+  const option = getCookableStewHold();
+  if (option) {
+    el.prepMsg.textContent = `⏸️ ${option.hunter.name}의 HP가 낮습니다. ${option.a.name} + ${option.b.name}로 야전 미식 전골을 끓일 수 있어요. 요리하거나 직접 출격하세요.`;
+    return;
+  }
+  beginBattle();
 }
 
 function beginBattle() {
