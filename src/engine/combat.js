@@ -184,8 +184,13 @@ function rollShopCandidates() {
   state.shopCandidates = [...avail].sort(() => Math.random() - 0.5).slice(0, 3).map((h) => h.id);
 }
 
+function cancelPrepAuto() {
+  if (state.prepAutoTimer !== null) clearTimeout(state.prepAutoTimer);
+  state.prepAutoTimer = null;
+}
+
 function startNewRun() {
-  localStorage.removeItem(STORAGE_RUN_KEY);
+  cancelPrepAuto();
   state.stage = 1;
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.gold = 15;
@@ -218,10 +223,11 @@ function startNewRun() {
   el.eventModal.classList.add("hidden");
   el.biomeModal.classList.add("hidden");
 
-  enterPrepStage(1);
+  return enterPrepStage(1);
 }
 
 function enterPrepStage(stageNum) {
+  cancelPrepAuto();
   state.stage = stageNum;
 
   const isBiomeShift = stageNum > 1 && (stageNum - 1) % BIOME_SHIFT_INTERVAL === 0;
@@ -259,6 +265,11 @@ function enterPrepStage(stageNum) {
   state.enemies = spawnEnemiesForSubWave(stageNum, 1, false);
   rollShopCandidates();
 
+  return renderPreparedModeStage(true, isBiomeShift);
+}
+
+function renderPreparedModeStage(scheduleAuto = false, isBiomeShift = false, persist = true) {
+  const stageNum = state.stage;
   const isBossFloor = stageNum % 10 === 0;
   el.prepMsg.textContent = isBossFloor
     ? `🔥 ${stageNum}F 보스 층! (2웨이브 증원) — 진형과 먹방을 정비하고 도전하세요!`
@@ -266,19 +277,46 @@ function enterPrepStage(stageNum) {
   el.btnStartBattle.disabled = false;
   el.btnStartBattle.textContent = "⚔️ 전투 시작!";
 
-  saveRunState();
+  const saved = !persist || saveRunState();
   updateHud();
   renderDeck();
 
-  if (state.autoAdvance && !isBossFloor && !isBiomeShift && state.bag.length < MAX_BAG_SLOTS) {
-    setTimeout(() => {
+  if (scheduleAuto && state.autoAdvance && !isBossFloor && !isBiomeShift && state.bag.length < MAX_BAG_SLOTS) {
+    state.prepAutoTimer = setTimeout(() => {
+      state.prepAutoTimer = null;
       if (state.phase === "prep" && state.autoAdvance) beginBattle();
     }, 350);
   }
+  return saved;
+}
+
+function restoreParkedModePrep(modePrep, persist = true) {
+  cancelPrepAuto();
+  state.phase = "prep";
+  state.subWave = 1;
+  state.maxSubWaves = getSubWaveCount(state.stage);
+  state.dropsThisStage = 0;
+  state.enemies = modePrep.enemies;
+  state.groundDrops = [];
+  state.projectiles = [];
+  state.slashEffects = [];
+  state.hitSparks = [];
+  state.floatTexts = [];
+  state.battleStats = {};
+  state.biomeTickClock = 0;
+  state.shake = 0;
+  state.selectedBagUid = modePrep.selectedBagUid;
+  state.selectedHunterId = modePrep.selectedHunterId;
+  state.potUids = modePrep.potUids;
+  snapPartyToGrid();
+  for (const modal of [el.endModal, el.eventModal, el.biomeModal, el.inheritModal]) modal.classList.add("hidden");
+  renderDpsMeter();
+  return renderPreparedModeStage(false, false, persist);
 }
 
 function beginBattle() {
   if (state.phase !== "prep") return;
+  cancelPrepAuto();
   state.phase = "battle";
   state.selectedHunterId = null;
   el.prepMsg.textContent = `⚔️ ${state.stage}F 실시간 자동전투 진행 중! 바닥 드랍 식재료를 클릭/마우스오버로 회수하세요.`;

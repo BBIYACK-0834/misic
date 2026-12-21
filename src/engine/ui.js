@@ -440,6 +440,10 @@ function updateHud() {
   const nextShift = Math.floor((state.stage - 1) / BIOME_SHIFT_INTERVAL) * BIOME_SHIFT_INTERVAL + BIOME_SHIFT_INTERVAL + 1;
   const biome = BIOMES[state.biomeId] || BIOMES.saltflats;
   el.btnMode.textContent = state.mode === "classic" ? "🏆 클래식 200F" : "♾️ 무한 모드";
+  el.btnMode.disabled = state.phase !== "prep" && state.phase !== "ended";
+  const otherMode = state.mode === "classic" ? "endless" : "classic";
+  const parked = state.parkedModePreps[otherMode];
+  el.btnMode.title = parked ? `다른 모드 ${parked.stage}F부터 이어서 시작` : "다른 모드 시작 · 현재 정비 상태 보관";
   el.btnAuto.textContent = state.autoAdvance ? "🔁 자동: ON" : "🔁 자동: OFF";
   el.btnAuto.classList.toggle("active-auto", state.autoAdvance);
   el.hudBiome.textContent = biome.name;
@@ -858,8 +862,9 @@ function renderFullCourseTab() {
   });
 }
 
-function showEndModal(isWin) {
-  localStorage.removeItem(STORAGE_RUN_KEY);
+function showEndModal(isWin, persist = true) {
+  if (persist) clearActiveRunState();
+  el.btnMode.disabled = false;
   el.endIcon.textContent = isWin ? "💎" : "💀";
   el.endTitle.textContent = isWin ? "200F 정복! 결정수 보석육 획득!" : `${state.stage}F에서 파티 전멸...`;
   el.endDesc.textContent = isWin
@@ -883,9 +888,59 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
 });
 
 el.btnMode.addEventListener("click", () => {
-  if (!confirmAndRunReset("게임 모드를 전환하면 현재 원정이 초기화됩니다. 전환할까요?")) return;
-  state.mode = state.mode === "classic" ? "endless" : "classic";
-  startNewRun();
+  if (state.phase !== "prep" && state.phase !== "ended") return;
+  const from = state.mode;
+  const other = from === "classic" ? "endless" : "classic";
+  const wasPrep = state.phase === "prep";
+  const previousParked = state.parkedModePreps;
+  const parked = previousParked[other];
+  const winningEnd = !wasPrep && from === "classic" && state.stage >= CLASSIC_MAX_FLOOR
+    && state.party.some((p) => p.hp > 0);
+  if (wasPrep && !confirmAndRunReset(
+    parked ? `현재 정비를 보관하고 다른 모드 ${parked.stage}F를 이어갈까요?` : "현재 정비를 보관하고 다른 모드를 새로 시작할까요?"
+  )) return;
+  const previousRun = JSON.parse(JSON.stringify(getRunSnapshot(true)));
+  // Always leave one durable, unchanged run/parking state before attempting the switch.
+  try {
+    localStorage.setItem(STORAGE_MODE_RUN_KEY, JSON.stringify({
+      ...(wasPrep ? previousRun : { mode: from }),
+      modeParkingEnabled: true,
+      parkedModePreps: previousParked,
+    }));
+  } catch (_) {
+    setLog("⚠️ 정비 상태를 저장할 수 없어 모드를 바꾸지 않았습니다.");
+    return;
+  }
+  cancelPrepAuto();
+  state.modeParkingEnabled = true;
+  state.parkedModePreps = { ...previousParked };
+  if (wasPrep) state.parkedModePreps[from] = previousRun;
+  delete state.parkedModePreps[other];
+  state.mode = other;
+  let saved;
+  if (parked && isValidModePrep(parked)) {
+    // A live run must never mutate the parked/rollback snapshot.
+    const next = JSON.parse(JSON.stringify(parked));
+    loadRunState(next);
+    saved = restoreParkedModePrep(next.modePrep);
+    if (saved) setLog(`💾 보관된 ${state.stage}F 정비 상태로 복귀했습니다.`);
+  } else {
+    state.autoAdvance = false;
+    saved = startNewRun();
+  }
+  if (!saved) {
+    state.parkedModePreps = previousParked;
+    loadRunState(previousRun);
+    if (wasPrep) {
+      restoreParkedModePrep(previousRun.modePrep, false);
+    } else {
+      state.phase = "ended";
+      showEndModal(winningEnd, false);
+      updateHud();
+      renderDeck();
+    }
+    setLog("⚠️ 모드 전환을 저장할 수 없어 원래 모드로 돌아왔습니다.");
+  }
 });
 
 el.btnAuto.addEventListener("click", () => {
@@ -923,8 +978,10 @@ el.btnReset.addEventListener("click", () => {
 el.btnModalReset.addEventListener("click", startNewRun);
 
 // Boot
-if (loadRunState()) {
-  enterPrepStage(state.stage);
+const loadedRun = loadRunState();
+if (loadedRun) {
+  if (state.modeParkingEnabled && isValidModePrep(loadedRun)) restoreParkedModePrep(loadedRun.modePrep);
+  else enterPrepStage(state.stage);
   setLog(`💾 저장된 ${state.stage}F부터 이어서 시작합니다!`);
 } else {
   startNewRun();

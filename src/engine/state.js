@@ -4,6 +4,7 @@ const STORAGE_CODEX_KEY = "gourmet_rogue_codex_v5";
 const STORAGE_RESONANCE_KEY = "gourmet_rogue_resonance_v5";
 const STORAGE_COURSE_KEY = "gourmet_rogue_course_v5";
 const STORAGE_RUN_KEY = "gourmet_rogue_run_v6";
+const STORAGE_MODE_RUN_KEY = "gourmet_rogue_mode_prep_v7";
 
 const MAX_BAG_SLOTS = 8;
 const MAX_FULLNESS = 2;
@@ -45,6 +46,10 @@ const state = {
   biomeId: "saltflats",
   speed: 1,
   phase: "prep",
+  // Before a mode has been parked, keep the existing single-run load behavior.
+  modeParkingEnabled: false,
+  parkedModePreps: {},
+  prepAutoTimer: null,
   activeTab: "party",
   selectedHunterId: null,
   party: [],
@@ -176,39 +181,102 @@ function getSellPrice(item) {
   return Math.round(base * sellMult);
 }
 
-function saveRunState() {
-  if (state.phase === "ended") {
-    localStorage.removeItem(STORAGE_RUN_KEY);
-    return;
-  }
+function clearActiveRunState() {
   try {
-    localStorage.setItem(
-      STORAGE_RUN_KEY,
-      JSON.stringify({
+    if (state.modeParkingEnabled) {
+      // Keep a v7 terminal marker instead of falling back to a stale v6 active run.
+      localStorage.setItem(STORAGE_MODE_RUN_KEY, JSON.stringify({
         mode: state.mode,
-        stage: state.stage,
-        gold: state.gold,
-        autoAdvance: state.autoAdvance,
-        cooksLeftThisStage: state.cooksLeftThisStage,
-        freeRerollAvailable: state.freeRerollAvailable,
-        visitedEvents: [...state.visitedEvents],
-        biomeTransitionDone: [...state.biomeTransitionDone],
-        recentBiomes: state.recentBiomes,
-        shopCandidates: state.shopCandidates,
-        biomeId: state.biomeId,
-        party: state.party,
-        bag: state.bag,
-        uidCounter: state.uidCounter,
-        fallenCount: state.fallenCount,
-      })
-    );
-  } catch (_) {}
+        modeParkingEnabled: true,
+        parkedModePreps: state.parkedModePreps,
+      }));
+    } else {
+      localStorage.removeItem(STORAGE_RUN_KEY);
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
 }
 
-function loadRunState() {
-  const s = loadJSON(STORAGE_RUN_KEY, null);
-  if (!s || !s.party || s.party.length === 0) return false;
-  if (!BIOMES[s.biomeId] || !s.party.every((p) => HUNTER_POOL[p.id])) return false;
+function getRunSnapshot(includeModePrep = state.modeParkingEnabled) {
+  const s = {
+    mode: state.mode,
+    stage: state.stage,
+    gold: state.gold,
+    autoAdvance: state.autoAdvance,
+    cooksLeftThisStage: state.cooksLeftThisStage,
+    freeRerollAvailable: state.freeRerollAvailable,
+    visitedEvents: [...state.visitedEvents],
+    biomeTransitionDone: [...state.biomeTransitionDone],
+    recentBiomes: state.recentBiomes,
+    shopCandidates: state.shopCandidates,
+    biomeId: state.biomeId,
+    party: state.party,
+    bag: state.bag,
+    uidCounter: state.uidCounter,
+    fallenCount: state.fallenCount,
+  };
+  if (state.phase === "prep" && includeModePrep) {
+    s.modePrep = {
+      enemies: state.enemies,
+      selectedBagUid: state.selectedBagUid,
+      selectedHunterId: state.selectedHunterId,
+      potUids: state.potUids,
+    };
+  }
+  return s;
+}
+
+function saveRunState() {
+  if (state.phase === "ended") return clearActiveRunState();
+  try {
+    const s = getRunSnapshot();
+    if (state.modeParkingEnabled) {
+      s.modeParkingEnabled = true;
+      s.parkedModePreps = state.parkedModePreps;
+    }
+    localStorage.setItem(state.modeParkingEnabled ? STORAGE_MODE_RUN_KEY : STORAGE_RUN_KEY, JSON.stringify(s));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function isValidRunSnapshot(s) {
+  return !!s && (!s.mode || ["classic", "endless"].includes(s.mode))
+    && Number.isInteger(s.stage) && s.stage > 0
+    && (s.mode === "endless" || s.stage <= CLASSIC_MAX_FLOOR)
+    && BIOMES[s.biomeId] && Array.isArray(s.party) && s.party.length > 0
+    && s.party.every((p) => HUNTER_POOL[p?.id] && Number.isFinite(p.hp) && Number.isFinite(p.maxHp))
+    && (s.bag === undefined || Array.isArray(s.bag));
+}
+
+function isValidModePrep(s) {
+  return isValidRunSnapshot(s) && ["classic", "endless"].includes(s.mode)
+    && s.party.every((p) => p.hp > 0)
+    && Array.isArray(s.modePrep?.enemies)
+    && s.modePrep.enemies.length > 0 && s.modePrep.enemies.every((e) =>
+      e && Number.isFinite(e.hp) && e.hp > 0 && Number.isFinite(e.x) && Number.isFinite(e.y) && Number.isFinite(e.atb))
+    && Array.isArray(s.modePrep.potUids) && s.modePrep.potUids.length === 2;
+}
+
+function loadRunState(saved = undefined) {
+  let s = saved;
+  if (saved === undefined) {
+    const modeSave = loadJSON(STORAGE_MODE_RUN_KEY, null);
+    if (modeSave?.modeParkingEnabled === true && ["classic", "endless"].includes(modeSave.mode)) {
+      s = modeSave;
+      state.modeParkingEnabled = true;
+      state.mode = s.mode;
+      const other = state.mode === "classic" ? "endless" : "classic";
+      const parked = s.parkedModePreps?.[other];
+      if (parked?.mode === other && isValidModePrep(parked)) state.parkedModePreps[other] = parked;
+    } else {
+      s = loadJSON(STORAGE_RUN_KEY, null);
+    }
+  }
+  if (!isValidRunSnapshot(s)) return null;
   state.mode = s.mode || "classic";
   state.maxStages = state.mode === "classic" ? CLASSIC_MAX_FLOOR : 9999;
   state.stage = s.stage;
@@ -230,7 +298,7 @@ function loadRunState() {
   });
   state.uidCounter = s.uidCounter || 100;
   state.fallenCount = s.fallenCount || 0;
-  return true;
+  return s;
 }
 
 function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25) {
