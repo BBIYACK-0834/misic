@@ -517,6 +517,26 @@ function renderFormationControls() {
   });
 }
 
+function getCampPrimaryHitRanges(unit) {
+  if (state.phase !== "prep" || unit.hp <= 0) return [];
+  const trait = getBiomeTrait();
+  const foes = state.enemies.filter((enemy) => enemy.hp > 0);
+  return [["melee", "근"], ["ranged", "원"]].flatMap(([rangeType, label]) => {
+    const matching = foes.filter((enemy) => enemy.rangeType === rangeType);
+    if (!matching.length) return [];
+    const min = Math.min(...matching.map((enemy) => getPartyPrimaryHitDamage(unit, enemy, trait, -2, false)));
+    const max = Math.max(...matching.map((enemy) => getPartyPrimaryHitDamage(unit, enemy, trait, 2, false)));
+    return [{ label, min, max }];
+  });
+}
+
+function formatCampPrimaryHit(unit) {
+  const ranges = getCampPrimaryHitRanges(unit);
+  if (!ranges.length) return "";
+  const text = ranges.map(({ label, min, max }) => `${label} ${min === max ? min : `${min}–${max}`}`).join(" / ");
+  return `<div class="p-stats muted" title="첫 웨이브 적에게 현재 능력치로 주는 주 대상 1회 비치명 피해. 치유·추가타·반격과 명중 대상은 예측하지 않음."><span>첫 웨이브 일반타 ${text}</span></div>`;
+}
+
 function renderPartyTab() {
   const selFood = state.bag.find((x) => x.uid === state.selectedBagUid);
   el.partyGrid.innerHTML = "";
@@ -550,6 +570,7 @@ function renderPartyTab() {
       <div class="p-hp-bar"><div class="p-hp-fill" style="width:${hpPct}%"></div></div>
       <div class="p-stats"><span>${p.hp <= 0 ? `<strong style="color:#ff8787;">💀 전투 불능 (종료 시 영구 이탈)</strong>` : `HP ${p.hp}/${p.maxHp}`}</span><span>ATK ${p.atk} · DEF ${p.def}</span></div>
       <div class="p-stats"><span>SPD ${p.spd}</span><span>CRIT ${Math.round((p.crit || 0.05) * 100)}%</span></div>
+      ${formatCampPrimaryHit(p)}
       <div class="p-passives">${
         p.passives.length
           ? p.passives

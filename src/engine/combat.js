@@ -572,6 +572,44 @@ function triggerAttackVisual(attacker, target, isParty, color, projColor, isHeav
   if (isHeavy) state.shake = Math.max(state.shake, 7);
 }
 
+function getPartyPrimaryHitDamage(unit, target, trait, variance, isCrit) {
+  let effAtk = unit.atk;
+  const pressureStacks = getPassiveStacks(unit, "aug_pressure");
+  if (pressureStacks > 0 && unit.hp / unit.maxHp >= 0.8) {
+    effAtk = Math.round(effAtk * (1 + 0.12 * pressureStacks));
+  }
+  const fermentStacks = getPassiveStacks(unit, "aug_ferment");
+  if (fermentStacks > 0 && hasPassive(unit, "antibody")) {
+    effAtk = Math.round(effAtk * (1 + 0.1 * fermentStacks));
+  }
+  effAtk = Math.round(
+    effAtk *
+      (trait.allAtkMult || 1) *
+      (trait.partyAtkMult || 1) *
+      (unit.passives && unit.passives.length > 0 ? (trait.passiveAtkMult || 1) : 1) *
+      (hasPassive(unit, "antibody") ? (trait.antibodyAtkMult || 1) : 1)
+  );
+
+  const effEnemyDef = Math.max(
+    0,
+    target.def + (trait.allDefDelta || 0) + (trait.enemyDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0)
+  );
+  let dmg = Math.max(4, effAtk - effEnemyDef + variance);
+  const execStacks = getPassiveStacks(unit, "aug_execute");
+  if (execStacks > 0 && target.hp / target.maxHp <= 0.4) {
+    dmg = Math.round(dmg * (1 + 0.18 * execStacks));
+  }
+  if (isCrit) {
+    const critMult = (hasPassive(unit, "res_storm") ? 2.4 : 1.8) + (trait.critMultBonus || 0);
+    dmg = Math.round(dmg * critMult);
+    const pierceStacks = getPassiveStacks(unit, "aug_pierce");
+    if (pierceStacks > 0) dmg += 6 * pierceStacks;
+  }
+  if (hasPassive(unit, "res_nova")) dmg += 24;
+  else if (hasPassive(unit, "leg_burn")) dmg += 12;
+  return Math.max(2, Math.round(dmg * (unit.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) * (trait.allDmgTakenMult || 1)));
+}
+
 function partyAct(unit) {
   const trait = getBiomeTrait();
   const aliveEnemies = state.enemies.filter((e) => e.hp > 0);
@@ -597,55 +635,15 @@ function partyAct(unit) {
   unit.hitCount = (unit.hitCount || 0) + 1;
   const target = findClosestTarget(unit, aliveEnemies);
 
-  let effAtk = unit.atk;
-  const pressureStacks = getPassiveStacks(unit, "aug_pressure");
-  if (pressureStacks > 0 && unit.hp / unit.maxHp >= 0.8) {
-    effAtk = Math.round(effAtk * (1 + 0.12 * pressureStacks));
-  }
-  const fermentStacks = getPassiveStacks(unit, "aug_ferment");
-  if (fermentStacks > 0 && hasPassive(unit, "antibody")) {
-    effAtk = Math.round(effAtk * (1 + 0.1 * fermentStacks));
-  }
-  effAtk = Math.round(
-    effAtk *
-      (trait.allAtkMult || 1) *
-      (trait.partyAtkMult || 1) *
-      (unit.passives && unit.passives.length > 0 ? (trait.passiveAtkMult || 1) : 1) *
-      (hasPassive(unit, "antibody") ? (trait.antibodyAtkMult || 1) : 1)
-  );
-
-  const effEnemyDef = Math.max(
-    0,
-    target.def + (trait.allDefDelta || 0) + (trait.enemyDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0)
-  );
-  let dmg = Math.max(4, effAtk - effEnemyDef + Math.floor(Math.random() * 5 - 2));
-  const execStacks = getPassiveStacks(unit, "aug_execute");
-  if (execStacks > 0 && target.hp / target.maxHp <= 0.4) {
-    dmg = Math.round(dmg * (1 + 0.18 * execStacks));
-  }
-  let prefix = "";
-
+  const variance = Math.floor(Math.random() * 5 - 2);
   let critChance = (unit.crit || 0.05) + (trait.partyCrit || 0) + (unit.rangeType === "ranged" ? (trait.rangedCrit || 0) : 0);
   if (hasPassive(unit, "leg_crit")) critChance += 0.18;
   if (hasPassive(unit, "res_storm")) critChance += 0.25;
 
-  let isCrit = false;
-  if (Math.random() < Math.min(0.9, critChance)) {
-    isCrit = true;
-    const critMult = (hasPassive(unit, "res_storm") ? 2.4 : 1.8) + (trait.critMultBonus || 0);
-    dmg = Math.round(dmg * critMult);
-    const pierceStacks = getPassiveStacks(unit, "aug_pierce");
-    if (pierceStacks > 0) dmg += 6 * pierceStacks;
-    prefix = hasPassive(unit, "res_storm") ? "⚡" : "💥";
-  }
-
-  if (hasPassive(unit, "res_nova")) {
-    dmg += 24;
-    prefix = prefix || "🌋";
-  } else if (hasPassive(unit, "leg_burn")) {
-    dmg += 12;
-  }
-  dmg = Math.max(2, Math.round(dmg * (unit.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) * (trait.allDmgTakenMult || 1)));
+  const isCrit = Math.random() < Math.min(0.9, critChance);
+  const dmg = getPartyPrimaryHitDamage(unit, target, trait, variance, isCrit);
+  const prefix = isCrit ? (hasPassive(unit, "res_storm") ? "⚡" : "💥") : hasPassive(unit, "res_nova") ? "🌋" : "";
+  const fermentStacks = getPassiveStacks(unit, "aug_ferment");
 
   target.hp = Math.max(0, target.hp - dmg);
   target.hitFlash = 1;
