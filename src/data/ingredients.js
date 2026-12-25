@@ -13,6 +13,7 @@ const INGREDIENTS = {
   salt_scallop: {
     id: "salt_scallop",
     name: "결정화된 꼬리 관자",
+    dishRoot: "염전 관자",
     icon: "🐚",
     cat: "rich",
     hp: 18,
@@ -27,6 +28,7 @@ const INGREDIENTS = {
   smoked_eel: {
     id: "smoked_eel",
     name: "기름진 훈제 등살",
+    dishRoot: "훈제 등살",
     icon: "🍢",
     cat: "crisp",
     hp: -6,
@@ -41,6 +43,7 @@ const INGREDIENTS = {
   onsen_yolk: {
     id: "onsen_yolk",
     name: "반숙 온천 진액",
+    dishRoot: "온천 진액",
     icon: "🥚",
     cat: "umami",
     hp: 46,
@@ -55,6 +58,7 @@ const INGREDIENTS = {
   ember_husk: {
     id: "ember_husk",
     name: "탄화 향신 껍질",
+    dishRoot: "탄화 껍질",
     icon: "🌶️",
     cat: "pungent",
     hp: 0,
@@ -69,6 +73,7 @@ const INGREDIENTS = {
   aged_loin: {
     id: "aged_loin",
     name: "저온숙성 적신 안심",
+    dishRoot: "숙성 안심",
     icon: "🥩",
     cat: "umami",
     hp: 16,
@@ -83,6 +88,7 @@ const INGREDIENTS = {
   frost_nerve: {
     id: "frost_nerve",
     name: "빙결 신경줄",
+    dishRoot: "빙결 신경",
     icon: "❄️",
     cat: "crisp",
     hp: -10,
@@ -97,6 +103,7 @@ const INGREDIENTS = {
   ferment_tongue: {
     id: "ferment_tongue",
     name: "발효 혀살",
+    dishRoot: "발효 혀살",
     icon: "🍄",
     cat: "ferment",
     hp: 20,
@@ -111,6 +118,7 @@ const INGREDIENTS = {
   chitin_marrow: {
     id: "chitin_marrow",
     name: "키틴질 골수",
+    dishRoot: "키틴 골수",
     icon: "🦴",
     cat: "rich",
     hp: 24,
@@ -125,6 +133,7 @@ const INGREDIENTS = {
   glow_liver: {
     id: "glow_liver",
     name: "심해 발광 간",
+    dishRoot: "발광 간",
     icon: "🦪",
     cat: "ferment",
     hp: 0,
@@ -139,6 +148,7 @@ const INGREDIENTS = {
   pearl_claw: {
     id: "pearl_claw",
     name: "진주 집게살",
+    dishRoot: "진주 집게",
     icon: "🦀",
     cat: "umami",
     hp: 32,
@@ -155,6 +165,7 @@ const INGREDIENTS = {
   static_tendon: {
     id: "static_tendon",
     name: "정전기 아킬레스건",
+    dishRoot: "정전 힘줄",
     icon: "⚡",
     cat: "crisp",
     hp: 0,
@@ -169,6 +180,7 @@ const INGREDIENTS = {
   volt_gizzard: {
     id: "volt_gizzard",
     name: "충전 모래주머니",
+    dishRoot: "충전 주머니",
     icon: "🔋",
     cat: "pungent",
     hp: -8,
@@ -183,6 +195,7 @@ const INGREDIENTS = {
   quartz_plate: {
     id: "quartz_plate",
     name: "결정화 등딱지 연골",
+    dishRoot: "석영 연골",
     icon: "💠",
     cat: "rich",
     hp: 14,
@@ -197,6 +210,7 @@ const INGREDIENTS = {
   prism_roe: {
     id: "prism_roe",
     name: "광채 알주머니",
+    dishRoot: "광채 알",
     icon: "🔮",
     cat: "umami",
     hp: 36,
@@ -211,6 +225,7 @@ const INGREDIENTS = {
   zephyr_fin: {
     id: "zephyr_fin",
     name: "기류 지느러미살",
+    dishRoot: "기류 지느러미",
     icon: "🪽",
     cat: "crisp",
     hp: -6,
@@ -225,6 +240,7 @@ const INGREDIENTS = {
   cloud_breast: {
     id: "cloud_breast",
     name: "고고도 흉근육",
+    dishRoot: "고고도 흉근",
     icon: "🍗",
     cat: "umami",
     hp: 24,
@@ -239,6 +255,7 @@ const INGREDIENTS = {
   obsidian_rib: {
     id: "obsidian_rib",
     name: "훈연 갈빗살",
+    dishRoot: "훈연 갈비",
     icon: "🍖",
     cat: "pungent",
     hp: 0,
@@ -253,6 +270,7 @@ const INGREDIENTS = {
   cinder_nectar: {
     id: "cinder_nectar",
     name: "화산재 밀랍즙",
+    dishRoot: "화산 밀랍",
     icon: "🍯",
     cat: "ferment",
     hp: 14,
@@ -267,6 +285,7 @@ const INGREDIENTS = {
   amber_sap: {
     id: "amber_sap",
     name: "농축 수액 결정",
+    dishRoot: "수액 결정",
     icon: "🍁",
     cat: "rich",
     hp: 44,
@@ -281,6 +300,7 @@ const INGREDIENTS = {
   nectar_fig: {
     id: "nectar_fig",
     name: "향밀 나무열매살",
+    dishRoot: "향밀 열매",
     icon: "🍑",
     cat: "ferment",
     hp: 26,
@@ -295,6 +315,7 @@ const INGREDIENTS = {
   sun_jerky: {
     id: "sun_jerky",
     name: "천일 건조 뒷다리살",
+    dishRoot: "건조 뒷다리",
     icon: "🥓",
     cat: "umami",
     hp: 18,
@@ -309,6 +330,7 @@ const INGREDIENTS = {
   venom_gland: {
     id: "venom_gland",
     name: "얼얼한 독샘 주머니",
+    dishRoot: "얼얼 독샘",
     icon: "🫑",
     cat: "pungent",
     hp: -12,
@@ -323,6 +345,7 @@ const INGREDIENTS = {
   aurora_blubber: {
     id: "aurora_blubber",
     name: "극광 농후 지방층",
+    dishRoot: "극광 지방",
     icon: "🧊",
     cat: "rich",
     hp: 54,
@@ -337,6 +360,7 @@ const INGREDIENTS = {
   starlight_gel: {
     id: "starlight_gel",
     name: "극광 투명 젤리",
+    dishRoot: "극광 젤리",
     icon: "🫧",
     cat: "ferment",
     hp: 18,
@@ -353,6 +377,7 @@ const INGREDIENTS = {
   gale_hamstring: {
     id: "gale_hamstring",
     name: "질풍 장딴지 힘줄",
+    dishRoot: "질풍 힘줄",
     icon: "🎋",
     cat: "crisp",
     hp: -8,
@@ -367,6 +392,7 @@ const INGREDIENTS = {
   bamboo_marrow: {
     id: "bamboo_marrow",
     name: "대나무절 골수즙",
+    dishRoot: "대나무 골수",
     icon: "🎍",
     cat: "umami",
     hp: 16,
@@ -381,6 +407,7 @@ const INGREDIENTS = {
   meteor_cartilage: {
     id: "meteor_cartilage",
     name: "고밀도 운철 연골",
+    dishRoot: "운철 연골",
     icon: "🪨",
     cat: "rich",
     hp: 20,
@@ -395,6 +422,7 @@ const INGREDIENTS = {
   star_suctionpad: {
     id: "star_suctionpad",
     name: "흡착 발바닥 근막",
+    dishRoot: "흡착 근막",
     icon: "☄️",
     cat: "pungent",
     hp: 0,
@@ -409,6 +437,7 @@ const INGREDIENTS = {
   pressure_jowl: {
     id: "pressure_jowl",
     name: "고압 턱살 스테이크",
+    dishRoot: "고압 턱살",
     icon: "🐊",
     cat: "umami",
     hp: 42,
@@ -423,6 +452,7 @@ const INGREDIENTS = {
   mineral_crop: {
     id: "mineral_crop",
     name: "미네랄 모이주머니",
+    dishRoot: "미네랄 주머니",
     icon: "🫧",
     cat: "ferment",
     hp: 28,
@@ -437,6 +467,7 @@ const INGREDIENTS = {
   upstream_belly: {
     id: "upstream_belly",
     name: "역류 대뱃살",
+    dishRoot: "역류 뱃살",
     icon: "🍣",
     cat: "rich",
     hp: 38,
@@ -451,6 +482,7 @@ const INGREDIENTS = {
   river_roe: {
     id: "river_roe",
     name: "홍옥 계곡 알집",
+    dishRoot: "홍옥 알집",
     icon: "🟠",
     cat: "crisp",
     hp: -6,
@@ -465,6 +497,7 @@ const INGREDIENTS = {
   dune_fin: {
     id: "dune_fin",
     name: "사구 등지느러미",
+    dishRoot: "사구 지느러미",
     icon: "🦈",
     cat: "pungent",
     hp: 0,
@@ -479,6 +512,7 @@ const INGREDIENTS = {
   oasis_nectar: {
     id: "oasis_nectar",
     name: "사막 체액 주머니",
+    dishRoot: "오아시스 진액",
     icon: "🏺",
     cat: "ferment",
     hp: 30,
@@ -493,6 +527,7 @@ const INGREDIENTS = {
   canopy_shoulder: {
     id: "canopy_shoulder",
     name: "숙성 어깨 목살",
+    dishRoot: "거목 목살",
     icon: "🍖",
     cat: "umami",
     hp: 50,
@@ -507,6 +542,7 @@ const INGREDIENTS = {
   pine_kernel: {
     id: "pine_kernel",
     name: "송진 향기 젖샘육",
+    dishRoot: "송진 젖샘",
     icon: "🌰",
     cat: "crisp",
     hp: -10,
@@ -521,6 +557,7 @@ const INGREDIENTS = {
   alpine_shank: {
     id: "alpine_shank",
     name: "고산 정강이 근육",
+    dishRoot: "고산 정강이",
     icon: "🦴",
     cat: "rich",
     hp: 16,
@@ -535,6 +572,7 @@ const INGREDIENTS = {
   talon_heart: {
     id: "talon_heart",
     name: "고고도 심장근",
+    dishRoot: "고산 심장",
     icon: "❤️‍🔥",
     cat: "pungent",
     hp: -10,
@@ -549,6 +587,7 @@ const INGREDIENTS = {
   photon_tail: {
     id: "photon_tail",
     name: "충격 꼬리 관절육",
+    dishRoot: "충격 꼬리",
     icon: "🦐",
     cat: "crisp",
     hp: -8,
@@ -563,6 +602,7 @@ const INGREDIENTS = {
   ink_sac: {
     id: "ink_sac",
     name: "발효 먹물 주머니",
+    dishRoot: "발효 먹물",
     icon: "🦑",
     cat: "ferment",
     hp: 0,
@@ -577,6 +617,7 @@ const INGREDIENTS = {
   sulfur_flank: {
     id: "sulfur_flank",
     name: "유황 훈제 옆구리살",
+    dishRoot: "유황 옆구리",
     icon: "🥓",
     cat: "rich",
     hp: 26,
@@ -591,6 +632,7 @@ const INGREDIENTS = {
   spice_tongue: {
     id: "spice_tongue",
     name: "알싸한 혀끝 부위",
+    dishRoot: "알싸 혀끝",
     icon: "🌶️",
     cat: "pungent",
     hp: 0,
@@ -605,6 +647,7 @@ const INGREDIENTS = {
   storm_adductor: {
     id: "storm_adductor",
     name: "태풍 대관자살",
+    dishRoot: "태풍 관자",
     icon: "🦪",
     cat: "umami",
     hp: 48,
@@ -619,6 +662,7 @@ const INGREDIENTS = {
   seafoam_roe: {
     id: "seafoam_roe",
     name: "해풍 숙성 알젓",
+    dishRoot: "해풍 알젓",
     icon: "🐟",
     cat: "ferment",
     hp: 12,
@@ -637,6 +681,7 @@ const TAG_RECIPES = [
   {
     pair: ["crisp", "umami"],
     name: "빙결 신경 육회",
+    styleForm: "육회",
     icon: "🥗",
     hp: 10,
     atk: 4,
@@ -652,6 +697,7 @@ const TAG_RECIPES = [
   {
     pair: ["pungent", "umami"],
     name: "고압 혈류 카르파초",
+    styleForm: "카르파초",
     icon: "🥩",
     hp: 24,
     atk: 5,
@@ -667,6 +713,7 @@ const TAG_RECIPES = [
   {
     pair: ["rich", "umami"],
     name: "온천수 수란 탕",
+    styleForm: "수란 탕",
     icon: "🍲",
     hp: 34,
     atk: 0,
@@ -683,6 +730,7 @@ const TAG_RECIPES = [
   {
     pair: ["crisp", "pungent"],
     name: "탄화 향신 꼬치",
+    styleForm: "향신 꼬치",
     icon: "🍢",
     hp: 0,
     atk: 6,
@@ -698,6 +746,7 @@ const TAG_RECIPES = [
   {
     pair: ["ferment", "rich"],
     name: "삭힌 발효 찜",
+    styleForm: "발효 찜",
     icon: "🥘",
     hp: 22,
     atk: 2,
@@ -714,6 +763,7 @@ const TAG_RECIPES = [
   {
     pair: ["ferment", "pungent"],
     name: "발광 심해 스튜",
+    styleForm: "심해 스튜",
     icon: "🥣",
     hp: 12,
     atk: 5,
@@ -729,6 +779,7 @@ const TAG_RECIPES = [
   {
     pair: ["crisp", "rich"],
     name: "결정 젤리 냉채",
+    styleForm: "젤리 냉채",
     icon: "🥗",
     hp: 28,
     atk: 0,
@@ -744,6 +795,7 @@ const TAG_RECIPES = [
   {
     pair: ["crisp", "ferment"],
     name: "발효 탄산 절임",
+    styleForm: "탄산 절임",
     icon: "🥂",
     hp: 8,
     atk: 3,
@@ -759,6 +811,7 @@ const TAG_RECIPES = [
   {
     pair: ["pungent", "rich"],
     name: "흑철 향신 스테이크",
+    styleForm: "향신 스테이크",
     icon: "🍖",
     hp: 18,
     atk: 6,
@@ -774,6 +827,7 @@ const TAG_RECIPES = [
   {
     pair: ["ferment", "umami"],
     name: "백년 숙성 사골곰탕",
+    styleForm: "사골곰탕",
     icon: "🍲",
     hp: 40,
     atk: 3,
@@ -791,14 +845,202 @@ const TAG_RECIPES = [
 
 const GENERIC_STEW_NAME = "야전 미식 전골";
 
+// 12 Hand-Crafted Signature Exact-Pair Dishes (Override tag fallback with iconic flavor!)
+const SIGNATURE_RECIPES = [
+  {
+    pairIds: ["glow_liver", "starlight_gel"],
+    name: "심해 극광 트러플 파테",
+    icon: "👑",
+    hp: 26,
+    atk: 8,
+    def: 3,
+    spdDelta: 0,
+    critDelta: 0.08,
+    shelfLife: 5,
+    preserveType: "aging",
+    basePrice: 82,
+    augment: { id: "aug_splash", label: "✨ 심해 파장(주변 12%×중첩)" },
+    desc: "✨ 특선 숙성(⏳5 · 포만2): 두 발광 부위의 황금 결합! ⏳1일 때 ×1.6, 주변 확산피해 (중첩)",
+  },
+  {
+    pairIds: ["salt_scallop", "onsen_yolk"],
+    name: "진주빛 온천 관자 수란탕",
+    icon: "🥣",
+    hp: 55,
+    atk: 0,
+    def: 5,
+    spdDelta: 0,
+    critDelta: 0,
+    healPct: 0.55,
+    shelfLife: 4,
+    preserveType: "warm",
+    basePrice: 68,
+    augment: { id: "aug_fortify", label: "🛡️ 탕국 장갑(피격 -2×중첩)" },
+    desc: "🍲 특선 회복(⏳4 · 포만2): 먹은 헌터 HP 55% 회복 · 최대HP+55, 방어+5 (중첩)",
+  },
+  {
+    pairIds: ["aged_loin", "obsidian_rib"],
+    name: "흑요석 드라이에이징 티본",
+    icon: "🥩",
+    hp: 25,
+    atk: 14,
+    def: 0,
+    spdDelta: 0,
+    critDelta: 0.03,
+    shelfLife: 3,
+    preserveType: "fresh",
+    basePrice: 72,
+    augment: { id: "aug_execute", label: "🔥 분노 처형(적 HP 40%↓ 피해+18%×중첩)" },
+    desc: "🔥 특선 직화(⏳3 · 포만2): ATK+14, HP+25, 체력 40%↓ 처형 피해 +18% (중첩)",
+  },
+  {
+    pairIds: ["frost_nerve", "zephyr_fin"],
+    name: "음속 냉동 회무침",
+    icon: "🍣",
+    hp: 0,
+    atk: 6,
+    def: 0,
+    spdDelta: 0.16,
+    critDelta: 0.05,
+    shelfLife: 2,
+    preserveType: "fresh",
+    basePrice: 70,
+    augment: { id: "aug_shock", label: "⚡ 4타 충격파·보호막(최대HP 4%×중첩)" },
+    desc: "🔥 특선 회(⏳2 · 포만2): 공속 +0.16, 치명 +5%, 4타마다 충격파·보호막 (중첩)",
+  },
+  {
+    pairIds: ["ferment_tongue", "ink_sac"],
+    name: "만년 먹물 삭힘 찜",
+    icon: "🥘",
+    hp: 34,
+    atk: 6,
+    def: 3,
+    spdDelta: 0,
+    critDelta: 0.03,
+    healPct: 0.40,
+    shelfLife: 4,
+    preserveType: "aging",
+    basePrice: 76,
+    augment: { id: "aug_ferment", label: "🧬 숙성 흡혈(8%×중첩 · 독항체 시 ATK+)" },
+    desc: "✨ 특선 숙성(⏳4 · 포만2): HP 40% 회복 · ⏳1 절정 ×1.6 · 흡혈 +8% (중첩)",
+  },
+  {
+    pairIds: ["sun_jerky", "ember_husk"],
+    name: "사막 화염 포크 저키",
+    icon: "🍢",
+    hp: 10,
+    atk: 11,
+    def: 0,
+    spdDelta: 0,
+    critDelta: 0.05,
+    shelfLife: null,
+    preserveType: "permanent",
+    basePrice: 66,
+    augment: { id: "aug_pierce", label: "🎯 치명 관통(치명 시 +6×중첩)" },
+    desc: "♾️ 특선 영구 보존(포만2): ATK+11, 치명+5%, 치명타 관통 +6 (중첩)",
+  },
+  {
+    pairIds: ["pearl_claw", "storm_adductor"],
+    name: "태풍 진주 황금 해물탕",
+    icon: "🍲",
+    hp: 65,
+    atk: 6,
+    def: 4,
+    spdDelta: 0,
+    critDelta: 0,
+    partyHealPct: 0.35,
+    shelfLife: null,
+    preserveType: "permanent",
+    basePrice: 80,
+    augment: { id: "aug_feast", label: "🍲 만찬 활력(전투 시작 시 최대HP 6%×중첩 회복)" },
+    desc: "♾️ 특선 영구 만찬(포만2): 파티 전원 HP 35% 회복 · 최대HP+65, 전투 시작 회복 (중첩)",
+  },
+  {
+    pairIds: ["meteor_cartilage", "quartz_plate"],
+    name: "오리할콘 철갑 연골 아스픽",
+    icon: "🧊",
+    hp: 36,
+    atk: 0,
+    def: 12,
+    spdDelta: 0,
+    critDelta: 0,
+    shelfLife: 4,
+    preserveType: "warm",
+    basePrice: 68,
+    augment: { id: "aug_frostguard", label: "❄️ 냉각 반격(피격 시 방어×0.6×중첩 반사)" },
+    desc: "🍲 특선 철벽(⏳4 · 포만2): 방어+12, HP+36, 피격 시 방어 비례 냉각 반사 (중첩)",
+  },
+  {
+    pairIds: ["gale_hamstring", "seafoam_roe"],
+    name: "질풍 해풍 숙성 타르타르",
+    icon: "🥂",
+    hp: 10,
+    atk: 5,
+    def: 0,
+    spdDelta: 0.14,
+    critDelta: 0.06,
+    shelfLife: 4,
+    preserveType: "aging",
+    basePrice: 74,
+    augment: { id: "aug_haste", label: "💨 질풍 가속(공격마다 공속+3%×중첩, 최대5회)" },
+    desc: "✨ 특선 가속(⏳4 · 포만2): 공속 +0.14, 치명 +6%, 공격할수록 공속 가속 (중첩)",
+  },
+  {
+    pairIds: ["amber_sap", "nectar_fig"],
+    name: "천년 수액 꿀절임 콤포트",
+    icon: "🍯",
+    hp: 52,
+    atk: 2,
+    def: 4,
+    spdDelta: 0.03,
+    critDelta: 0,
+    healPct: 0.50,
+    shelfLife: null,
+    preserveType: "permanent",
+    basePrice: 64,
+    augment: { id: "aug_fortify", label: "🛡️ 탕국 장갑(피격 -2×중첩)" },
+    desc: "♾️ 특선 영구 당절임(포만2): 먹은 헌터 HP 50% 회복 · HP+52, 방어+4 (중첩)",
+  },
+  {
+    pairIds: ["upstream_belly", "river_roe"],
+    name: "홍옥 급류 연어 오야코동",
+    icon: "🍚",
+    hp: 38,
+    atk: 7,
+    def: 2,
+    spdDelta: 0.08,
+    critDelta: 0.05,
+    shelfLife: 3,
+    preserveType: "fresh",
+    basePrice: 72,
+    augment: { id: "aug_pressure", label: "🩸 고혈압 저격(HP80%↑ 공격+12%×중첩)" },
+    desc: "🔥 특선 덮밥(⏳3 · 포만2): 균형 극대 스탯 & HP80%↑ 공격 +12% (중첩)",
+  },
+  {
+    pairIds: ["aurora_blubber", "venom_gland"],
+    name: "극독 냉열 융합 스테이크",
+    icon: "🍖",
+    hp: 42,
+    atk: 12,
+    def: 3,
+    spdDelta: 0,
+    critDelta: 0.06,
+    shelfLife: 3,
+    preserveType: "fresh",
+    basePrice: 75,
+    augment: { id: "aug_execute", label: "🔥 분노 처형(적 HP 40%↓ 피해+18%×중첩)" },
+    desc: "🔥 특선 융합구이(⏳3 · 포만2): HP+42, ATK+12, 치명+6% & 처형 피해 +18% (중첩)",
+  },
+];
+
 const FULL_COURSE_SLOTS = [
-  { id: "hors", label: "① 전채", accept: ["smoked_eel", "zephyr_fin", "gale_hamstring", "river_roe", "빙결 신경 육회", "결정 젤리 냉채", "야전 미식 전골"] },
-  { id: "soup", label: "② 스프", accept: ["온천수 수란 탕", "발광 심해 스튜", "백년 숙성 사골곰탕", "야전 미식 전골"] },
-  { id: "fish", label: "③ 해산물", accept: ["salt_scallop", "pearl_claw", "aurora_blubber", "upstream_belly", "photon_tail", "storm_adductor", "발광 심해 스튜"] },
-  { id: "meat", label: "④ 육류", accept: ["aged_loin", "cloud_breast", "obsidian_rib", "sun_jerky", "pressure_jowl", "canopy_shoulder", "alpine_shank", "고압 혈류 카르파초", "탄화 향신 꼬치", "흑철 향신 스테이크"] },
-  { id: "main", label: "⑤ 메인", accept: ["삭힌 발효 찜", "고압 혈류 카르파초", "흑철 향신 스테이크", "결정수 보석육", "prism_roe", "bamboo_marrow"] },
-  { id: "salad", label: "⑥ 샐러드", accept: ["frost_nerve", "ember_husk", "static_tendon", "volt_gizzard", "venom_gland", "star_suctionpad", "dune_fin", "pine_kernel", "spice_tongue", "결정 젤리 냉채"] },
-  { id: "dessert", label: "⑦ 디저트", accept: ["onsen_yolk", "chitin_marrow", "quartz_plate", "amber_sap", "nectar_fig", "meteor_cartilage", "sulfur_flank", "talon_heart"] },
+  { id: "hors", label: "① 전채", accept: ["smoked_eel", "zephyr_fin", "gale_hamstring", "river_roe", "빙결 신경 육회", "결정 젤리 냉채", "음속 냉동 회무침", "질풍 해풍 숙성 타르타르", "야전 미식 전골"] },
+  { id: "soup", label: "② 스프", accept: ["온천수 수란 탕", "발광 심해 스튜", "백년 숙성 사골곰탕", "진주빛 온천 관자 수란탕", "태풍 진주 황금 해물탕", "야전 미식 전골"] },
+  { id: "fish", label: "③ 해산물", accept: ["salt_scallop", "pearl_claw", "aurora_blubber", "upstream_belly", "photon_tail", "storm_adductor", "발광 심해 스튜", "홍옥 급류 연어 오야코동"] },
+  { id: "meat", label: "④ 육류", accept: ["aged_loin", "cloud_breast", "obsidian_rib", "sun_jerky", "pressure_jowl", "canopy_shoulder", "alpine_shank", "고압 혈류 카르파초", "탄화 향신 꼬치", "흑철 향신 스테이크", "흑요석 드라이에이징 티본", "사막 화염 포크 저키"] },
+  { id: "main", label: "⑤ 메인", accept: ["삭힌 발효 찜", "고압 혈류 카르파초", "흑철 향신 스테이크", "심해 극광 트러플 파테", "만년 먹물 삭힘 찜", "극독 냉열 융합 스테이크", "결정수 보석육", "prism_roe", "bamboo_marrow"] },
+  { id: "salad", label: "⑥ 샐러드", accept: ["frost_nerve", "ember_husk", "static_tendon", "volt_gizzard", "venom_gland", "star_suctionpad", "dune_fin", "pine_kernel", "spice_tongue", "결정 젤리 냉채", "오리할콘 철갑 연골 아스픽"] },
+  { id: "dessert", label: "⑦ 디저트", accept: ["onsen_yolk", "chitin_marrow", "quartz_plate", "amber_sap", "nectar_fig", "meteor_cartilage", "sulfur_flank", "talon_heart", "천년 수액 꿀절임 콤포트"] },
   { id: "drink", label: "⑧ 음료", accept: ["glow_liver", "ferment_tongue", "cinder_nectar", "starlight_gel", "mineral_crop", "oasis_nectar", "ink_sac", "seafoam_roe", "발효 탄산 절임"] },
 ];
 

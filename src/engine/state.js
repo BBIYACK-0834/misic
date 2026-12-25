@@ -1,6 +1,7 @@
 // Game State, Persistence, Bag Stacking, Freshness & Party Helpers
 
 const STORAGE_CODEX_KEY = "gourmet_rogue_codex_v5";
+const STORAGE_CUSTOM_DISH_KEY = "gourmet_rogue_custom_dishes_v5";
 const STORAGE_RESONANCE_KEY = "gourmet_rogue_resonance_v5";
 const STORAGE_COURSE_KEY = "gourmet_rogue_course_v5";
 const STORAGE_RUN_KEY = "gourmet_rogue_run_v6";
@@ -58,6 +59,7 @@ const state = {
   selectedBagUid: null,
   potUids: [null, null],
   discoveredDishes: new Set(loadJSON(STORAGE_CODEX_KEY, [])),
+  discoveredCustomDishes: new Set(loadJSON(STORAGE_CUSTOM_DISH_KEY, [])),
   discoveredResonances: new Set(loadJSON(STORAGE_RESONANCE_KEY, [])),
   fullCourse: loadJSON(STORAGE_COURSE_KEY, {}),
   battleStats: {},
@@ -105,6 +107,7 @@ const el = {
   potTitle: document.getElementById("pot-title"),
   potSlot0: document.getElementById("pot-slot-0"),
   potSlot1: document.getElementById("pot-slot-1"),
+  potTerroir: document.getElementById("pot-terroir"),
   potResultBox: document.getElementById("pot-result-box"),
   btnCookNow: document.getElementById("btn-cook-now"),
   recipeList: document.getElementById("recipe-list"),
@@ -152,6 +155,10 @@ function getBiomeTrait() {
   return (BIOMES[state.biomeId] && BIOMES[state.biomeId].trait) || {};
 }
 
+function getBiomeCookStyle(biomeId = state.biomeId) {
+  return (BIOMES[biomeId] && BIOMES[biomeId].cookStyle) || null;
+}
+
 function isFermentPeak(item) {
   if (!item || item.isSpoiled || item.freshness !== 1) return false;
   if (item.isDish) return !!item.isAgingDish;
@@ -159,7 +166,7 @@ function isFermentPeak(item) {
 }
 
 function getSellPrice(item) {
-  if (item.isSpoiled) return 0;
+  if (item.isSpoiled || item.isMemorial) return 0;
   const sellMult = getBiomeTrait().sellMult || 1;
   if (item.isDish) {
     const baseDishPrice = item.sellPrice || 32;
@@ -233,13 +240,18 @@ function loadRunState() {
   return true;
 }
 
-function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25) {
+function getHireFloorScale(floor = state.stage) {
+  return 1 + Math.floor((floor - 1) / 10) * 0.25;
+}
+
+function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25, applyFloorScale = false) {
   const tpl = HUNTER_POOL[id];
   const filled = getCourseFilledCount();
   const atkMult = filled >= 2 ? 1.15 : 1;
   const hpMult = filled >= 8 ? 1.25 : 1;
   const spdMult = filled >= 8 ? 1.15 : 1;
-  const maxHp = Math.round(tpl.hp * hpMult);
+  const floorMult = applyFloorScale ? getHireFloorScale() : 1;
+  const maxHp = Math.round(tpl.hp * hpMult * floorMult);
   const pos = cellToPos(gridCol, gridRow);
   return {
     ...tpl,
@@ -250,10 +262,13 @@ function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25) {
     y: pos.y,
     hp: maxHp,
     maxHp,
-    atk: Math.round(tpl.atk * atkMult),
+    atk: Math.round(tpl.atk * atkMult * floorMult),
+    def: Math.round(tpl.def * floorMult),
     spd: +(tpl.spd * spdMult).toFixed(2),
     crit: 0.05,
     hitCount: 0,
+    battleKills: 0,
+    ambushCharges: 0,
     foodHp: 0,
     foodAtk: 0,
     foodDef: 0,
@@ -272,6 +287,38 @@ function instantiateHunter(id, gridCol = 1, gridRow = 1, paidCost = 25) {
     passives: [],
     eaten: 0,
   };
+}
+
+function createMemorialCrystal(fallen) {
+  if (!fallen || (fallen.eaten || 0) <= 0) return null;
+  const hp = Math.round((fallen.foodHp || 0) * 0.30);
+  const atk = Math.round((fallen.foodAtk || 0) * 0.30);
+  const def = Math.round((fallen.foodDef || 0) * 0.30);
+  const spdDelta = +((fallen.foodSpd || 0) * 0.30).toFixed(2);
+  const critDelta = +((fallen.foodCrit || 0) * 0.30).toFixed(3);
+  if (hp === 0 && atk === 0 && def === 0 && spdDelta === 0 && critDelta === 0) return null;
+  const shortName = fallen.name.split(" ").pop();
+  const crystal = {
+    uid: state.uidCounter++,
+    qty: 1,
+    isMemorial: true,
+    isPermanent: true,
+    isDish: false,
+    isSpoiled: false,
+    cat: "memorial",
+    name: `${shortName}의 유품 결정`,
+    icon: "💎",
+    hp,
+    atk,
+    def,
+    spdDelta,
+    critDelta,
+    sellPrice: 0,
+    freshness: 99,
+    desc: `💎 영구 유품(포만 0 · 판매 불가): ${shortName} 먹방 스탯 30% 계승 (HP ${hp >= 0 ? "+" : ""}${hp}, ATK ${atk >= 0 ? "+" : ""}${atk}, DEF ${def >= 0 ? "+" : ""}${def}, 공속 ${spdDelta >= 0 ? "+" : ""}${spdDelta})`,
+  };
+  state.bag.push(crystal);
+  return crystal;
 }
 
 function snapPartyToGrid() {
@@ -334,6 +381,7 @@ function pulseBagTab() {
 }
 
 function getStackKey(item) {
+  if (item.isMemorial) return `memorial|${item.uid}`;
   if (item.isSpoiled) return `spoiled|${item.baseId || item.baseDishName || item.name}`;
   return item.isDish
     ? `dish|${item.name}|${item.qualityLabel || ""}|${item.isPermanent ? "INF" : item.freshness}|${item.tierLv || 1}`
@@ -436,7 +484,7 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
   const fullName = `${qualityLabel} ${recipe.name}`.trim();
   const isPermanent = recipe.shelfLife == null;
   const hasNav = state.party.some((p) => p.humanType === "marco");
-  const freshness = isPermanent ? 99 : recipe.shelfLife + (hasNav ? 1 : 0);
+  const freshness = isPermanent ? 99 : Math.max(1, recipe.shelfLife + (hasNav ? 1 : 0));
   const isAgingDish = recipe.preserveType === "aging";
   const preserveType = recipe.preserveType || (isPermanent ? "permanent" : "warm");
 
@@ -471,7 +519,7 @@ function addDishToBag(recipe, qualityMult, qualityLabel, tierMult = 1) {
     preserveType,
     cat: "dish",
     name: fullName,
-    baseDishName: recipe.name,
+    baseDishName: recipe.baseRecipeName || recipe.name,
     qualityLabel,
     icon: recipe.icon,
     hp: Math.round((recipe.hp || 0) * qualityMult * tierMult),

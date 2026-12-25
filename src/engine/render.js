@@ -535,8 +535,14 @@ function drawHumanHunter(u) {
   ctx.fillRect(x - 10 + stride, y + 6, 7, 16);
   ctx.fillRect(x + 3 - stride, y + 6, 7, 16);
 
-  const outfitColors = { bardo: "#f76707", mina: "#f8f9fa", serin: "#495057", kain: "#e64980", bram: "#e8590c", arin: "#339af0", luna: "#7950f2", marco: "#2f9e44" };
-  const hairColors = { bardo: "#228be6", mina: "#5c3d2e", serin: "#5c6370", kain: "#f06595", bram: "#fcc419", arin: "#74c0fc", luna: "#9775fa", marco: "#2b8a3e" };
+  const outfitColors = {
+    bardo: "#f76707", mina: "#f8f9fa", serin: "#495057", kain: "#e64980", bram: "#e8590c", arin: "#339af0", luna: "#7950f2", marco: "#2f9e44",
+    torin: "#5c7cfa", yuna: "#20c997", dante: "#d9480f", claire: "#e599f7", gael: "#862e9c", vera: "#5c940d", jin: "#212529", oscar: "#f08c00",
+  };
+  const hairColors = {
+    bardo: "#228be6", mina: "#5c3d2e", serin: "#5c6370", kain: "#f06595", bram: "#fcc419", arin: "#74c0fc", luna: "#9775fa", marco: "#2b8a3e",
+    torin: "#dbe4ff", yuna: "#12b886", dante: "#ff922b", claire: "#f3d9fa", gael: "#fcc419", vera: "#94d82d", jin: "#ced4da", oscar: "#ffe066",
+  };
 
   ctx.fillStyle = flash ? "#fff" : outfitColors[u.humanType] || "#4dabf7";
   ctx.fillRect(x - 14, y - 16, 28, 23);
@@ -581,6 +587,10 @@ function drawHumanHunter(u) {
   ctx.fillRect(bx, by, bw, 6);
   ctx.fillStyle = "#51cf66";
   ctx.fillRect(bx, by, bw * Math.max(0, u.hp / u.maxHp), 6);
+  if ((u.shield || 0) > 0 && !dead) {
+    ctx.fillStyle = "#74c0fc";
+    ctx.fillRect(bx, by - 4, bw * Math.min(1, u.shield / u.maxHp), 3);
+  }
 
   ctx.restore();
 }
@@ -730,7 +740,8 @@ function drawMonster(e) {
   ctx.font = "bold 11px sans-serif";
   ctx.textAlign = "center";
   ctx.fillStyle = isBoss ? "#ffd43b" : "#f3efe6";
-  const rTag = e.rangeType === "melee" ? "[근]" : "[원]";
+  const roleMap = { breaker: "[근·돌파]", sniper: "[원·저격]", viper: "[원·약점]" };
+  const rTag = roleMap[e.aiRole] || (e.rangeType === "melee" ? "[근]" : "[원]");
   ctx.fillText(`${rTag} ${e.name}`, x, pos.y + 40);
 
   const bw = isBoss ? 92 : 60;

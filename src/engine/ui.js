@@ -81,32 +81,134 @@ canvas.addEventListener("click", (evt) => {
 });
 
 // Tag-Based Cooking + Ferment Peak + Quality Tiers!
-function getRecipeResult(a, b) {
+function getRecipeResult(a, b, biomeId = state.biomeId) {
   if (!a || !b) return null;
-  const tags = [a.cat, b.cat].sort();
-  const found = TAG_RECIPES.find((r) => {
-    const s = [...r.pair].sort();
-    return s[0] === tags[0] && s[1] === tags[1];
-  });
-  if (found) return found;
+  const idA = a.baseId || "";
+  const idB = b.baseId || "";
+  const rawA = INGREDIENTS[idA];
+  const rawB = INGREDIENTS[idB];
+  const cs = getBiomeCookStyle(biomeId);
 
-  const hp = Math.max(12, Math.round(((a.hp || 0) + (b.hp || 0)) * 0.9));
-  const atk = Math.max(3, Math.round(((a.atk || 0) + (b.atk || 0)) * 0.9));
-  const def = Math.max(1, (a.def || 0) + (b.def || 0));
+  const sig = SIGNATURE_RECIPES.find((r) => {
+    const p = r.pairIds;
+    return (p[0] === idA && p[1] === idB) || (p[0] === idB && p[1] === idA);
+  });
+
+  let name = "";
+  let baseRecipeName = "";
+  let isSignature = false;
+  let icon = "🍲";
+  let hp = 0;
+  let atk = 0;
+  let def = 0;
+  let spdDelta = 0;
+  let critDelta = 0;
+  let healPct = 0;
+  let partyHealPct = 0;
+  let shelfLife = 3;
+  let preserveType = "warm";
+  let basePrice = 34;
+  let augment = null;
+  let baseDesc = "";
+
+  if (sig) {
+    isSignature = true;
+    baseRecipeName = sig.name;
+    name = `${cs.prefix} ${sig.name}`;
+    icon = sig.icon;
+    hp = sig.hp || 0;
+    atk = sig.atk || 0;
+    def = sig.def || 0;
+    spdDelta = sig.spdDelta || 0;
+    critDelta = sig.critDelta || 0;
+    healPct = sig.healPct || 0;
+    partyHealPct = sig.partyHealPct || 0;
+    shelfLife = sig.shelfLife === undefined ? null : sig.shelfLife;
+    preserveType = sig.preserveType || (shelfLife == null ? "permanent" : "warm");
+    basePrice = sig.basePrice || 64;
+    augment = sig.augment ? { ...sig.augment } : null;
+    baseDesc = sig.desc;
+  } else {
+    const [firstRaw, secondRaw] = idA <= idB ? [rawA, rawB] : [rawB, rawA];
+    const r1 = firstRaw?.dishRoot || (idA <= idB ? a.name : b.name);
+    const r2 = secondRaw?.dishRoot || (idA <= idB ? b.name : a.name);
+    const rootPair = idA && idA === idB ? `더블 ${r1}` : `${r1}·${r2}`;
+
+    const tags = [a.cat, b.cat].sort();
+    const found = TAG_RECIPES.find((r) => {
+      const s = [...r.pair].sort();
+      return s[0] === tags[0] && s[1] === tags[1];
+    });
+
+    if (found) {
+      baseRecipeName = found.name;
+      name = `${cs.prefix} ${rootPair} ${found.styleForm || found.name}`;
+      icon = found.icon;
+      hp = (found.hp || 0) + Math.round(((rawA?.hp || 0) + (rawB?.hp || 0)) * 0.35);
+      atk = (found.atk || 0) + Math.round(((rawA?.atk || 0) + (rawB?.atk || 0)) * 0.35);
+      def = (found.def || 0) + Math.round(((rawA?.def || 0) + (rawB?.def || 0)) * 0.35);
+      spdDelta = +((found.spdDelta || 0) + ((rawA?.spdDelta || 0) + (rawB?.spdDelta || 0)) * 0.35).toFixed(2);
+      critDelta = +((found.critDelta || 0) + ((rawA?.critDelta || 0) + (rawB?.critDelta || 0)) * 0.35).toFixed(3);
+      healPct = found.healPct || 0;
+      partyHealPct = found.partyHealPct || 0;
+      shelfLife = found.shelfLife === undefined ? null : found.shelfLife;
+      preserveType = found.preserveType || (shelfLife == null ? "permanent" : "warm");
+      basePrice = Math.round((found.basePrice || 42) + ((rawA?.basePrice || 14) + (rawB?.basePrice || 14)) * 0.25);
+      augment = found.augment ? { ...found.augment } : null;
+      baseDesc = `${found.desc} [재료 블렌드 반영]`;
+    } else {
+      baseRecipeName = GENERIC_STEW_NAME;
+      name = `${cs.prefix} ${rootPair} 스튜`;
+      icon = "🍲";
+      hp = Math.max(12, Math.round(((rawA?.hp || a.hp || 0) + (rawB?.hp || b.hp || 0)) * 0.9));
+      atk = Math.max(3, Math.round(((rawA?.atk || a.atk || 0) + (rawB?.atk || b.atk || 0)) * 0.9));
+      def = Math.max(1, (rawA?.def || a.def || 0) + (rawB?.def || b.def || 0));
+      spdDelta = +(((rawA?.spdDelta || 0) + (rawB?.spdDelta || 0)) * 0.4).toFixed(2);
+      critDelta = +(((rawA?.critDelta || 0) + (rawB?.critDelta || 0)) * 0.4).toFixed(3);
+      healPct = 0.25;
+      shelfLife = 3;
+      preserveType = "warm";
+      basePrice = Math.max(30, Math.round(((rawA?.basePrice || 14) + (rawB?.basePrice || 14)) * 1.1));
+      baseDesc = `🍲 창작 스튜(포만2): 먹은 헌터 HP 25% 회복 · 최대HP +${hp}, 공격 +${atk}, 방어 +${def}`;
+    }
+  }
+
+  hp += cs.hp || 0;
+  atk += cs.atk || 0;
+  def += cs.def || 0;
+  spdDelta = +(spdDelta + (cs.spdDelta || 0)).toFixed(2);
+  critDelta = +(critDelta + (cs.critDelta || 0)).toFixed(3);
+  if (cs.healPct) healPct = +(healPct + cs.healPct).toFixed(2);
+  if (cs.priceMult) basePrice = Math.round(basePrice * cs.priceMult);
+
+  if (cs.forcePermanent) {
+    shelfLife = null;
+    preserveType = "permanent";
+  } else if (cs.forceAging) {
+    preserveType = "aging";
+    shelfLife = shelfLife == null ? 3 : Math.max(2, shelfLife + (cs.shelfDelta || 0));
+  } else if (cs.shelfDelta && shelfLife != null) {
+    shelfLife = Math.max(1, shelfLife + cs.shelfDelta);
+  }
+
   return {
-    name: GENERIC_STEW_NAME,
-    icon: "🍲",
+    name,
+    baseRecipeName,
+    isSignature,
+    icon,
     hp,
     atk,
     def,
-    spdDelta: 0,
-    critDelta: 0,
-    healPct: 0.25,
-    shelfLife: 3,
-    preserveType: "warm",
-    basePrice: 34,
-    augment: null,
-    desc: `🍲 중기 응급 회복(⏳3 · 포만2): 먹은 헌터 HP 25% 회복 · 최대HP +${hp}, 공격 +${atk}, 방어 +${def}`,
+    spdDelta,
+    critDelta,
+    healPct,
+    partyHealPct,
+    shelfLife,
+    preserveType,
+    basePrice,
+    augment,
+    cookStyleLabel: cs.label,
+    desc: `${baseDesc} · [📍${cs.label}: ${cs.desc}]`,
   };
 }
 
@@ -150,22 +252,26 @@ function cookNow() {
   consumeOneFromStack(u1);
 
   state.cooksLeftThisStage -= 1;
-  state.discoveredDishes.add(recipe.name);
+  state.discoveredDishes.add(recipe.baseRecipeName || recipe.name);
   localStorage.setItem(STORAGE_CODEX_KEY, JSON.stringify([...state.discoveredDishes]));
+  state.discoveredCustomDishes.add(recipe.name);
+  localStorage.setItem(STORAGE_CUSTOM_DISH_KEY, JSON.stringify([...state.discoveredCustomDishes]));
 
   const dishUid = addDishToBag(recipe, q.mult, q.label, tierMult);
   state.potUids = [null, null];
   state.selectedBagUid = dishUid;
   sfx.play("cook");
   saveRunState();
-  setLog(`🍳 [${q.label} ${recipe.name}] 완성! 먹이면 증강이 중첩됩니다.`);
+  const sigTag = recipe.isSignature ? "⭐ 시그니처 " : "";
+  setLog(`🍳 ${sigTag}[${q.label} ${recipe.name}] 완성! (📍${recipe.cookStyleLabel})`);
   renderDeck();
 }
 
 function sellItem(uid) {
   const item = state.bag.find((x) => x.uid === uid);
-  if (!item || item.isSpoiled) return;
-  const price = getSellPrice(item);
+  if (!item || item.isSpoiled || item.isMemorial) return;
+  const hasOscar = state.party.some((p) => p.humanType === "oscar" && p.hp > 0);
+  const price = Math.round(getSellPrice(item) * (hasOscar ? 1.15 : 1));
   consumeOneFromStack(uid);
   state.gold += price;
   if (!state.bag.some((x) => x.uid === state.selectedBagUid)) {
@@ -175,7 +281,7 @@ function sellItem(uid) {
   saveRunState();
   updateHud();
   renderDeck();
-  setLog(`💰 [${item.icon} ${item.name}]을(를) ${price}G에 판매했습니다!`);
+  setLog(`💰 [${item.icon} ${item.name}]을(를) ${price}G에 판매했습니다!${hasOscar ? " [💰오스카 감정 +15%]" : ""}`);
 }
 
 function feedMember(memberId, foodUid = state.selectedBagUid) {
@@ -191,6 +297,29 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
     return;
   }
 
+  if (food.isMemorial) {
+    member.maxHp = Math.max(40, member.maxHp + (food.hp || 0));
+    member.hp = Math.min(member.maxHp, member.hp + Math.max(0, food.hp || 0));
+    member.atk = Math.max(6, member.atk + (food.atk || 0));
+    member.def = Math.max(0, member.def + (food.def || 0));
+    member.spd = +Math.max(0.55, Math.min(2.4, member.spd + (food.spdDelta || 0))).toFixed(2);
+    member.crit = +Math.max(0, Math.min(0.85, (member.crit || 0.05) + (food.critDelta || 0))).toFixed(3);
+    member.foodHp = (member.foodHp || 0) + (food.hp || 0);
+    member.foodAtk = (member.foodAtk || 0) + (food.atk || 0);
+    member.foodDef = (member.foodDef || 0) + (food.def || 0);
+    member.foodSpd = +((member.foodSpd || 0) + (food.spdDelta || 0)).toFixed(2);
+    member.foodCrit = +((member.foodCrit || 0) + (food.critDelta || 0)).toFixed(3);
+    consumeOneFromStack(foodUid);
+    if (!state.bag.some((x) => x.uid === state.selectedBagUid)) state.selectedBagUid = state.bag.length ? state.bag[0].uid : null;
+    sfx.play("cook");
+    member.recoil = 1;
+    state.floatTexts.push({ x: member.x, y: member.y - 58, text: "💎 유품 계승!", color: "#a5d8ff", life: 1.2 });
+    setLog(`💎 ${member.name}이(가) [${food.name}]의 미식 유산을 흡수했습니다! (포만감 소모 0)`);
+    saveRunState();
+    renderDeck();
+    return;
+  }
+
   const costFullness = food.isDish ? 2 : 1;
   if (member.fullness + costFullness > MAX_FULLNESS) {
     sfx.play("rot");
@@ -203,7 +332,7 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   if (food.isSpoiled) {
     consumeOneFromStack(foodUid);
     member.eaten += 1;
-    if (hasPassive(member, "antibody") || Math.random() < 0.4) {
+    if (member.humanType === "vera" || hasPassive(member, "antibody") || Math.random() < 0.4) {
       member.maxHp += 28;
       member.def += 4;
       if (!hasPassive(member, "antibody")) member.passives.push({ id: "antibody", label: "🧬 독항체" });
@@ -229,7 +358,8 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   const peakMult = isPeak ? (food.isDish ? 1.6 : 1.8) : 1;
   const fermentEnvMult = food.cat === "ferment" || food.isAgingDish ? 1 + (trait.fermentBonus || 0) : 1;
   const foodMult = peakMult * fermentEnvMult;
-  const healMult = trait.healMult || 1;
+  const hasClaire = state.party.some((p) => p.humanType === "claire" && p.hp > 0);
+  const healMult = (trait.healMult || 1) * (hasClaire ? 1.25 : 1);
 
   let hpGain = Math.round((food.hp || 0) * foodMult);
   let atkGain = Math.round((food.atk || 0) * foodMult);
@@ -259,10 +389,25 @@ function feedMember(memberId, foodUid = state.selectedBagUid) {
   } else if (member.humanType === "arin" && food.cat === "rich") {
     defGain += 4;
     syn += " [🛡️DEF+4]";
+  } else if (member.humanType === "torin" && ((food.healPct || 0) > 0 || (food.partyHealPct || 0) > 0)) {
+    defGain += 3;
+    syn += " [🏛️방벽 DEF+3]";
+  } else if (member.humanType === "yuna" && food.cat === "crisp") {
+    spdGain = +(spdGain + 0.06).toFixed(2);
+    syn += " [🎯아삭 SPD+0.06]";
+  } else if (member.humanType === "gael" && food.cat === "rich") {
+    atkGain += 5;
+    syn += " [🔨풍미 ATK+5]";
+  } else if (member.humanType === "vera" && food.cat === "ferment") {
+    atkGain += 6;
+    syn += " [🧪발효 ATK+6]";
   }
   if (member.humanType === "bram") {
     hpGain += 18;
     syn += " [💥HP+18]";
+  }
+  if (hasClaire && ((food.healPct || 0) > 0 || (food.partyHealPct || 0) > 0)) {
+    syn += " [💚클레어 회복+25%]";
   }
 
   member.maxHp = Math.max(40, member.maxHp + hpGain);
@@ -319,13 +464,15 @@ function buyHunter(hunterId) {
   state.gold -= cost;
   const tpl = HUNTER_POOL[hunterId];
   const cell = findEmptyGridCell(tpl.rangeType === "melee");
-  state.party.push(instantiateHunter(hunterId, cell.col, cell.row, cost));
+  state.party.push(instantiateHunter(hunterId, cell.col, cell.row, cost, true));
   state.shopCandidates = state.shopCandidates.filter((id) => id !== hunterId);
   sfx.play("cook");
   saveRunState();
   updateHud();
   renderDeck();
-  setLog(`🤝 [${tpl.name}]을(를) ${cost}G에 영입했습니다! (${state.party.length}/${MAX_PARTY_SIZE}명)`);
+  const sMult = getHireFloorScale();
+  const scaleTag = sMult > 1 ? ` · 층수 보정 ×${sMult.toFixed(2)}` : "";
+  setLog(`🤝 [${tpl.name}]을(를) ${cost}G에 영입했습니다! (${state.party.length}/${MAX_PARTY_SIZE}명${scaleTag})`);
 }
 
 function openInheritModal(newHunterId) {
@@ -381,7 +528,7 @@ function executeInheritance(oldHunterId, newHunterId, cost) {
   const legacy = HUNTER_POOL[oldH.id]?.legacy;
 
   state.gold -= cost;
-  const freshNew = instantiateHunter(newHunterId, oldH.gridCol, oldH.gridRow, cost);
+  const freshNew = instantiateHunter(newHunterId, oldH.gridCol, oldH.gridRow, cost, true);
   freshNew.maxHp = Math.max(40, freshNew.maxHp + inhHp);
   freshNew.hp = freshNew.maxHp;
   freshNew.atk = Math.max(6, freshNew.atk + inhAtk);
@@ -466,7 +613,7 @@ function renderDeck() {
   el.cookLeftBadge.textContent = `${state.cooksLeftThisStage}회`;
   const rCost = getNextRecruitCost();
   el.shopCostBadge.textContent = rCost ? `${rCost}G` : "MAX";
-  el.codexCountBadge.textContent = `${state.discoveredDishes.size + state.discoveredResonances.size}/${TAG_RECIPES.length + 1 + LEGACY_RESONANCES.length}`;
+  el.codexCountBadge.textContent = `${state.discoveredDishes.size + state.discoveredResonances.size}/${TAG_RECIPES.length + SIGNATURE_RECIPES.length + 1 + LEGACY_RESONANCES.length}`;
   el.courseCountBadge.textContent = `${getCourseFilledCount()}/8`;
 
   renderPartyTab();
@@ -543,7 +690,7 @@ function renderPartyTab() {
         <div class="p-portrait">${getHumanPortraitSVG(p.humanType)}</div>
         <div style="min-width:0;">
           <div class="p-name" style="font-size:12px;">${p.name.split(" ").pop()}<span class="range-pill ${p.rangeType}">${rLabel}</span></div>
-          <div class="p-role" style="font-size:10px;">${p.synergyTitle}</div>
+          <div class="p-role" style="font-size:10px;">${p.targetLabel || p.role} · ${p.synergyTitle}</div>
         </div>
       </div>
       <div class="fullness-row"><span>위장</span><span>${"🍗".repeat(p.fullness)}${"▫️".repeat(MAX_FULLNESS - p.fullness)}</span></div>
@@ -576,7 +723,9 @@ function renderPartyTab() {
       const btn = document.createElement("button");
       const isHealItem = (item.healPct || 0) > 0 || (item.partyHealPct || 0) > 0;
       const peak = isFermentPeak(item);
-      const expTag = item.isSpoiled
+      const expTag = item.isMemorial
+        ? "💎유품"
+        : item.isSpoiled
         ? "🤢도박"
         : item.isDish
         ? item.isPermanent
@@ -584,8 +733,8 @@ function renderPartyTab() {
           : peak ? "✨숙성!" : `${isHealItem ? "💚" : ""}⏳${item.freshness}`
         : peak ? "✨숙성!" : `⏳${item.freshness}`;
       const qtyTag = item.qty > 1 ? ` ×${item.qty}` : "";
-      const expiring = !item.isPermanent && !item.isSpoiled && !peak && item.freshness <= 1;
-      btn.className = `qf-pill${item.isDish ? " dish" : ""}${item.isSpoiled ? " spoiled" : ""}${expiring ? " expiring" : ""}${state.selectedBagUid === item.uid ? " selected" : ""}`;
+      const expiring = !item.isPermanent && !item.isSpoiled && !item.isMemorial && !peak && item.freshness <= 1;
+      btn.className = `qf-pill${item.isMemorial ? " memorial" : item.isDish ? " dish" : ""}${item.isSpoiled ? " spoiled" : ""}${expiring ? " expiring" : ""}${state.selectedBagUid === item.uid ? " selected" : ""}`;
       btn.textContent = `${item.icon} ${item.name}${qtyTag} (${expTag})`;
       btn.addEventListener("click", () => {
         state.selectedBagUid = state.selectedBagUid === item.uid ? null : item.uid;
@@ -598,7 +747,8 @@ function renderPartyTab() {
 
 function renderBagTab() {
   el.invGrid.innerHTML = "";
-  for (let i = 0; i < MAX_BAG_SLOTS; i++) {
+  const totalSlots = Math.max(MAX_BAG_SLOTS, state.bag.length);
+  for (let i = 0; i < totalSlots; i++) {
     const item = state.bag[i];
     const slot = document.createElement("div");
     if (!item) {
@@ -610,16 +760,18 @@ function renderBagTab() {
       continue;
     }
     const peak = isFermentPeak(item);
-    const expiring = !item.isPermanent && !item.isSpoiled && !peak && item.freshness <= 1;
+    const expiring = !item.isPermanent && !item.isSpoiled && !item.isMemorial && !peak && item.freshness <= 1;
     const isHealItem = (item.healPct || 0) > 0 || (item.partyHealPct || 0) > 0;
-    const slotTag = item.isSpoiled
+    const slotTag = item.isMemorial
+      ? "💎유품"
+      : item.isSpoiled
       ? "저주"
       : item.isDish
       ? item.isPermanent
         ? isHealItem ? "💚영구" : "♾️영구"
         : peak ? "✨숙성" : `${isHealItem ? "💚" : ""}⏳${item.freshness}`
       : peak ? "✨숙성" : `⏳${item.freshness}`;
-    slot.className = `inv-slot${item.isDish ? " dish" : ""}${item.isSpoiled ? " spoiled" : ""}${expiring ? " expiring" : ""}${state.selectedBagUid === item.uid ? " selected" : ""}`;
+    slot.className = `inv-slot${item.isMemorial ? " memorial" : item.isDish ? " dish" : ""}${item.isSpoiled ? " spoiled" : ""}${expiring ? " expiring" : ""}${state.selectedBagUid === item.uid ? " selected" : ""}`;
     slot.innerHTML = `
       <span class="s-exp">${slotTag}</span>
       <span class="s-ico">${item.icon}</span>
@@ -637,9 +789,12 @@ function renderBagTab() {
   if (!sel) {
     el.bagDetailPanel.innerHTML = `<div class="detail-empty">가방에서 식재료나 요리를 클릭하면<br>판매(💰) 또는 먹이기(🍽️)가 가능합니다.</div>`;
   } else {
-    const price = getSellPrice(sel);
+    const hasOscar = state.party.some((p) => p.humanType === "oscar" && p.hp > 0);
+    const price = Math.round(getSellPrice(sel) * (hasOscar ? 1.15 : 1));
     const peak = isFermentPeak(sel);
-    const expInfo = sel.isSpoiled
+    const expInfo = sel.isMemorial
+      ? `<div class="detail-exp" style="color:#a5d8ff">💎 영구 유품 결정 (포만감 0 · 판매 불가 · 가방 한계 예외)</div>`
+      : sel.isSpoiled
       ? `<div class="detail-exp" style="color:#b2f2bb">🤢 상한 음식 (판매·폐기 불가! 먹어서 치워야 함)</div>`
       : sel.isDish && sel.isPermanent
       ? `<div class="detail-exp" style="color:#69db7c">♾️ 영구 보존 요리 (유통기한 없음 · 보유 ${sel.qty}개)</div>`
@@ -651,23 +806,32 @@ function renderBagTab() {
       ? `<div class="detail-exp" style="color:#ffd43b">✨ 발효 숙성 절정! (효과·판매가 ×1.8 · ⏳${sel.freshness})</div>`
       : `<div class="detail-exp" style="color:${sel.freshness <= 1 ? "#ff6b6b" : "#ffd8a8"}">⏳ 유통기한: ${sel.freshness} 스테이지 · 보유 ${sel.qty}개</div>`;
 
+    const unsellable = sel.isSpoiled || sel.isMemorial;
+    const sellLabel = sel.isMemorial
+      ? "🚫 유품 결정은 판매 불가 (0G)"
+      : sel.isSpoiled
+      ? "🚫 상한 음식은 판매 불가 (0G)"
+      : `💰 상점에 1개 팔기 (+${price}G${hasOscar ? " · 오스카+15%" : ""})`;
+
     el.bagDetailPanel.innerHTML = `
       <div class="detail-title">${sel.icon} ${sel.name}</div>
       ${expInfo}
       <div class="detail-desc">${sel.desc}</div>
-      <button id="btn-sell-sel" class="sell-btn-sm" ${sel.isSpoiled ? "disabled" : ""}>
-        ${sel.isSpoiled ? "🚫 상한 음식은 판매 불가 (0G)" : `💰 상점에 1개 팔기 (+${price}G)`}
+      <button id="btn-sell-sel" class="sell-btn-sm" ${unsellable ? "disabled" : ""}>
+        ${sellLabel}
       </button>
       <div class="detail-feed-btns" id="detail-feed-btns"></div>
     `;
-    if (!sel.isSpoiled) {
+    if (!unsellable) {
       document.getElementById("btn-sell-sel").addEventListener("click", () => sellItem(sel.uid));
     }
     const box = document.getElementById("detail-feed-btns");
     state.party.forEach((p) => {
       const b = document.createElement("button");
       b.className = "feed-btn-sm";
-      b.textContent = `🍽️ ${p.name} 먹이기 (포만 ${p.fullness}/${MAX_FULLNESS})`;
+      b.textContent = sel.isMemorial
+        ? `💎 ${p.name}에게 유품 계승 (포만감 소모 0)`
+        : `🍽️ ${p.name} 먹이기 (포만 ${p.fullness}/${MAX_FULLNESS})`;
       b.addEventListener("click", () => feedMember(p.id, sel.uid));
       box.appendChild(b);
     });
@@ -676,7 +840,11 @@ function renderBagTab() {
 
 function renderCookTab() {
   el.potTitle.textContent = `🔥 구르메 냄비 (이번 스테이지 남은 요리: ${state.cooksLeftThisStage}회)`;
-  const raws = state.bag.filter((x) => !x.isDish && !x.isSpoiled);
+  const cs = getBiomeCookStyle();
+  if (el.potTerroir) {
+    el.potTerroir.innerHTML = `<strong>📍 ${BIOMES[state.biomeId]?.name || ""} 조리법: ${cs.label}</strong> · ${cs.desc}`;
+  }
+  const raws = state.bag.filter((x) => !x.isDish && !x.isSpoiled && !x.isMemorial);
   el.cookIngGrid.innerHTML = "";
   if (raws.length === 0) {
     el.cookIngGrid.innerHTML = `<div class="muted" style="grid-column:1/-1;padding:18px;text-align:center;">보유한 신선한 생재료가 없습니다.</div>`;
@@ -710,30 +878,50 @@ function renderCookTab() {
   } else if (a && b) {
     const res = getRecipeResult(a, b);
     const q = getFreshnessQuality(a, b);
-    if (state.discoveredDishes.has(res.name)) {
+    if (state.discoveredCustomDishes.has(res.name)) {
       el.potResultBox.innerHTML = `<strong>${res.icon} ${q.label} ${res.name}</strong><br>${res.desc}`;
+    } else if (state.discoveredDishes.has(res.baseRecipeName)) {
+      el.potResultBox.innerHTML = `<strong>❓ 미발견 지역 창작 요리 (${res.isSignature ? "⭐시그니처" : res.baseRecipeName} 계열)</strong><br>📍 ${res.cookStyleLabel} 적용 예정 · 직접 끓여 도감에 등록하세요!`;
     } else {
-      el.potResultBox.innerHTML = `<strong>❓ 미지의 요리 (${q.label} ???)</strong><br>아직 도감에 없는 맛 태그 조합입니다!`;
+      el.potResultBox.innerHTML = `<strong>❓ 미지의 창작 요리 (${q.label} ???)</strong><br>📍 ${res.cookStyleLabel} 적용 · 재료 조합 × 지역 조리법으로 새로운 요리가 탄생합니다!`;
     }
     el.btnCookNow.disabled = false;
   } else {
-    el.potResultBox.textContent = "서로 다른 맛 태그의 생재료 2개를 넣어 새로운 증강 요리를 발견하세요!";
+    el.potResultBox.textContent = "생재료 2개를 넣어 현재 지역의 고유 조리법으로 창작 요리를 만드세요!";
     el.btnCookNow.disabled = true;
   }
 
   el.recipeList.innerHTML = "";
-  const unlocked = TAG_RECIPES.filter((r) => state.discoveredDishes.has(r.name));
-  if (unlocked.length === 0) {
-    el.recipeList.innerHTML = `<div class="muted" style="padding:14px;text-align:center;">발견한 태그 요리가 아직 없습니다.</div>`;
+  const unlockedSigs = SIGNATURE_RECIPES.filter((r) => state.discoveredDishes.has(r.name));
+  const unlockedTags = TAG_RECIPES.filter((r) => state.discoveredDishes.has(r.name));
+  if (unlockedSigs.length === 0 && unlockedTags.length === 0) {
+    el.recipeList.innerHTML = `<div class="muted" style="padding:14px;text-align:center;">발견한 요리 레시피가 아직 없습니다.</div>`;
   } else {
-    unlocked.forEach((r) => {
+    unlockedSigs.forEach((r) => {
+      const i0 = INGREDIENTS[r.pairIds[0]]?.name || r.pairIds[0];
+      const i1 = INGREDIENTS[r.pairIds[1]]?.name || r.pairIds[1];
+      const row = document.createElement("div");
+      row.className = "recipe-row";
+      row.innerHTML = `<div class="r-top">⭐ ${r.icon} ${r.name}</div><div class="r-need">${i0} + ${i1}</div>`;
+      row.addEventListener("click", () => {
+        if (state.cooksLeftThisStage <= 0) return;
+        const m0 = state.bag.find((x) => !x.isDish && !x.isSpoiled && !x.isMemorial && x.baseId === r.pairIds[0]);
+        const m1 = state.bag.find((x) => !x.isDish && !x.isSpoiled && !x.isMemorial && x.baseId === r.pairIds[1] && (x.uid !== (m0 && m0.uid) || x.qty >= 2));
+        if (m0 && m1) {
+          state.potUids = [m0.uid, m1.uid];
+          renderCookTab();
+        }
+      });
+      el.recipeList.appendChild(row);
+    });
+    unlockedTags.forEach((r) => {
       const row = document.createElement("div");
       row.className = "recipe-row";
       row.innerHTML = `<div class="r-top">${r.icon} ${r.name}</div><div class="r-need">[${TASTE_LABELS[r.pair[0]]}] + [${TASTE_LABELS[r.pair[1]]}]</div>`;
       row.addEventListener("click", () => {
         if (state.cooksLeftThisStage <= 0) return;
-        const m0 = state.bag.find((x) => !x.isDish && !x.isSpoiled && x.cat === r.pair[0]);
-        const m1 = state.bag.find((x) => !x.isDish && !x.isSpoiled && x.cat === r.pair[1] && (x.uid !== (m0 && m0.uid) || x.qty >= 2));
+        const m0 = state.bag.find((x) => !x.isDish && !x.isSpoiled && !x.isMemorial && x.cat === r.pair[0]);
+        const m1 = state.bag.find((x) => !x.isDish && !x.isSpoiled && !x.isMemorial && x.cat === r.pair[1] && (x.uid !== (m0 && m0.uid) || x.qty >= 2));
         if (m0 && m1) {
           state.potUids = [m0.uid, m1.uid];
           renderCookTab();
@@ -747,6 +935,7 @@ function renderCookTab() {
 function renderShopTab() {
   const cost = getNextRecruitCost();
   const hasInheritDonor = state.party.some((p) => p.eaten >= MIN_EATEN_FOR_INHERIT);
+  const sMult = getHireFloorScale();
   el.btnShopReroll.textContent = state.freeRerollAvailable ? "🎲 무료 리롤 (4세트!)" : "🎲 리롤 (10G)";
   el.btnShopReroll.disabled = !state.freeRerollAvailable && state.gold < 10;
 
@@ -755,6 +944,10 @@ function renderShopTab() {
     const h = HUNTER_POOL[id];
     if (!h) return;
     const rLabel = h.rangeType === "melee" ? "근거리" : "원거리";
+    const sHp = Math.round(h.hp * sMult);
+    const sAtk = Math.round(h.atk * sMult);
+    const sDef = Math.round(h.def * sMult);
+    const scaleBadge = sMult > 1 ? ` (×${sMult.toFixed(2)})` : "";
     const card = document.createElement("div");
     card.className = "shop-card";
     card.innerHTML = `
@@ -763,7 +956,8 @@ function renderShopTab() {
           <div class="p-portrait">${getHumanPortraitSVG(h.humanType)}</div>
           <div>
             <div class="p-name">${h.name}<span class="range-pill ${h.rangeType}">${rLabel}</span></div>
-            <div class="p-role">${h.role} · HP ${h.hp} / ATK ${h.atk}</div>
+            <div class="p-role">${h.role} · ${h.targetLabel || "전열 교전"}</div>
+            <div class="muted" style="font-size:10px;">HP ${sHp} / ATK ${sAtk} / DEF ${sDef}${scaleBadge}</div>
           </div>
         </div>
         <div class="p-trait" style="margin-top:6px;">${h.synergyTitle}</div>
@@ -786,6 +980,18 @@ function renderShopTab() {
 function renderCodexTab() {
   el.codexGrid.innerHTML = "";
   const dishEntries = [
+    ...SIGNATURE_RECIPES.map((r) => {
+      const pTag = r.shelfLife == null ? "♾️영구" : r.preserveType === "aging" ? `✨숙성 ⏳${r.shelfLife}` : `⏳${r.shelfLife}`;
+      const i0 = INGREDIENTS[r.pairIds[0]]?.name || r.pairIds[0];
+      const i1 = INGREDIENTS[r.pairIds[1]]?.name || r.pairIds[1];
+      return {
+        name: r.name,
+        icon: `⭐${r.icon}`,
+        pairText: `시그니처: ${i0} + ${i1} · ${pTag}`,
+        desc: r.desc,
+        isSig: true,
+      };
+    }),
     ...TAG_RECIPES.map((r) => {
       const pTag = r.shelfLife == null ? "♾️영구" : r.preserveType === "aging" ? `✨숙성 ⏳${r.shelfLife}` : `⏳${r.shelfLife}`;
       return {
@@ -801,10 +1007,10 @@ function renderCodexTab() {
   dishEntries.forEach((entry) => {
     const unlocked = state.discoveredDishes.has(entry.name);
     const card = document.createElement("div");
-    card.className = `codex-card ${unlocked ? "unlocked" : "locked"}`;
+    card.className = `codex-card ${unlocked ? "unlocked" : "locked"}${unlocked && entry.isSig ? " resonance" : ""}`;
     card.innerHTML = unlocked
       ? `<div class="cx-top">${entry.icon} ${entry.name}</div><div class="cx-pair">${entry.pairText}</div><div class="cx-desc">${entry.desc}</div>`
-      : `<div class="cx-top">❓ 미발견 요리</div><div class="cx-pair">맛 태그: ??? + ???</div><div class="cx-desc">요리 탭에서 직접 조합해 발견하세요!</div>`;
+      : `<div class="cx-top">${entry.isSig ? "⭐ 미발견 시그니처 요리" : "❓ 미발견 요리"}</div><div class="cx-pair">${entry.isSig ? "특수 재료 쌍: ??? + ???" : "맛 태그: ??? + ???"}</div><div class="cx-desc">요리 탭에서 직접 조합해 발견하세요!</div>`;
     el.codexGrid.appendChild(card);
   });
 
@@ -822,6 +1028,17 @@ function renderCodexTab() {
     }
     el.codexGrid.appendChild(card);
   });
+
+  const customList = [...state.discoveredCustomDishes];
+  const customCard = document.createElement("div");
+  customCard.className = "codex-card unlocked";
+  customCard.style.gridColumn = "1 / -1";
+  customCard.innerHTML = `
+    <div class="cx-top">📍 발견한 지역 창작 요리 (${customList.length}종)</div>
+    <div class="cx-pair">22개 지형 조리법 × 재료 고유 조합으로 기록된 커스텀 요리 아카이브</div>
+    <div class="cx-desc">${customList.length ? customList.slice(-16).reverse().join(" · ") : "아직 기록된 지역 창작 요리가 없습니다. 냄비에서 재료를 조합해 보세요!"}</div>
+  `;
+  el.codexGrid.appendChild(customCard);
 }
 
 function renderFullCourseTab() {

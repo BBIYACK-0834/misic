@@ -563,6 +563,7 @@ body {
 .cook-ing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; max-height: 168px; overflow-y: auto; }
 .cook-pot-col { display: flex; flex-direction: column; justify-content: space-between; align-items: center; border-color: #a6541e; background: linear-gradient(180deg, #26181e 0%, #151221 100%); }
 .pot-title { font-size: 13px; font-weight: 900; color: #ffa94d; }
+.pot-terroir { width: 100%; background: #261f38; border: 1px solid #6b4e2e; border-radius: 7px; padding: 4px 8px; font-size: 10px; color: #ffe066; text-align: center; line-height: 1.35; margin-top: 4px; }
 .pot-slots { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
 .pot-slot { width: 98px; height: 54px; background: #251f36; border: 2px dashed #5c4c7a; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; }
 .pot-slot.filled { border-style: solid; border-color: var(--orange); color: #fff; background: #362226; }
@@ -1021,6 +1022,18 @@ body {
 .inv-slot.spoiled .s-exp {
   color: #b2f2bb;
   background: #2b4523;
+}
+
+/* Memorial Crystal Styling */
+.inv-slot.memorial, .qf-pill.memorial {
+  border-color: #74c0fc;
+  background: linear-gradient(180deg, #1b2d47 0%, #161d30 100%);
+  color: #d0ebff;
+}
+
+.inv-slot.memorial .s-exp {
+  color: #d0ebff;
+  background: #1c4a75;
 }
 
 /* Full Course Tab */

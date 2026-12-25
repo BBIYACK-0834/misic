@@ -253,6 +253,9 @@ function enterPrepStage(stageNum) {
   state.party.forEach((p) => {
     p.fullness = 0;
     p.hitCount = 0;
+    p.battleKills = 0;
+    p.battleDefBonus = 0;
+    p.shield = 0;
   });
   snapPartyToGrid();
 
@@ -310,6 +313,10 @@ function beginBattle() {
       state.floatTexts.push({ x: p.x, y: p.y - 52, text: `🍲+${fHeal}`, color: "#69db7c", life: 1.0 });
     }
     p.hitCount = 0;
+    p.battleKills = 0;
+    p.battleDefBonus = hasPassive(p, "leg_bulwark") ? 4 : 0;
+    p.shield = hasPassive(p, "leg_bulwark") ? Math.round(p.maxHp * 0.15) : 0;
+    p.ambushCharges = hasPassive(p, "res_phantom") ? 2 : hasPassive(p, "leg_ambush") || p.humanType === "jin" ? 1 : 0;
     p.atb = 65 + Math.random() * 15;
     p.isWalking = false;
   });
@@ -383,6 +390,32 @@ function openSurvivalEvent(stageNum) {
 
 function findClosestTarget(attacker, targets) {
   return [...targets].sort((a, b) => Math.hypot(attacker.x - a.x, attacker.y - a.y) - Math.hypot(attacker.x - b.x, attacker.y - b.y))[0];
+}
+
+function pickPartyTarget(unit, aliveEnemies) {
+  if (unit.targetMode === "backline") {
+    const ranged = aliveEnemies.filter((e) => e.rangeType === "ranged");
+    if (ranged.length > 0) return findClosestTarget(unit, ranged);
+    return [...aliveEnemies].sort((a, b) => b.x - a.x)[0];
+  }
+  if (unit.targetMode === "weakest") {
+    return [...aliveEnemies].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+  }
+  return findClosestTarget(unit, aliveEnemies);
+}
+
+function pickEnemyTarget(enemy, aliveParty) {
+  const taunters = aliveParty.filter((p) => p.targetMode === "taunt");
+  if (taunters.length > 0 && (enemy.aiRole === "sniper" || enemy.aiRole === "viper")) {
+    return findClosestTarget(enemy, taunters);
+  }
+  if (enemy.aiRole === "sniper") {
+    return [...aliveParty].sort((a, b) => a.x - b.x)[0];
+  }
+  if (enemy.aiRole === "viper") {
+    return [...aliveParty].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+  }
+  return findClosestTarget(enemy, aliveParty);
 }
 
 function moveUnitToward(unit, target, dt, allies) {
@@ -473,13 +506,15 @@ function stepCombat(dt) {
   const globalSpdMult = trait.allSpdMult || 1;
 
   for (const p of aliveParty) {
-    const target = findClosestTarget(p, aliveEnemies);
+    const target = pickPartyTarget(p, aliveEnemies);
     if (!target) continue;
 
     let healingAlly = false;
     if (p.humanType === "serin") {
       const hurt = [...aliveParty].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
       if (hurt && hurt.hp / hurt.maxHp < 0.72) healingAlly = true;
+    } else if (p.humanType === "claire") {
+      if (aliveParty.some((a) => a.hp / a.maxHp < 0.80)) healingAlly = true;
     }
 
     const effRange = p.attackRange + (p.rangeType === "ranged" ? (trait.rangedRangeBonus || 0) : 0);
@@ -508,7 +543,7 @@ function stepCombat(dt) {
   if (remEnemies.length === 0 || remParty.length === 0) return;
 
   for (const e of remEnemies) {
-    const target = findClosestTarget(e, remParty);
+    const target = pickEnemyTarget(e, remParty);
     if (!target) continue;
     const dist = Math.hypot(target.x - e.x, target.y - e.y);
     if (dist > e.attackRange) {
@@ -592,12 +627,40 @@ function partyAct(unit) {
       renderDpsMeter();
       return;
     }
+  } else if (unit.humanType === "claire") {
+    if (aliveParty.some((a) => a.hp / a.maxHp < 0.80)) {
+      const eachHeal = Math.max(8, Math.round(unit.atk * 0.9 * (trait.healMult || 1)));
+      let totalHeal = 0;
+      aliveParty.forEach((a) => {
+        const before = a.hp;
+        a.hp = Math.min(a.maxHp, a.hp + eachHeal);
+        totalHeal += a.hp - before;
+        state.floatTexts.push({ x: a.x, y: a.y - 48, text: `🌿+${eachHeal}`, color: "#a9e34b", life: 0.9 });
+      });
+      if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += Math.max(eachHeal, totalHeal);
+      sfx.play("pickup");
+      unit.recoil = 1;
+      renderPartyTab();
+      renderDpsMeter();
+      return;
+    }
   }
 
   unit.hitCount = (unit.hitCount || 0) + 1;
-  const target = findClosestTarget(unit, aliveEnemies);
+  const target = pickPartyTarget(unit, aliveEnemies);
 
   let effAtk = unit.atk;
+  if (unit.humanType === "dante" && (unit.battleKills || 0) > 0) {
+    effAtk = Math.round(effAtk * (1 + 0.12 * unit.battleKills));
+  }
+  if ((hasPassive(unit, "leg_frenzy") || hasPassive(unit, "res_warlord")) && (unit.battleKills || 0) > 0) {
+    const kRate = hasPassive(unit, "res_warlord") ? 0.15 : 0.10;
+    effAtk = Math.round(effAtk * (1 + kRate * unit.battleKills));
+  }
+  if (state.party.some((p) => p.humanType === "oscar" && p.hp > 0)) {
+    const goldBonus = Math.min(0.30, Math.floor(state.gold / 50) * 0.03);
+    if (goldBonus > 0) effAtk = Math.round(effAtk * (1 + goldBonus));
+  }
   const pressureStacks = getPassiveStacks(unit, "aug_pressure");
   if (pressureStacks > 0 && unit.hp / unit.maxHp >= 0.8) {
     effAtk = Math.round(effAtk * (1 + 0.12 * pressureStacks));
@@ -614,14 +677,28 @@ function partyAct(unit) {
       (hasPassive(unit, "antibody") ? (trait.antibodyAtkMult || 1) : 1)
   );
 
-  const effEnemyDef = Math.max(
+  if (unit.humanType === "gael") {
+    target.def = Math.max(0, target.def - 2);
+  }
+
+  let effEnemyDef = Math.max(
     0,
     target.def + (trait.allDefDelta || 0) + (trait.enemyDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0)
   );
+  if (hasPassive(unit, "res_titan")) effEnemyDef = 0;
+  else if (hasPassive(unit, "leg_shatter")) effEnemyDef = Math.floor(effEnemyDef * 0.5);
+
   let dmg = Math.max(4, effAtk - effEnemyDef + Math.floor(Math.random() * 5 - 2));
+  if (hasPassive(unit, "res_titan")) {
+    dmg += Math.round((target.def || 0) * 1.8);
+  }
   const execStacks = getPassiveStacks(unit, "aug_execute");
   if (execStacks > 0 && target.hp / target.maxHp <= 0.4) {
     dmg = Math.round(dmg * (1 + 0.18 * execStacks));
+  }
+  if (target.rangeType === "ranged") {
+    if (hasPassive(unit, "res_phantom")) dmg = Math.round(dmg * 1.55);
+    else if (unit.humanType === "yuna" || hasPassive(unit, "leg_snipe")) dmg = Math.round(dmg * 1.32);
   }
   let prefix = "";
 
@@ -630,13 +707,21 @@ function partyAct(unit) {
   if (hasPassive(unit, "res_storm")) critChance += 0.25;
 
   let isCrit = false;
-  if (Math.random() < Math.min(0.9, critChance)) {
+  let ambushCrit = false;
+  if ((unit.ambushCharges || 0) > 0) {
+    unit.ambushCharges -= 1;
     isCrit = true;
-    const critMult = (hasPassive(unit, "res_storm") ? 2.4 : 1.8) + (trait.critMultBonus || 0);
+    ambushCrit = true;
+  } else if (Math.random() < Math.min(0.9, critChance)) {
+    isCrit = true;
+  }
+  if (isCrit) {
+    const baseCMult = ambushCrit ? 2.5 : hasPassive(unit, "res_storm") ? 2.4 : 1.8;
+    const critMult = baseCMult + (trait.critMultBonus || 0);
     dmg = Math.round(dmg * critMult);
     const pierceStacks = getPassiveStacks(unit, "aug_pierce");
     if (pierceStacks > 0) dmg += 6 * pierceStacks;
-    prefix = hasPassive(unit, "res_storm") ? "⚡" : "💥";
+    prefix = ambushCrit ? "🌑" : hasPassive(unit, "res_storm") ? "⚡" : "💥";
   }
 
   if (hasPassive(unit, "res_nova")) {
@@ -644,6 +729,16 @@ function partyAct(unit) {
     prefix = prefix || "🌋";
   } else if (hasPassive(unit, "leg_burn")) {
     dmg += 12;
+  }
+  if (hasPassive(unit, "res_alchemist")) {
+    const pctVal = Math.max(5, Math.round(target.maxHp * 0.05));
+    dmg += pctVal;
+    unit.hp = Math.min(unit.maxHp, unit.hp + pctVal);
+    if (state.battleStats[unit.id]) state.battleStats[unit.id].heal += pctVal;
+    prefix = prefix || "🧪";
+  } else if (hasPassive(unit, "leg_venom")) {
+    dmg += Math.max(4, Math.round(target.maxHp * 0.03));
+    prefix = prefix || "🧪";
   }
   dmg = Math.max(2, Math.round(dmg * (unit.rangeType === "ranged" ? (trait.rangedDmgMult || 1) : 1) * (trait.allDmgTakenMult || 1)));
 
@@ -669,6 +764,15 @@ function partyAct(unit) {
   }
 
   if (target.hp <= 0) {
+    unit.battleKills = (unit.battleKills || 0) + 1;
+    if (hasPassive(unit, "res_warlord")) {
+      state.gold += 10;
+      unit.hp = Math.min(unit.maxHp, unit.hp + 20);
+      state.floatTexts.push({ x: target.x, y: target.y - 70, text: "👑약탈 +10G!", color: "#ffe066", life: 0.9 });
+      updateHud();
+    } else if (hasPassive(unit, "leg_frenzy")) {
+      unit.hp = Math.min(unit.maxHp, unit.hp + 15);
+    }
     if (hasPassive(unit, "res_tycoon")) {
       state.gold += 8;
       state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 15); });
@@ -728,9 +832,12 @@ function enemyAct(enemy) {
   const aliveParty = state.party.filter((p) => p.hp > 0);
   if (aliveParty.length === 0) return;
 
-  const target = findClosestTarget(enemy, aliveParty);
+  const target = pickEnemyTarget(enemy, aliveParty);
   const effEnemyAtk = Math.round(enemy.atk * (trait.allAtkMult || 1));
-  const effDef = Math.max(0, target.def + (trait.allDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0));
+  let effDef = Math.max(0, target.def + (target.battleDefBonus || 0) + (trait.allDefDelta || 0) + (target.rangeType === "melee" ? (trait.meleeDefDelta || 0) : 0));
+  if (enemy.aiRole === "breaker" && target.gridCol === 1) {
+    effDef = Math.floor(effDef * 0.65);
+  }
   let dmg = Math.max(3, effEnemyAtk - effDef + Math.floor(Math.random() * 4 - 2));
   const fortifyStacks = getPassiveStacks(target, "aug_fortify");
   if (fortifyStacks > 0) dmg = Math.max(2, dmg - 2 * fortifyStacks);
@@ -746,8 +853,21 @@ function enemyAct(enemy) {
     )
   );
 
-  target.hp = Math.max(0, target.hp - dmg);
+  let hpLoss = dmg;
+  if ((target.shield || 0) > 0) {
+    const blocked = Math.min(target.shield, hpLoss);
+    target.shield -= blocked;
+    hpLoss -= blocked;
+  }
+  target.hp = Math.max(0, target.hp - hpLoss);
   target.hitFlash = 1;
+
+  if (target.hp > 0 && hasPassive(target, "leg_mend") && Math.random() < 0.25) {
+    const mend = Math.max(6, Math.round(target.maxHp * 0.08));
+    target.hp = Math.min(target.maxHp, target.hp + mend);
+    if (state.battleStats[target.id]) state.battleStats[target.id].heal += mend;
+    state.floatTexts.push({ x: target.x, y: target.y - 64, text: `🩹+${mend}`, color: "#a9e34b", life: 0.85 });
+  }
 
   if (hasPassive(target, "res_fortress") && enemy.hp > 0) {
     const fRef = Math.max(10, Math.round(target.def * 2.8));
@@ -787,7 +907,8 @@ function onBattleVictory() {
   }
 
   const trait = getBiomeTrait();
-  const clearGold = Math.round((6 + Math.floor(state.stage / 4)) * getFloorTierMult() * (trait.goldMult || 1));
+  const greedBonus = state.party.reduce((acc, p) => (p.hp > 0 && hasPassive(p, "leg_greed") ? acc + 6 : acc), 0);
+  const clearGold = Math.round((6 + Math.floor(state.stage / 4)) * getFloorTierMult() * (trait.goldMult || 1)) + greedBonus;
   state.gold += clearGold;
 
   if (state.party.some((p) => p.humanType === "luna" && p.hp > 0)) {
@@ -803,8 +924,12 @@ function onBattleVictory() {
       if (!d.collected) collectDrop(d);
     });
     const fallen = state.party.filter((p) => p.hp <= 0);
+    let memorialCount = 0;
     if (fallen.length > 0) {
       state.fallenCount += fallen.length;
+      fallen.forEach((f) => {
+        if (createMemorialCrystal(f)) memorialCount += 1;
+      });
       state.party = state.party.filter((p) => p.hp > 0);
       if (state.selectedHunterId && !state.party.some((p) => p.id === state.selectedHunterId)) {
         state.selectedHunterId = state.party[0]?.id || null;
@@ -821,7 +946,8 @@ function onBattleVictory() {
       p.upsetStomach = false;
       if (isBossClear) p.hp = p.maxHp;
     });
-    const fallenNote = fallen.length > 0 ? ` · 💀 영구 이탈: [${fallen.map((f) => f.name.split(" ").pop()).join(", ")}]` : "";
+    const memNote = memorialCount > 0 ? ` (💎 유품 결정 ${memorialCount}개 생성)` : "";
+    const fallenNote = fallen.length > 0 ? ` · 💀 영구 이탈: [${fallen.map((f) => f.name.split(" ").pop()).join(", ")}]${memNote}` : "";
     if (isBossClear) {
       sfx.play("cook");
       setLog(`🏆 ${state.stage}F 보스 격파! (+${clearGold}G) 생존자 HP 100% 완치!${fallenNote}`);
